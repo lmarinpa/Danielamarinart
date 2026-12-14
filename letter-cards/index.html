@@ -707,7 +707,7 @@ function open(id){
   stopTimer();$("timer").textContent="";$("timerBtn").textContent="Start 2:00 timer";
   const s=suitOf(c.g),pip=`<b>${c.n}</b><svg><use href="#${s}"/></svg>`;
   $("face").innerHTML=`<span class="pip tl red">${pip}</span>${c.letter?`<span class="L red">${c.letter.toUpperCase()}</span>`:`<svg class="big red"><use href="#${s}"/></svg>`}<span class="pip br red">${pip}</span>`;
-  $("pTitle").textContent=nameOf(c);clearTimeout(idle);{const i=$("in");if(document.activeElement===i)used=wc(i.value);else{i.value="";used=0}}
+  $("pTitle").textContent=nameOf(c);clearTimeout(idle);{const i=$("in");i.value="";used=0}
   $("notes").textContent="";$("learn").innerHTML="";$("msg").textContent="";render();score();$("sheet").hidden=false;
   $("easyBtn").disabled=$("hardBtn").disabled=!!(c.alpha||c.quiz);
   $("sheet").scrollTop=0;
