@@ -47,6 +47,9 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .score b{display:block;font:700 26px/1.1 Fredoka,sans-serif;white-space:nowrap}
 .score span{font-size:13px;color:var(--mut)}
 .vsel{display:inline-flex;align-items:center;gap:8px}.vsel[hidden]{display:none}.vsel select{font:inherit;font-size:16px;max-width:190px;min-height:36px;border-radius:10px;border:0;padding:0 8px;background:#fff;color:#1d1d1f}
+.modes{display:inline-flex;background:rgba(0,0,0,.18);border-radius:999px;padding:4px;gap:4px;margin:0 0 10px;max-width:100%}
+.modes button{min-height:42px;border:0;border-radius:999px;padding:0 16px;background:transparent;color:var(--ink);font-weight:800;font-size:15px}
+.modes button.on{background:#fff;color:#14422f}
 .teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
 .team{position:relative;text-align:left;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 14px;color:var(--ink);min-height:44px}
 .team b{display:block;font:700 34px/1.05 Fredoka,sans-serif}
@@ -95,6 +98,7 @@ html{scroll-padding-top:72px}
   </div>
   <div class="hb"><button class="draw" id="runBtn">Start a run</button><button class="pill" id="drawBtn">Draw a random card</button></div>
 </header>
+<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="friends">Playing with friends</button><button type="button" data-mode="couple">Couple at home</button></div>
 <div class="teams" id="teams" aria-label="Team scores"></div>
 <div class="score">
   <div><b id="sPts">0</b><span>points</span></div>
@@ -522,12 +526,16 @@ function drawAll(){
       return `<button class="card chal ${done}" data-id="${c.id}"><span class="pip tl ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span><h3>${esc(nameOf(c))}</h3>${best!=null?`<span class="best">Best: ${Math.min(best,c.n)}/${c.n}</span>`:""}<span class="pip br ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span></button>`}).join("")||`<p class="legend">All hidden.</p>`}</div></section>`}).join("");
   score();
 }
-if(!Array.isArray(save.teams))save.teams=[["Dani & Steven"],["Tony & Sonia"],["Katie & Dhruvish"]].map(([name])=>({name,pts:0,cards:0}));
-if(save.turn==null)save.turn=0;
-const team=()=>save.teams[save.turn%save.teams.length];
+const mk=names=>names.map(name=>({name,pts:0,cards:0}));
+if(!save.modes)save.modes={friends:{teams:Array.isArray(save.teams)?save.teams:mk(["Dani & Steven","Tony & Sonia","Katie & Dhruvish"]),turn:save.turn||0},couple:{teams:mk(["Dani","Steven"]),turn:0}};
+if(!save.mode)save.mode="friends";
+const M=()=>save.modes[save.mode];
+const team=()=>M().teams[M().turn%M().teams.length];
 function teamsUI(){
-  $("teams").innerHTML=save.teams.map((t,i)=>`<button type="button" class="team${i===save.turn?" on":""}" data-team="${i}">${i===save.turn?`<span class="now">Playing now</span>`:""}<span class="tn">${esc(t.name)}</span><b>${t.pts}</b><small>${t.cards} card${t.cards===1?"":"s"} cleared</small></button>`).join("");
-  $("tstrip").innerHTML=save.teams.map((t,i)=>`<span class="tchip${i===save.turn?" on":""}">${esc(t.name)}: ${t.pts}</span>`).join("");
+  document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  $("teams").style.gridTemplateColumns=`repeat(${M().teams.length},minmax(0,1fr))`;
+  $("teams").innerHTML=M().teams.map((t,i)=>`<button type="button" class="team${i===M().turn?" on":""}" data-team="${i}">${i===M().turn?`<span class="now">Playing now</span>`:""}<span class="tn">${esc(t.name)}</span><b>${t.pts}</b><small>${t.cards} card${t.cards===1?"":"s"} cleared</small></button>`).join("");
+  $("tstrip").innerHTML=M().teams.map((t,i)=>`<span class="tchip${i===M().turn?" on":""}">${esc(t.name)}: ${t.pts}</span>`).join("");
 }
 function score(){teamsUI();
   const v=visible();$("sPts").textContent=save.pts;$("sClr").textContent=`${v.filter(cleared).length} / ${v.length}`;$("sPlay").textContent=save.played;$("sRun").textContent=save.bestRun||0;
@@ -785,7 +793,7 @@ function reveal(why){
   $("notes").textContent=c.alpha?"Red letters show a few answers you could have used.":(c.notes||"");
   render();learn(c);say(wasRun?endRun(why||"you revealed the answers"):`You found ${G.found.length} of ${c.n}. Scroll down to learn them all.`);
 }
-function nextTeam(){save.turn=(save.turn+1)%save.teams.length;store();score()}
+function nextTeam(){M().turn=(M().turn+1)%M().teams.length;store();score()}
 function next(free){
   if(RUN&&G&&!G.won&&!G.out&&!free){if(RUN.skips<=0)return reveal("no skips left");RUN.skips--}
   if(G&&!G.out&&G.found.length)record();
@@ -883,8 +891,9 @@ $("resetBtn").onclick=()=>{save.played--;open(G.c.id)};
 $("nextBtn").onclick=next;
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
-document.addEventListener("click",e=>{const t=e.target.closest("[data-team]");if(t){save.turn=+t.dataset.team;store();score()}});
-$("teamReset").onclick=()=>{for(const t of save.teams){t.pts=0;t.cards=0}save.turn=0;store();score()};
+document.addEventListener("click",e=>{const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
+$("teamReset").textContent="Reset scores";
+$("teamReset").onclick=()=>{for(const t of M().teams){t.pts=0;t.cards=0}M().turn=0;store();score()};
 $("readQBtn").onclick=()=>{save.readQ=!save.readQ;store();score();if(!save.readQ)stopSpeak();else if(G&&!$("sheet").hidden)speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}])};
 $("autoBtn").onclick=()=>{save.auto=!save.auto;store();score();if(!save.auto)stopSpeak()};
 $("voiceSel").onchange=e=>{save.voice=e.target.value;store();speak([{text:"Hi! This is how I sound. Name 8 animals that start with G."}])};
