@@ -88,7 +88,8 @@ html{scroll-padding-top:72px}
   <div><b id="sClr">0</b><span>cards cleared</span></div>
   <div><b id="sRun">0</b><span>best run</span></div>
   <div><b id="sPlay">0</b><span>cards played</span></div>
-  <button class="pill" id="autoBtn" aria-pressed="true">Read aloud: on</button>
+  <button class="pill" id="readQBtn" aria-pressed="true">Read questions: on</button>
+  <button class="pill" id="autoBtn" aria-pressed="true">Read answers: on</button>
   <label class="pill vsel" hidden>Voice <select id="voiceSel" aria-label="Reading voice"></select></label>
   <button class="pill" id="unhide" hidden></button>
 </div>
@@ -477,7 +478,7 @@ function tile(c,k,state,label){const[p,f]=info(c,k);return `<div class="lt ${sta
 
 /* ---------- saved progress ---------- */
 let save={};try{save=JSON.parse(localStorage.getItem("letterCards2")||"{}")}catch(e){}
-save.adj=save.adj||{};save.hide=save.hide||{};save.pts=save.pts||0;save.played=save.played||0;if(save.auto==null)save.auto=true;
+save.adj=save.adj||{};save.hide=save.hide||{};save.pts=save.pts||0;save.played=save.played||0;if(save.auto==null)save.auto=true;if(save.readQ==null)save.readQ=true;
 const store=()=>{try{localStorage.setItem("letterCards2",JSON.stringify(save))}catch(e){}};
 const $=id=>document.getElementById(id);
 const suitOf=g=>GROUPS.find(x=>x[0]===g)[2];
@@ -509,7 +510,8 @@ function drawAll(){
 function score(){
   const v=visible();$("sPts").textContent=save.pts;$("sClr").textContent=`${v.filter(cleared).length} / ${v.length}`;$("sPlay").textContent=save.played;$("sRun").textContent=save.bestRun||0;
   const h=Object.keys(save.hide).length,u=$("unhide");u.hidden=!h;u.textContent=`Show ${h} hidden card${h>1?"s":""}`;
-  const a=$("autoBtn");a.textContent=`Read aloud: ${save.auto?"on":"off"}`;a.setAttribute("aria-pressed",save.auto);
+  const a=$("autoBtn");a.textContent=`Read answers: ${save.auto?"on":"off"}`;a.setAttribute("aria-pressed",save.auto);
+  const q=$("readQBtn");q.textContent=`Read questions: ${save.readQ?"on":"off"}`;q.setAttribute("aria-pressed",save.readQ);
   if(G)$("pts").textContent=`${save.pts} points`;
 }
 function gain(n){save.pts+=n;store();score()}
@@ -528,7 +530,7 @@ function loadDict(){const cl=getCL();if(!cl||dict)return;
 // window.claude can arrive a moment after the page starts, so keep trying briefly
 let tries=0;(function boot(){if(getCL()){loadTTS();loadDict();return}if(++tries<40)setTimeout(boot,250);else ttsTried=true})();
 let unlocked=false;
-function unlock(){if(unlocked)return;unlocked=true;try{if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+function unlock(){if(pendingSpeech){const l=pendingSpeech;pendingSpeech=null;browserSpeak(l,true)}if(unlocked)return;unlocked=true;try{if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
 document.addEventListener("pointerdown",unlock,{capture:true});document.addEventListener("touchstart",unlock,{capture:true,passive:true});
 function ttsNote(t){const n=$("ttsNote");if(n){n.textContent=t;n.hidden=!t}}
 let voices=[];
@@ -547,11 +549,14 @@ function bestVoice(lang){const pool=voices.filter(v=>(v.lang||"").toLowerCase().
 function fillVoices(){const sel=$("voiceSel");if(!sel)return;const en=voices.filter(v=>(v.lang||"").toLowerCase().startsWith("en")).sort((a,b)=>vRank(b,"en")-vRank(a,"en")).slice(0,30);
   sel.parentElement.hidden=!en.length;
   sel.innerHTML=`<option value="">Best available</option>`+en.map(v=>`<option value="${esc(v.name)}" ${v.name===save.voice?"selected":""}>${esc(v.name)}</option>`).join("")}
-function browserSpeak(lines){
+let pendingSpeech=null,retried=false;
+function browserSpeak(lines,again){retried=!!again;
   if(!("speechSynthesis" in window)){ttsNote("Read aloud isn't available here. Try opening the game in Chrome or the Claude desktop app.");return}
   try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();let started=false;
     lines.forEach((l,k)=>{const u=new SpeechSynthesisUtterance(l.text);u.rate=.95;const bv=bestVoice(l.lang==="es"?"es":"en");if(bv){u.voice=bv;u.lang=bv.lang}else u.lang=l.lang==="es"?"es-CO":"en-US";if(!k)u.onstart=()=>{started=true;ttsNote("")};speechSynthesis.speak(u)});
-    ttsNote("");setTimeout(()=>{if(!started)ttsNote("Nothing playing? Turn off silent mode (the switch on the side of an iPhone), turn the volume up, then tap Read card.")},2500)}catch(e){ttsNote("Read aloud isn't available here.")}
+    ttsNote("");setTimeout(()=>{if(started)return;
+      if(!retried){pendingSpeech=lines;ttsNote("Tap anywhere to hear the question.")}
+      else ttsNote("Nothing playing? Turn off silent mode (the switch on the side of an iPhone), turn the volume up, then tap Read card.")},1500)}catch(e){ttsNote("Read aloud isn't available here.")}
 }
 function claudeSpeak(t,lines){
   const L=lines.map(l=>({text:l.text,voice:VOICE,language:l.lang||"en",rate:.9}));
@@ -625,7 +630,8 @@ function open(id){
   $("easyBtn").disabled=$("hardBtn").disabled=!!(c.alpha||c.quiz);
   $("sheet").scrollTop=0;
   runUI();if(RUN)startTimer(runSecs(c));
-  if(save.auto)speak([{text:nameOf(c)+".",lang:c.es?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
+  pendingSpeech=null;ttsNote("");
+  if(save.readQ)speak([{text:nameOf(c)+".",lang:c.es?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
   const f=$("board").querySelector("input");if(f&&matchMedia("(hover:hover)").matches)f.focus();
 }
 const letters=c=>c.pairs?c.keys:L26.filter(l=>!c.skip.includes(l));
@@ -805,7 +811,7 @@ function qNext(){
     if(G.right.length>=c.n){G.won=false;G.out=false;won();G.out=true}
     else say(`You got ${G.right.length} of ${c.n} right. Scroll down to see every answer, or say “next” for a new card.`);
     return}
-  render();say("");if(save.auto)speak([{text:show(G.qs[G.qi].k)+"."}]);
+  render();say("");if(save.readQ)speak([{text:show(G.qs[G.qi].k)+"."}]);
 }
 function place(k,d){
   if(!G||!G.c.drag||G.out||G.vals[d])return;
@@ -853,6 +859,7 @@ $("resetBtn").onclick=()=>{save.played--;open(G.c.id)};
 $("nextBtn").onclick=next;
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
+$("readQBtn").onclick=()=>{save.readQ=!save.readQ;store();score();if(!save.readQ)stopSpeak();else if(G&&!$("sheet").hidden)speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}])};
 $("autoBtn").onclick=()=>{save.auto=!save.auto;store();score();if(!save.auto)stopSpeak()};
 $("voiceSel").onchange=e=>{save.voice=e.target.value;store();speak([{text:"Hi! This is how I sound. Name 8 animals that start with G."}])};
 $("unhide").onclick=()=>{save.hide={};store();drawAll()};
