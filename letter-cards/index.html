@@ -99,10 +99,13 @@ html{scroll-padding-top:72px}
 </div>
 
 <style>
-.sheet{position:fixed;inset:0;z-index:5;background:rgba(5,20,14,.72);display:grid;place-items:center;padding:16px;overflow:auto}
+.sheet{position:fixed;inset:0;z-index:5;background:rgba(5,20,14,.72);display:grid;place-items:start center;padding:16px;overflow:auto;overscroll-behavior:contain}
 .sheet[hidden]{display:none}
-.panel{background:var(--card);color:var(--cink);border-radius:20px;width:min(100%,880px);display:grid;grid-template-columns:190px minmax(0,1fr);gap:26px;padding:26px;position:relative;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);animation:deal .28s ease-out}
+.panel{background:var(--card);color:var(--cink);border-radius:20px;width:min(100%,880px);display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0 26px 26px;position:relative;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);animation:deal .28s ease-out}
 @keyframes deal{from{transform:translateY(24px) rotate(2deg);opacity:0}}
+.face[hidden]{display:none}
+.top{position:sticky;top:0;z-index:2;background:var(--card);padding:4px 0 2px;margin-bottom:10px;border-bottom:2px solid #efebe2}
+.top .msg{min-height:30px;margin:8px 0 6px}
 .face{aspect-ratio:5/7;border-radius:16px;border:2px solid var(--line);position:relative;display:grid;place-items:center;background:#fff}
 .face .L{font:700 88px/1 Fredoka,sans-serif}
 .face svg.big{width:80px;height:80px;fill:currentColor}
@@ -157,20 +160,22 @@ html{scroll-padding-top:72px}
 .lt .pic{grid-row:span 2}
 .lt b{font-family:Fredoka,sans-serif;font-weight:600;font-size:16px;line-height:1.2}
 .lt span:not(.pic){font-size:13px;line-height:1.35;color:#5d5a53;grid-column:2}
-@media(max-width:600px){.panel{grid-template-columns:1fr;padding:18px;gap:12px}.face{width:84px;justify-self:start}.face .L{font-size:46px}.face svg.big{width:42px;height:42px}.face .pip{display:none}.sheet{place-items:start center}}
+@media(max-width:600px){.sheet{padding:0}.panel{grid-template-columns:1fr;padding:0 16px 24px;gap:0;border-radius:0;min-height:100%;box-shadow:none;animation:none}.top{padding-top:8px}.face{width:84px;justify-self:start}.face .L{font-size:46px}.face svg.big{width:42px;height:42px}.face .pip{display:none}.sheet{place-items:start center}}
 </style>
 <div class="sheet" id="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
-    <div class="face" id="face"></div>
+    <div class="face" id="face" hidden></div>
     <div class="play">
+      <div class="top">
       <button class="x" id="close" aria-label="Close">×</button>
       <h2 id="pTitle"></h2>
       <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts"></span><span class="chip run" id="runChip" hidden></span><span id="timer"></span><button class="btn o sm" id="readBtn"><svg class="icon"><use href="#spk"/></svg> Read card</button></div>
       <p class="notes" id="ttsNote" hidden></p>
-      <div id="board"></div>
       <form class="row" id="f"><input id="in" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="Type or say answers…" aria-label="Your answers"><button type="button" class="btn o" id="micBtn"><svg class="icon"><use href="#mic"/></svg> <span>Speak</span></button><button class="btn">Add</button></form>
-      <p class="free" id="micTip" style="margin:6px 0 0">Play by voice: tap the microphone on your keyboard once and keep talking. Say answers, then “next” for a new card. You can also say “hint”, “repeat” or “give up”.</p>
       <div class="msg" id="msg" aria-live="polite"></div>
+      </div>
+      <div id="board"></div>
+      <p class="free" id="micTip" style="margin:6px 0 12px">Play by voice: tap the microphone on your keyboard once and keep talking. Say answers, then “next” for a new card. You can also say “hint”, “repeat” or “give up”.</p>
       <div class="acts">
         <button class="btn gold" id="nextBtn">Next card</button>
         <button class="btn o" id="timerBtn">Start 2:00 timer</button>
@@ -491,7 +496,7 @@ function speak(lines){
   browserSpeak(lines);
 }
 function stopSpeak(){try{if(tts)tts.stop();if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
-function micUI(){const b=$("micBtn");if(!b)return;b.classList.toggle("on",listening);b.querySelector("span").textContent=dict?(listening?"Stop":"Speak"):"Keyboard mic";
+function micUI(){const b=$("micBtn");if(!b)return;b.classList.toggle("on",listening);b.querySelector("span").textContent=dict?(listening?"Stop":"Speak"):"Mic";
 }
 let heardAny=false,watch=null;
 function keyboardMic(note){
@@ -700,6 +705,10 @@ document.addEventListener("change",e=>{if(e.target.id==="in"){clearTimeout(idle)
 document.addEventListener("input",e=>{const l=e.target.dataset&&e.target.dataset.a;if(!l)return;G.vals[l]=e.target.value;
   const st=alphaState(l,e.target.value);e.target.parentElement.className=st==="r"?"":st;alphaUpdate()});
 document.addEventListener("focusout",e=>{const l=e.target.dataset&&e.target.dataset.a;if(l)e.target.parentElement.className=alphaState(l,e.target.value)});
+const VV=window.visualViewport;
+function fitSheet(){const sh=$("sheet");if(!VV||sh.hidden)return;sh.style.top=VV.offsetTop+"px";sh.style.height=VV.height+"px";sh.style.bottom="auto"}
+if(VV){VV.addEventListener("resize",fitSheet);VV.addEventListener("scroll",fitSheet)}
+new MutationObserver(()=>{const open=!$("sheet").hidden;document.documentElement.style.overflow=open?"hidden":"";document.body.style.overflow=open?"hidden":"";if(open)fitSheet()}).observe($("sheet"),{attributes:true,attributeFilter:["hidden"]});
 $("close").onclick=()=>{if(RUN){endRun("closed");}clearTimeout(auto);if(G&&!G.out&&G.found.length)record();stopTimer();stopSpeak();if(listening&&dict)dict.stop().catch(()=>{});$("sheet").hidden=true};
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("close").click()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)$("close").click()});
