@@ -64,6 +64,19 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .tchip{border:2px solid #e6e1d6;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px;background:#fff;color:var(--cink)}
 .tchip.on{background:var(--gold);border-color:var(--gold);color:#2a1c00}
 @media(max-width:600px){.teams{gap:6px}.team{padding:8px 10px}.team>b{font-size:26px}.team .tn{font-size:13px}}
+.league{background:rgba(0,0,0,.16);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.lhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.league h2{font-size:22px}
+.lpick{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.lpick select{font:inherit;font-size:16px;min-height:38px;border-radius:10px;border:0;padding:0 8px;background:#fff;color:#1d1d1f;max-width:200px}
+.lnote{font-size:13px;color:var(--mut);margin:6px 0}
+.lrows{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.lrows li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 12px}
+.lrows li.me{background:var(--gold);color:#2a1c00}
+.lrows .rk{font:700 20px Fredoka,sans-serif;text-align:center}
+.lrows .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrows .nm small{display:block;font-weight:600;font-size:12px;opacity:.8}
+.lrows .pt{font:700 24px Fredoka,sans-serif;white-space:nowrap}
 .how{font-size:14px;color:var(--mut);margin:6px 0 4px;max-width:70ch}
 .draw{background:var(--gold);color:#2a1c00;border:0;border-radius:999px;padding:12px 22px;font-weight:800;min-height:48px;box-shadow:0 4px 0 #b9850f}
 .draw:active{transform:translateY(2px);box-shadow:0 2px 0 #b9850f}
@@ -102,6 +115,11 @@ html{scroll-padding-top:72px}
 </header>
 <div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="friends">With friends</button><button type="button" data-mode="couple">Head to head<small>Dani vs Steven</small></button><button type="button" data-mode="together">Together<small>Dani &amp; Steven</small></button></div>
 <div class="teams" id="teams" aria-label="Team scores"></div>
+<section class="league" id="league">
+  <div class="lhead"><h2>Couples league</h2><label class="lpick">We are <select id="myCouple" aria-label="Which couple is playing here"></select></label></div>
+  <p class="lnote" id="lnote">Each couple plays in <b>Together</b> mode on their own phone. Your points show up here for everyone.</p>
+  <ol class="lrows" id="lrows"></ol>
+</section>
 <div class="score">
   <div><b id="sPts">0</b><span>points</span></div>
   <div><b id="sClr">0</b><span>cards cleared</span></div>
@@ -534,11 +552,42 @@ if(!save.modes.together)save.modes.together={teams:mk(["Dani & Steven"]),turn:0}
 if(!save.mode)save.mode="friends";
 const M=()=>save.modes[save.mode];
 const team=()=>M().teams[M().turn%M().teams.length];
+const COUPLES=["Dani & Steven","Tony & Sonia","Katie & Dhruvish"];
+if(!save.myCouple)save.myCouple=COUPLES[0];
+if(!save.dev)save.dev=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+let ldb=null,lrows={},lwriting=false,ldirty=false,ltimer=null,lready=false;
+function leagueTotals(){const by={};for(const c of COUPLES)by[c]={name:c,pts:0,cards:0,best:0,at:0};
+  for(const id in lrows){const r=lrows[id];if(!r||typeof r.couple!=="string")continue;const k=r.couple.slice(0,60);const b=by[k]||(by[k]={name:k,pts:0,cards:0,best:0,at:0});
+    b.pts+=+r.pts||0;b.cards+=+r.cards||0;b.best=Math.max(b.best,+r.best||0);b.at=Math.max(b.at,+r.at||0)}
+  return Object.values(by).sort((a,b)=>b.pts-a.pts||b.cards-a.cards)}
+function leagueUI(){
+  const sel=$("myCouple");if(!sel.options.length)sel.innerHTML=COUPLES.map(c=>`<option>${esc(c)}</option>`).join("");sel.value=save.myCouple;
+  if(!lready){$("lrows").innerHTML="";return}
+  $("lrows").innerHTML=leagueTotals().map((t,i)=>`<li class="${t.name===save.myCouple?"me":""}"><span class="rk">${i+1}</span><span class="nm">${esc(t.name)}<small>${t.cards} cleared · best round ${t.best}</small></span><span class="pt">${t.pts}</span></li>`).join("");
+}
+function leaguePush(){
+  if(!ldb||!lready)return;if(lwriting){ldirty=true;return}
+  const t=save.modes.together.teams[0];lwriting=true;
+  Promise.resolve(ldb.doc("league/"+save.dev).set({couple:save.myCouple,pts:t.pts|0,cards:t.cards|0,best:t.best|0,at:Date.now()}))
+    .catch(()=>{$("lnote").textContent="Couldn't save your score to the league. You may need edit access to this game: ask the person who shared it."})
+    .finally(()=>{lwriting=false;if(ldirty){ldirty=false;leaguePush()}});
+}
+function leagueSoon(){if(save.mode!=="together")return;clearTimeout(ltimer);ltimer=setTimeout(leaguePush,1200)}
+function loadDB(){const cl=getCL();if(!cl)return;
+  cl.use("db").then(d=>{ldb=d;if(!d){$("lnote").textContent="Sign in to Claude to see the couples league.";return}
+    const to=setTimeout(()=>{if(!lready)$("lnote").textContent="The league is taking a while to load. Check your connection."},10000);
+    try{ldb.collection("league").onSnapshot(snap=>{clearTimeout(to);lrows={};for(const x of snap.docs)lrows[x.id]=x.data();
+        const first=!lready;lready=true;$("lnote").innerHTML="Each couple plays in <b>Together</b> mode on their own phone. Your points show up here for everyone.";leagueUI();score();if(first&&save.mode==="together")leaguePush()},
+      ()=>{clearTimeout(to);$("lnote").textContent="The league can't load right now."})}catch(e){clearTimeout(to);$("lnote").textContent="The league can't load right now."}
+  }).catch(()=>{});
+}
 function teamsUI(){
+  leagueUI();
+  if(save.modes.together.teams[0].name!==save.myCouple)save.modes.together.teams[0].name=save.myCouple;
   document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   $("teams").style.gridTemplateColumns=`repeat(${M().teams.length},minmax(0,1fr))`;
   $("teams").innerHTML=M().teams.map((t,i)=>`<button type="button" class="team${i===M().turn?" on":""}" data-team="${i}">${i===M().turn&&M().teams.length>1?`<span class="now">Playing now</span>`:M().teams.length===1?`<span class="now">Playing together</span>`:""}<span class="tn">${esc(t.name)}</span><b>${t.pts}</b><span class="ts"><span>Cleared</span><b>${t.cards}</b></span><span class="ts"><span>Best round</span><b>${t.best||0}</b></span></button>`).join("");
-  $("tstrip").innerHTML=M().teams.map((t,i)=>`<span class="tchip${i===M().turn?" on":""}">${esc(t.name)}: ${t.pts} · ${t.cards} cleared</span>`).join("");
+  $("tstrip").innerHTML=(save.mode==="together"&&lready?leagueTotals().map(t=>`<span class="tchip${t.name===save.myCouple?" on":""}">${esc(t.name)}: ${t.pts}</span>`):M().teams.map((t,i)=>`<span class="tchip${i===M().turn?" on":""}">${esc(t.name)}: ${t.pts} · ${t.cards} cleared</span>`)).join("");
 }
 function score(){teamsUI();
   const v=visible();$("sPts").textContent=save.pts;$("sClr").textContent=`${v.filter(cleared).length} / ${v.length}`;$("sPlay").textContent=save.played;$("sRun").textContent=save.bestRun||0;
@@ -547,7 +596,7 @@ function score(){teamsUI();
   const q=$("readQBtn");q.textContent=`Read questions: ${save.readQ?"on":"off"}`;q.setAttribute("aria-pressed",save.readQ);
   if(G)$("pts").textContent=`${save.pts} points`;
 }
-function gain(n){save.pts+=n;const t=team();t.pts+=n;if(G){const r=G.c.quiz?G.right.length:G.found.length;t.best=Math.max(t.best||0,r)}store();score()}
+function gain(n){save.pts+=n;const t=team();t.pts+=n;if(G){const r=G.c.quiz?G.right.length:G.found.length;t.best=Math.max(t.best||0,r)}store();score();leagueSoon()}
 
 /* ---------- voice: read aloud + speak answers ---------- */
 let tts=null,dict=null,listening=false,ttsTried=false,ttsOK=false;
@@ -561,7 +610,7 @@ function loadDict(){const cl=getCL();if(!cl||dict)return;
     d.onPartial(({text})=>{if(text)heardAny=true;const i=$("in");if(i)i.placeholder=text||"Listening…"});
     d.onState(({state})=>{listening=state==="listening";micUI();if(!listening){const i=$("in");if(i)i.placeholder="Type or say an answer…"}})}).catch(()=>{})}
 // window.claude can arrive a moment after the page starts, so keep trying briefly
-let tries=0;(function boot(){if(getCL()){loadTTS();loadDict();return}if(++tries<40)setTimeout(boot,250);else ttsTried=true})();
+let tries=0;(function boot(){if(getCL()){loadTTS();loadDict();loadDB();return}if(++tries<40)setTimeout(boot,250);else{ttsTried=true;const n=$("lnote");if(n)n.innerHTML="The couples league works in the Claude version of this game, where scores can be shared between phones."}})();
 let unlocked=false;
 function unlock(){if(pendingSpeech){const l=pendingSpeech;pendingSpeech=null;browserSpeak(l,true)}if(unlocked)return;unlocked=true;try{if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
 document.addEventListener("pointerdown",unlock,{capture:true});document.addEventListener("touchstart",unlock,{capture:true,passive:true});
@@ -742,7 +791,7 @@ function accept(name,yel){
   G.found.push(name);if(yel)G.yel.push(name);G.pend=null;gain(1);render();showHit(name);won();
 
 }
-function wonTeam(){team().cards++;store();score()}
+function wonTeam(){team().cards++;store();score();leagueSoon()}
 function won(){
   if(G.found.length<G.c.n||G.won)return;G.won=true;wonTeam();stopTimer();gain(5);record();
   if(RUN){RUN.streak++;runUI();say(`<span class="e">Card cleared! Streak: ${RUN.streak} · +5 bonus</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Next card in a few seconds…</span>`);auto=setTimeout(()=>{if(RUN&&G&&G.won)next()},4000)}
@@ -896,7 +945,8 @@ $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
 document.addEventListener("click",e=>{const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
 $("teamReset").textContent="Reset scores";
-$("teamReset").onclick=()=>{for(const t of M().teams){t.pts=0;t.cards=0}M().turn=0;store();score()};
+$("teamReset").onclick=()=>{for(const t of M().teams){t.pts=0;t.cards=0;t.best=0}M().turn=0;store();score();leagueSoon()};
+$("myCouple").onchange=e=>{save.myCouple=e.target.value;store();score();if(save.mode==="together")leaguePush()};
 $("readQBtn").onclick=()=>{save.readQ=!save.readQ;store();score();if(!save.readQ)stopSpeak();else if(G&&!$("sheet").hidden)speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}])};
 $("autoBtn").onclick=()=>{save.auto=!save.auto;store();score();if(!save.auto)stopSpeak()};
 $("voiceSel").onchange=e=>{save.voice=e.target.value;store();speak([{text:"Hi! This is how I sound. Name 8 animals that start with G."}])};
