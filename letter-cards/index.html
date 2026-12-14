@@ -32,6 +32,15 @@ button{cursor:pointer}
   <symbol id="leaf" viewBox="0 0 24 24"><path d="M20 3C9 3 4 9 4 15c0 2 .6 3.6 1.4 4.8L3 22.2 4.3 23.5l2.4-2.4C8 22 9.6 22.5 11.5 22.5 18 22.5 21 15 20 3zM8 18c2-4 5-7 9-9-3 3-5.5 6-7.5 10z"/></symbol>
   <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
   <symbol id="spk" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.4 1.1 2.2h5c0-.8.3-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></symbol>
   <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-8.5-5.3-8.5-11.2C3.5 6.5 6 4 9 4c1.4 0 2.4.6 3 1.6C12.6 4.6 13.6 4 15 4c3 0 5.5 2.5 5.5 5.8C20.5 15.7 12 21 12 21z"/></symbol>
 </svg>
 
@@ -77,6 +86,10 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .lrows .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrows .nm small{display:block;font-weight:600;font-size:12px;opacity:.8}
 .lrows .pt{font:700 24px Fredoka,sans-serif;white-space:nowrap}
+.stats{margin:0 0 6px;color:var(--mut);font-size:14px}.stats b{color:var(--ink)}
+.settings{margin:0 0 6px}.settings summary{cursor:pointer;font-weight:800;min-height:44px;display:inline-flex;align-items:center;color:var(--mut)}
+.setb{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.league[hidden]{display:none}
 .how{font-size:14px;color:var(--mut);margin:6px 0 4px;max-width:70ch}
 .draw{background:var(--gold);color:#2a1c00;border:0;border-radius:999px;padding:12px 22px;font-weight:800;min-height:48px;box-shadow:0 4px 0 #b9850f}
 .draw:active{transform:translateY(2px);box-shadow:0 2px 0 #b9850f}
@@ -109,7 +122,7 @@ html{scroll-padding-top:72px}
 <header>
   <div>
     <h1>Letter Cards</h1>
-    <p>Pick a card and beat the challenge. Answers stay hidden until you give up and tap Reveal.</p>
+    <p>Pick a card and beat the challenge. Answers stay hidden until you tap the eye.</p>
   </div>
   <div class="hb"><button class="draw" id="runBtn">Start a run</button><button class="pill" id="drawBtn">Draw a random card</button></div>
 </header>
@@ -120,18 +133,17 @@ html{scroll-padding-top:72px}
   <p class="lnote" id="lnote">Each couple plays in <b>Together</b> mode on their own phone. Your points show up here for everyone.</p>
   <ol class="lrows" id="lrows"></ol>
 </section>
-<div class="score">
-  <div><b id="sPts">0</b><span>points</span></div>
-  <div><b id="sClr">0</b><span>cards cleared</span></div>
-  <div><b id="sRun">0</b><span>best run</span></div>
-  <div><b id="sPlay">0</b><span>cards played</span></div>
-  <button class="pill" id="readQBtn" aria-pressed="true">Read questions: on</button>
-  <button class="pill" id="autoBtn" aria-pressed="true">Read answers: on</button>
-  <label class="pill vsel" hidden>Voice <select id="voiceSel" aria-label="Reading voice"></select></label>
-  <button class="pill" id="unhide" hidden></button>
-</div>
-<div class="tbar"><button class="pill" id="teamReset">Reset team scores</button></div>
-<p class="how">Run mode: cards come one after another with a timer. Clear as many as you can in a row; the run ends if time runs out or you reveal the answers. You get 2 skips.</p>
+<p class="stats"><b id="sClr">0</b> cards cleared · best run <b id="sRun">0</b> · <b id="sPlay">0</b> played<span id="sPts" hidden></span></p>
+<details class="settings"><summary>Settings</summary>
+  <div class="setb">
+    <button class="pill" id="readQBtn" aria-pressed="true">Read questions: on</button>
+    <button class="pill" id="autoBtn" aria-pressed="true">Read answers: on</button>
+    <label class="pill vsel" hidden>Voice <select id="voiceSel" aria-label="Reading voice"></select></label>
+    <button class="pill" id="teamReset">Reset scores</button>
+    <button class="pill" id="unhide" hidden></button>
+  </div>
+  <p class="how">Run: cards come one after another with a timer. Clear as many as you can in a row; it ends if time runs out or you show the answers. You get 2 skips.</p>
+</details>
 <nav class="scroll" id="nav"></nav>
 <div id="sections"></div>
 <p class="legend"><span><b>Easy</b> letters ask for more answers</span><span><b>Hard</b> letters ask for fewer</span></p>
@@ -148,8 +160,20 @@ html{scroll-padding-top:72px}
 .face{aspect-ratio:5/7;border-radius:16px;border:2px solid var(--line);position:relative;display:grid;place-items:center;background:#fff}
 .face .L{font:700 88px/1 Fredoka,sans-serif}
 .face svg.big{width:80px;height:80px;fill:currentColor}
-.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#efebe2;font-size:22px;color:var(--cink)}
-.play h2{font-size:clamp(24px,3.2vw,32px);padding-right:58px}
+.thead{display:flex;gap:10px;align-items:flex-start;padding-top:10px}.thead h2{flex:1;cursor:pointer}
+.tact{display:flex;gap:8px;align-items:center;flex:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+.ib{min-width:48px;height:48px;border-radius:14px;border:2px solid var(--cink);background:#fff;color:var(--cink);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-weight:800;font-size:16px;cursor:pointer}
+.ib .icon{width:24px;height:24px;vertical-align:0}
+.ib.gold{background:var(--gold);border-color:#b9850f;color:#2a1c00}
+.ib:disabled{opacity:.35}.ib[hidden]{display:none}
+.ib.on{background:var(--cink);color:#fff}
+.more{position:relative}
+.more[open] .moreb{position:absolute;right:0;bottom:56px;background:#fff;border:2px solid #e6e1d6;border-radius:14px;padding:8px;box-shadow:0 10px 24px -8px rgba(0,0,0,.35);z-index:3}.more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}.more summary::-webkit-details-marker{display:none}
+.moreb{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:8px;min-width:240px}
+#addBtn{display:none}#micBtn[hidden]{display:none}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:#efebe2;font-size:22px;color:var(--cink)}
+.play h2{font-size:clamp(22px,3.2vw,32px)}
 .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 14px;color:#5d5a53;font-weight:600}
 .count{background:var(--cink);color:#fff;border-radius:999px;padding:3px 12px;font-weight:800}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:14px}
@@ -237,24 +261,30 @@ html{scroll-padding-top:72px}
     <div class="face" id="face" hidden></div>
     <div class="play">
       <div class="top">
-      <button class="x" id="close" aria-label="Close">×</button>
-      <h2 id="pTitle"></h2>
+      <div class="thead"><h2 id="pTitle" title="Tap to hear the question"></h2><div class="tact"><button type="button" class="ib gold" id="nextBtn" aria-label="Next card" title="Next card"><svg class="icon"><use href="#i-next"/></svg></button><button class="x" id="close" aria-label="Close">×</button></div></div>
       <div class="tstrip" id="tstrip"></div>
-      <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts" hidden></span><span class="chip run" id="runChip" hidden></span><span id="timer"></span><button class="btn o sm" id="readBtn"><svg class="icon"><use href="#spk"/></svg> Read card</button></div>
+      <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts" hidden></span><span class="chip run" id="runChip" hidden></span><span id="timer"></span></div>
       <p class="notes" id="ttsNote" hidden></p>
-      <form class="row" id="f"><input id="in" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="Type or say answers…" aria-label="Your answers"><button type="button" class="btn o" id="micBtn"><svg class="icon"><use href="#mic"/></svg> <span>Speak</span></button><button class="btn">Add</button></form>
+      <form class="row" id="f"><input id="in" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="Type or say answers…" aria-label="Your answers"><button type="button" class="btn o" id="micBtn" hidden><svg class="icon"><use href="#mic"/></svg> <span>Speak</span></button><button class="btn" id="addBtn">Add</button></form>
       <div class="msg" id="msg" aria-live="polite"></div>
       </div>
       <div id="board"></div>
-      <p class="free" id="micTip" style="margin:6px 0 12px">Play by voice: tap the microphone on your keyboard once and keep talking. Say answers, then “next” for a new card. You can also say “hint”, “repeat” or “give up”.</p>
+      <p class="free" id="micTip" style="margin:6px 0 12px">Tip: use your keyboard’s mic and just talk. Say “next”, “hint” or “give up” anytime.</p>
       <div class="acts">
-        <button class="btn gold" id="nextBtn">Next card</button>
-        <button class="btn o" id="timerBtn">Start 2:00 timer</button>
-        <button class="btn o" id="hintBtn">Hint</button>
-        <button class="btn rd" id="revealBtn">Reveal answers</button>
-        <button class="btn o" id="resetBtn">Start over</button>
+        <button class="ib" id="hintBtn" aria-label="Hint" title="Hint"><svg class="icon"><use href="#i-bulb"/></svg></button>
+        <button class="ib" id="revealBtn" aria-label="Show answers" title="Show answers"><svg class="icon"><use href="#i-eye"/></svg></button>
+        <button class="ib wide" id="timerBtn" aria-label="Start 2 minute timer" title="Timer"><svg class="icon"><use href="#i-clock"/></svg><span>2:00</span></button>
+        <button class="ib" id="pauseBtn" aria-label="Pause timer" title="Pause" hidden><svg class="icon"><use href="#i-pause"/></svg></button>
+        <button class="ib" id="readBtn" aria-label="Read the question" title="Read the question"><svg class="icon"><use href="#spk"/></svg></button>
+        <details class="more"><summary class="ib" aria-label="More" title="More"><svg class="icon"><use href="#i-more"/></svg></summary>
+          <div class="moreb">
+            <button class="btn o sm" id="resetBtn"><svg class="icon"><use href="#i-redo"/></svg> Start this card over</button>
+            <button class="btn o sm" id="easyBtn">Too easy: make it harder</button>
+            <button class="btn o sm" id="hardBtn">Too hard: make it easier</button>
+            <button class="btn o sm" id="hideBtn">Don't show this card again</button>
+          </div>
+        </details>
       </div>
-      <div class="rate"><span>Rate this card:</span><button class="btn o sm" id="easyBtn">Too easy: make it harder</button><button class="btn o sm" id="hardBtn">Too hard: make it easier</button><button class="btn o sm" id="hideBtn">Don't show it again</button></div>
       <div class="notes" id="notes"></div>
       <div class="learn" id="learn"></div>
     </div>
@@ -585,7 +615,7 @@ function loadDB(){const cl=getCL();if(!cl)return;
   }).catch(()=>{});
 }
 function teamsUI(){
-  leagueUI();
+  $("league").hidden=save.mode!=="together";leagueUI();
   if(save.modes.together.teams[0].name!==save.myCouple)save.modes.together.teams[0].name=save.myCouple;
   document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   $("teams").style.gridTemplateColumns=`repeat(${M().teams.length},minmax(0,1fr))`;
@@ -641,7 +671,7 @@ function browserSpeak(lines,again){retried=!!again;
     lines.forEach((l,k)=>{const u=new SpeechSynthesisUtterance(l.text);u.rate=.95;const bv=bestVoice(l.lang==="es"?"es":"en");if(bv){u.voice=bv;u.lang=bv.lang}else u.lang=l.lang==="es"?"es-CO":"en-US";if(!k)u.onstart=()=>{started=true;ttsNote("")};speechSynthesis.speak(u)});
     ttsNote("");setTimeout(()=>{if(started)return;
       if(!retried){pendingSpeech=lines;ttsNote("Tap anywhere to hear the question.")}
-      else ttsNote("Nothing playing? Turn off silent mode (the switch on the side of an iPhone), turn the volume up, then tap Read card.")},1500)}catch(e){ttsNote("Read aloud isn't available here.")}
+      else ttsNote("Nothing playing? Turn off silent mode (the switch on the side of an iPhone), turn the volume up, then tap the speaker button.")},1500)}catch(e){ttsNote("Read aloud isn't available here.")}
 }
 function claudeSpeak(t,lines){
   const L=lines.map(l=>({text:l.text,voice:VOICE,language:l.lang||"en",rate:.9}));
@@ -660,7 +690,7 @@ function speak(lines){
   browserSpeak(lines);
 }
 function stopSpeak(){try{if(tts)tts.stop();if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
-function micUI(){const b=$("micBtn");if(!b)return;b.classList.toggle("on",listening);b.querySelector("span").textContent=dict?(listening?"Stop":"Speak"):"Mic";
+function micUI(){const b=$("micBtn");if(!b)return;b.hidden=!dict;b.classList.toggle("on",listening);b.querySelector("span").textContent=dict?(listening?"Stop":"Speak"):"Mic";
 }
 let heardAny=false,watch=null;
 function keyboardMic(note){
@@ -697,19 +727,20 @@ function heard(text){if(!G)return;if(command(text))return;play(text)}
 let G=null,tick=null,RUN=null,auto=null;
 const runSecs=c=>c.alpha?240:Math.min(240,30+15*c.n);
 function startRun(){RUN={streak:0,skips:2};G=null;next()}
-function runUI(){const r=$("runChip");r.hidden=!RUN;if(RUN)r.textContent=`Run: ${RUN.streak} cleared · ${RUN.skips} skip${RUN.skips===1?"":"s"} left`;$("timerBtn").disabled=!!RUN;$("nextBtn").textContent=RUN?"Skip card":"Next card"}
+function runUI(){const r=$("runChip");r.hidden=!RUN;if(RUN)r.textContent=`Run: ${RUN.streak} cleared · ${RUN.skips} skip${RUN.skips===1?"":"s"} left`;$("timerBtn").disabled=!!RUN;$("nextBtn").setAttribute("aria-label",RUN?"Skip card":"Next card")}
 function endRun(why){if(!RUN)return;stopTimer();if(why!=="time ran out")$("timer").textContent="";const n=RUN.streak;save.bestRun=Math.max(save.bestRun||0,n);store();RUN=null;runUI();score();
   const WHY={"time ran out":"Time's up!","you revealed the answers":"You peeked at the answers","no skips left":"Out of skips","closed":"Run ended"};
   const head=WHY[why]||"Run over",rec=n>0&&n>=save.bestRun;
   return `<div class="over"><div class="ot"><span class="ob">${n}</span><div><b>${esc(head)}</b><span>${n===1?"card":"cards"} cleared in a row${rec?" · new best!":` · best run ${save.bestRun}`}</span></div></div><button class="btn gold sm" id="newRun">Start a new run</button></div>`}
 function open(id){
   const c=C.find(x=>x.id===id);G={c,found:[],yel:[],out:false,pend:null,vals:{},won:false,scored:new Set(),order:c.keys?c.keys.slice().sort(()=>Math.random()-.5):[],sel:null,hintK:null};
+  document.querySelector(".more").open=false;
   $("f").hidden=!!c.drag;$("micTip").hidden=!!c.drag;
   if(c.quiz){const pool=QB[c.quiz].slice().sort(()=>Math.random()-.5).slice(0,c.n);
     G.qs=pool.map(q=>{const set=QSET[c.quiz],wrong=set.map(x=>QLAB[x]).filter(x=>x!==q.a).sort(()=>Math.random()-.5).slice(0,3);return{...q,opts:[q.a,...wrong].sort(()=>Math.random()-.5)}});
     G.qi=0;G.ans=null;G.rm=new Set();G.right=[]}
   clearTimeout(auto);save.played++;store();
-  stopTimer();$("timer").textContent="";$("timerBtn").textContent="Start 2:00 timer";
+  stopTimer();$("timer").textContent="";
   const s=suitOf(c.g),pip=`<b>${c.n}</b><svg><use href="#${s}"/></svg>`;
   $("face").innerHTML=`<span class="pip tl red">${pip}</span>${c.letter?`<span class="L red">${c.letter.toUpperCase()}</span>`:`<svg class="big red"><use href="#${s}"/></svg>`}<span class="pip br red">${pip}</span>`;
   $("pTitle").textContent=nameOf(c);clearTimeout(idle);{const i=$("in");i.value="";used=0}
@@ -868,13 +899,19 @@ function rate(kind){
   save.adj[c.id]=c.n-c.base;applyN(c);save.adj[c.id]=c.n-c.base;store();drawAll();save.played--;open(c.id);
   say(`<span class="e">Updated! Now: ${esc(nameOf(c))}.</span>`);
 }
-function stopTimer(){clearInterval(tick);tick=null}
+let tLeft=0,paused=false;
+const ICON=n=>`<svg class="icon"><use href="#${n}"/></svg>`;
+function tShow(){$("timer").textContent=`${Math.floor(tLeft/60)}:${String(tLeft%60).padStart(2,"0")} left${paused?" · paused":""}`}
+function timerUI(){const on=!!tick||paused,b=$("timerBtn"),p=$("pauseBtn");
+  b.innerHTML=on?ICON("i-stop"):ICON("i-clock")+"<span>2:00</span>";b.classList.toggle("wide",!on);b.setAttribute("aria-label",on?"Stop timer":"Start 2 minute timer");
+  p.hidden=!on||!!RUN;p.innerHTML=paused?ICON("i-play"):ICON("i-pause");p.setAttribute("aria-label",paused?"Resume timer":"Pause timer");p.title=paused?"Resume":"Pause"}
+function stopTimer(){clearInterval(tick);tick=null;paused=false;timerUI()}
+function tStep(){tLeft--;tShow();if(tLeft<=0){stopTimer();if(!G||G.out||G.won)return;$("timer").textContent="Time's up!";reveal("time ran out")}}
 function startTimer(sec){
-  if(tick&&!sec){stopTimer();$("timerBtn").textContent="Start 2:00 timer";$("timer").textContent="";return}
-  stopTimer();let s=sec||120;if(!RUN)$("timerBtn").textContent="Stop timer";
-  const tshow=()=>$("timer").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} left`;tshow();
-  tick=setInterval(()=>{s--;tshow();if(s<=0){stopTimer();$("timerBtn").textContent="Start 2:00 timer";if(G.out||G.won)return;$("timer").textContent="Time's up!";reveal("time ran out")}},1000);
+  if((tick||paused)&&!sec){stopTimer();$("timer").textContent="";return}
+  stopTimer();tLeft=sec||120;tShow();tick=setInterval(tStep,1000);timerUI();
 }
+function pauseTimer(){if(tick){clearInterval(tick);tick=null;paused=true}else if(paused){paused=false;tick=setInterval(tStep,1000)}tShow();timerUI()}
 
 document.addEventListener("click",e=>{
   const c=e.target.closest("[data-id]");if(c)return open(c.dataset.id);
@@ -943,13 +980,14 @@ new MutationObserver(()=>{const open=!$("sheet").hidden;document.documentElement
 $("close").onclick=()=>{if(RUN){endRun("closed");}clearTimeout(auto);if(G&&!G.out&&G.found.length)record();stopTimer();stopSpeak();if(listening&&dict)dict.stop().catch(()=>{});$("sheet").hidden=true};
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("close").click()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)$("close").click()});
-$("hintBtn").onclick=hint;$("revealBtn").onclick=()=>reveal();$("timerBtn").onclick=()=>startTimer();
+$("hintBtn").onclick=hint;$("revealBtn").onclick=()=>reveal();$("timerBtn").onclick=()=>startTimer();$("pauseBtn").onclick=pauseTimer;
 $("resetBtn").onclick=()=>{save.played--;open(G.c.id)};
 $("nextBtn").onclick=next;
+$("pTitle").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
 document.addEventListener("click",e=>{const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
-$("teamReset").textContent="Reset scores";
+
 $("teamReset").onclick=()=>{for(const t of M().teams){t.pts=0;t.cards=0;t.best=0}M().turn=0;store();score();leagueSoon()};
 $("myCouple").onchange=e=>{save.myCouple=e.target.value;store();score();if(save.mode==="together")leaguePush()};
 $("readQBtn").onclick=()=>{save.readQ=!save.readQ;store();score();if(!save.readQ)stopSpeak();else if(G&&!$("sheet").hidden)speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}])};
