@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Cards Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful game night, friendly, quick to read
+   IDEA: a deck of playing cards dealt on a green felt table
+   PICTURE: the dealt cards themselves — big letters, count pips, paw/globe suits
+   COLOUR and TYPE: felt green field, white cards, card red + gold accents; Fredoka + Nunito
+   LAYOUT: title, two challenge cards, then the 26-card animal deck; play opens as a sheet */
+:root{color-scheme:light dark;--felt:light-dark(#13674a,#0a2e21);--felt2:light-dark(#0f5a40,#082519);--card:#fffdf8;--cink:#1d1d1f;--ink:#f4fbf7;--mut:light-dark(#cfe9dd,#9fc4b3);--red:#d9322c;--gold:#f2b632;--ok:#1f8a55;--line:#e6e1d6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--felt),var(--felt2));background-attachment:fixed;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,48px) max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="paw" viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><ellipse cx="5.2" cy="10" rx="2.2" ry="2.8"/><ellipse cx="9.3" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="14.7" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="18.8" cy="10" rx="2.2" ry="2.8"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="12" rx="4.2" ry="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 12h19M4.5 7h15M4.5 17h15" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.3l7.1-.7z"/></symbol>
+  <symbol id="leaf" viewBox="0 0 24 24"><path d="M20 3C9 3 4 9 4 15c0 2 .6 3.6 1.4 4.8L3 22.2 4.3 23.5l2.4-2.4C8 22 9.6 22.5 11.5 22.5 18 22.5 21 15 20 3zM8 18c2-4 5-7 9-9-3 3-5.5 6-7.5 10z"/></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="spk" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-8.5-5.3-8.5-11.2C3.5 6.5 6 4 9 4c1.4 0 2.4.6 3 1.6C12.6 4.6 13.6 4 15 4c3 0 5.5 2.5 5.5 5.8C20.5 15.7 12 21 12 21z"/></symbol>
+</svg>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+header h1{font-size:clamp(34px,6vw,52px);font-weight:700}
+header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
+.hb{display:flex;gap:10px;flex-wrap:wrap}
+.pill{min-height:48px;border-radius:999px;border:2px solid rgba(255,255,255,.45);background:transparent;color:var(--ink);padding:0 18px;font-weight:800}
+.pill:hover{background:rgba(255,255,255,.12)}
+.score{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.score>div{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.22);border-radius:14px;padding:8px 14px;min-width:104px}
+.score b{display:block;font:700 26px/1.1 Fredoka,sans-serif;white-space:nowrap}
+.score span{font-size:13px;color:var(--mut)}
+.vsel{display:inline-flex;align-items:center;gap:8px}.vsel[hidden]{display:none}.vsel select{font:inherit;font-size:16px;max-width:190px;min-height:36px;border-radius:10px;border:0;padding:0 8px;background:#fff;color:#1d1d1f}
+.how{font-size:14px;color:var(--mut);margin:6px 0 4px;max-width:70ch}
+.draw{background:var(--gold);color:#2a1c00;border:0;border-radius:999px;padding:12px 22px;font-weight:800;min-height:48px;box-shadow:0 4px 0 #b9850f}
+.draw:active{transform:translateY(2px);box-shadow:0 2px 0 #b9850f}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;position:sticky;top:0;z-index:2;background:var(--felt);margin:0 calc(-1*max(4vw,16px));padding:10px max(4vw,16px)}
+nav a{flex:none;color:var(--ink);text-decoration:none;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}
+nav a:hover{background:rgba(255,255,255,.12)}
+html{scroll-padding-top:72px}
+.lbl{font-family:Fredoka,sans-serif;font-size:22px;margin:30px 0 12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.lbl small{font-family:Nunito,sans-serif;color:var(--mut);font-size:14px}
+.card{position:relative;background:var(--card);color:var(--cink);border:0;border-radius:16px;text-align:left;box-shadow:0 2px 0 rgba(0,0,0,.12),0 12px 24px -10px rgba(0,0,0,.55);transition:transform .18s ease}
+.card:hover{transform:translateY(-4px) rotate(-.6deg)}
+.card .pip{position:absolute;display:flex;flex-direction:column;align-items:center;font:700 18px/1 Fredoka,sans-serif;gap:3px}
+.card .pip svg{width:16px;height:16px;fill:currentColor}
+.card .tl{top:10px;left:11px}.card .br{bottom:10px;right:11px;transform:rotate(180deg)}
+.red{color:var(--red)}
+.done::after{content:"";position:absolute;inset:6px;border:3px solid var(--ok);border-radius:11px;pointer-events:none}
+.chals{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.chal{min-height:200px;padding:42px 16px 34px 40px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.chal h3{font-size:19px;font-weight:600}
+.chal .best{font-size:13px;color:#6b675f}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
+.mini{aspect-ratio:5/7;display:grid;place-items:center;padding:0}
+.mini .L{font:700 clamp(40px,7vw,52px)/1 Fredoka,sans-serif}
+.mini .dif{position:absolute;bottom:9px;left:0;right:0;text-align:center;font-size:12px;font-weight:800}
+.e{color:var(--ok)}.m{color:#b7791f}.h{color:var(--red)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.legend b{color:var(--ink)}
+</style>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Letter Cards</h1>
+    <p>Pick a card and beat the challenge. Answers stay hidden until you give up and tap Reveal.</p>
+  </div>
+  <div class="hb"><button class="draw" id="runBtn">Start a run</button><button class="pill" id="drawBtn">Draw a random card</button></div>
+</header>
+<div class="score">
+  <div><b id="sPts">0</b><span>points</span></div>
+  <div><b id="sClr">0</b><span>cards cleared</span></div>
+  <div><b id="sRun">0</b><span>best run</span></div>
+  <div><b id="sPlay">0</b><span>cards played</span></div>
+  <button class="pill" id="autoBtn" aria-pressed="true">Read aloud: on</button>
+  <label class="pill vsel" hidden>Voice <select id="voiceSel" aria-label="Reading voice"></select></label>
+  <button class="pill" id="unhide" hidden></button>
+</div>
+<p class="how">Run mode: cards come one after another with a timer. Clear as many as you can in a row; the run ends if time runs out or you reveal the answers. You get 2 skips.</p>
+<nav class="scroll" id="nav"></nav>
+<div id="sections"></div>
+<p class="legend"><span><b>Easy</b> letters ask for more answers</span><span><b>Hard</b> letters ask for fewer</span></p>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:5;background:rgba(5,20,14,.72);display:grid;place-items:center;padding:16px;overflow:auto}
+.sheet[hidden]{display:none}
+.panel{background:var(--card);color:var(--cink);border-radius:20px;width:min(100%,880px);display:grid;grid-template-columns:190px minmax(0,1fr);gap:26px;padding:26px;position:relative;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);animation:deal .28s ease-out}
+@keyframes deal{from{transform:translateY(24px) rotate(2deg);opacity:0}}
+.face{aspect-ratio:5/7;border-radius:16px;border:2px solid var(--line);position:relative;display:grid;place-items:center;background:#fff}
+.face .L{font:700 88px/1 Fredoka,sans-serif}
+.face svg.big{width:80px;height:80px;fill:currentColor}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#efebe2;font-size:22px;color:var(--cink)}
+.play h2{font-size:clamp(24px,3.2vw,32px);padding-right:44px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 14px;color:#5d5a53;font-weight:600}
+.count{background:var(--cink);color:#fff;border-radius:999px;padding:3px 12px;font-weight:800}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:14px}
+.slot{min-height:44px;border:2px dashed #cfc9bc;border-radius:10px;padding:9px 12px;color:#9a958a;font-weight:700;overflow-wrap:anywhere}
+.slot.f{border:2px solid var(--ok);background:#e9f6ef;color:#145c39}
+.slot.y{border:2px solid #d9a227;background:#fdf5e1;color:#7a5600}
+.slot.r{border:2px solid var(--red);background:#fdecea;color:#8d1f1b}
+.row{display:flex;gap:8px}
+.row input{flex:1;font-size:16px;min-height:48px;border:2px solid #cfc9bc;border-radius:12px;padding:0 14px;background:#fff;color:var(--cink)}
+.btn{min-height:44px;border-radius:12px;border:2px solid var(--cink);background:var(--cink);color:#fff;padding:0 16px;font-weight:800}
+.btn.o{background:transparent;color:var(--cink)}
+.btn.rd{background:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.4}
+.msg{min-height:26px;margin:10px 0;font-weight:700}
+.msg .btn{min-height:34px;padding:0 10px;margin-left:6px;font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.alpha{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.alpha label{display:flex;align-items:center;border:2px solid #cfc9bc;border-radius:10px;background:#fff;overflow:hidden}
+.alpha label b{font:700 18px Fredoka,sans-serif;width:34px;text-align:center;flex:none}
+.alpha input{border:0;font-size:16px;min-height:42px;padding:0 8px 0 0;width:100%;background:transparent;color:var(--cink)}
+.alpha label.f{border-color:var(--ok);background:#e9f6ef}.alpha label.y{border-color:#d9a227;background:#fdf5e1}.alpha label.r{border-color:var(--red);background:#fdecea}
+.alpha .ans{display:block;font-size:12px;color:#8d1f1b;padding:2px 4px 0 34px}
+.cell{display:flex;flex-direction:column}
+.free{font-size:14px;color:#5d5a53;margin:0 0 12px}
+.notes{font-size:14px;color:#5d5a53;margin-top:12px}
+.icon{width:18px;height:18px;vertical-align:-3px;fill:currentColor}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.btn.gold{background:var(--gold);border-color:#b9850f;color:#2a1c00}
+.chip{border:2px solid var(--cink);border-radius:999px;padding:1px 10px;font-weight:800;color:var(--cink)}
+.chip.run{background:var(--gold);border-color:var(--gold);color:#2a1c00}
+.rate{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:2px dashed #e6e1d6;font-weight:700;color:#5d5a53;font-size:14px}
+.over{background:#fdecea;border:2px solid var(--red);border-radius:12px;padding:12px;color:#8d1f1b;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.over b{font:600 20px Fredoka,sans-serif}
+.pic{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;flex:none;vertical-align:middle}
+.pic.em{font-size:32px;line-height:1}
+.pic.sw{border-radius:50%;border:2px solid rgba(0,0,0,.15)}
+.pic.tx{background:#1d1d1f;color:#fff;font:700 16px Fredoka,sans-serif}
+.msg .pic{width:36px;height:36px;margin-right:6px}.msg .pic.em{font-size:28px}
+.fact{display:block;font-weight:600;color:#5d5a53;font-size:15px;margin-top:2px}
+.learn h3{font-size:22px;margin:20px 0 4px}
+.lk{font-size:13px;margin:0 0 10px;display:flex;gap:12px}.lk span{padding:2px 8px;border-radius:6px}
+.lk .got,.lt.got{background:#e9f6ef}.lk .miss,.lt.miss{background:#f6f2ea}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
+.lt{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;padding:10px;border-radius:12px;border:2px solid transparent}
+.lt.got{border-color:#9fd6b8}
+.lt .pic{grid-row:span 2}
+.lt b{font-family:Fredoka,sans-serif;font-weight:600;font-size:16px;line-height:1.2}
+.lt span:not(.pic){font-size:13px;line-height:1.35;color:#5d5a53;grid-column:2}
+@media(max-width:600px){.panel{grid-template-columns:1fr;padding:18px;gap:12px}.face{width:84px;justify-self:start}.face .L{font-size:46px}.face svg.big{width:42px;height:42px}.face .pip{display:none}.sheet{place-items:start center}}
+</style>
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <div class="face" id="face"></div>
+    <div class="play">
+      <button class="x" id="close" aria-label="Close">×</button>
+      <h2 id="pTitle"></h2>
+      <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts"></span><span class="chip run" id="runChip" hidden></span><span id="timer"></span><button class="btn o sm" id="readBtn"><svg class="icon"><use href="#spk"/></svg> Read card</button></div>
+      <p class="notes" id="ttsNote" hidden></p>
+      <div id="board"></div>
+      <form class="row" id="f"><input id="in" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="Type or say answers…" aria-label="Your answers"><button type="button" class="btn o" id="micBtn"><svg class="icon"><use href="#mic"/></svg> <span>Speak</span></button><button class="btn">Add</button></form>
+      <p class="free" id="micTip" style="margin:6px 0 0">Play by voice: tap the microphone on your keyboard once and keep talking. Say answers, then “next” for a new card. You can also say “hint”, “repeat” or “give up”.</p>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <div class="acts">
+        <button class="btn gold" id="nextBtn">Next card</button>
+        <button class="btn o" id="timerBtn">Start 2:00 timer</button>
+        <button class="btn o" id="hintBtn">Hint</button>
+        <button class="btn rd" id="revealBtn">Reveal answers</button>
+        <button class="btn o" id="resetBtn">Start over</button>
+      </div>
+      <div class="rate"><span>Rate this card:</span><button class="btn o sm" id="easyBtn">Too easy: make it harder</button><button class="btn o sm" id="hardBtn">Too hard: make it easier</button><button class="btn o sm" id="hideBtn">Don't show it again</button></div>
+      <div class="notes" id="notes"></div>
+      <div class="learn" id="learn"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const RAW={a:"ant,antelope,alligator,armadillo,anteater,alpaca,albatross,axolotl,aardvark,ape,anaconda,angelfish,addax,adder,agouti,anchovy,arctic fox,asp,avocet,aye-aye",
+b:"bear,bee,beaver,bat,badger,bison,buffalo,bull,butterfly,baboon,barracuda,beetle,blue jay,bobcat,boar,bunny,budgie,bluebird,bulldog,buzzard,bonobo,beagle,bass,bighorn sheep,blackbird,blue whale,bumblebee",
+c:"cat,cow,camel,cheetah,chicken,chimpanzee,cobra,crab,crocodile,cougar,coyote,crow,cricket,caterpillar,chameleon,chipmunk,clam,cod,condor,cockroach,canary,capybara,cardinal,catfish,centipede,chinchilla,cuttlefish,crane,calf,collie,cockatoo,caribou,corgi",
+d:"dog,dolphin,duck,deer,donkey,dove,dragonfly,dingo,dodo,dachshund,dalmatian,dormouse,dugong,dromedary,dung beetle,dik-dik,duckling,doberman",
+e:"eagle,elephant,eel,emu,elk,earthworm,egret,echidna,ermine,eland,emperor penguin,electric eel,eider",
+f:"fox,frog,falcon,flamingo,ferret,fish,fly,firefly,flounder,finch,fawn,flea,fruit bat,flying squirrel,fossa,fennec fox,flying fish,foal",
+g:"giraffe,gorilla,goat,goose,gazelle,gecko,gerbil,guinea pig,goldfish,grasshopper,gopher,gnu,grizzly bear,gull,greyhound,giant panda,gibbon,gharial,gila monster,guppy,grouse,goldfinch,golden retriever,great white shark,glowworm,gnat,gosling,german shepherd,guinea fowl",
+h:"horse,hippopotamus,hippo,hamster,hedgehog,hyena,hawk,hen,heron,hummingbird,hare,hornet,herring,hermit crab,husky,hound,horseshoe crab,hammerhead shark,honey badger,hornbill,howler monkey,halibut,housefly",
+i:"iguana,impala,ibis,ibex,indri,inchworm,irish setter,icefish,isopod,irish wolfhound",
+j:"jaguar,jellyfish,jackal,jay,jackrabbit,jerboa,jack russell,javelina,jackdaw,june bug,jaguarundi",
+k:"kangaroo,koala,kiwi,kingfisher,kitten,komodo dragon,kookaburra,krill,killer whale,kudu,kinkajou,katydid,kestrel,koi,king cobra",
+l:"lion,leopard,lizard,llama,lobster,ladybug,lemur,lamb,lynx,lark,leech,lemming,loon,locust,lovebird,labrador,lionfish,ladybird,lamprey",
+m:"monkey,mouse,moose,mole,mule,mosquito,moth,meerkat,manatee,mongoose,magpie,mink,mackerel,macaw,mallard,mammoth,manta ray,marmot,mantis,mussel,millipede,mandrill,marlin,mustang,mare",
+n:"newt,nightingale,narwhal,nightcrawler,numbat,nuthatch,nautilus,nurse shark,nighthawk,nilgai,nutria",
+o:"owl,ostrich,octopus,otter,orangutan,ox,orca,oyster,opossum,ocelot,oriole,osprey,okapi,oryx",
+p:"pig,parrot,penguin,panda,panther,peacock,pelican,puma,porcupine,puppy,pony,python,pigeon,platypus,poodle,polar bear,possum,prawn,puffin,piranha,pheasant,porpoise,parakeet,praying mantis,pug,pufferfish,piglet,pike,pangolin",
+q:"quail,quokka,quetzal,queen bee,quoll,quagga",
+r:"rabbit,rat,raccoon,reindeer,rhinoceros,rhino,robin,rooster,raven,rattlesnake,ram,red panda,roadrunner,ray,retriever,rottweiler,rhea,red fox",
+s:"snake,shark,sheep,squirrel,seal,spider,swan,skunk,sloth,snail,salmon,sparrow,starfish,stingray,seahorse,scorpion,stork,shrimp,sea lion,swordfish,slug,sardine,salamander,sea turtle,sea urchin,seagull,stallion,swallow",
+t:"tiger,turtle,toad,turkey,tortoise,toucan,tarantula,termite,tuna,trout,tapir,tadpole,tick,terrier,tasmanian devil,tamarin,tern,thrush,tree frog",
+u:"urchin,urial,uakari,umbrellabird,unau,urutu",
+v:"vulture,viper,vole,vicuna,vampire bat,vervet monkey,vaquita,vixen",
+w:"whale,wolf,walrus,wombat,woodpecker,worm,weasel,warthog,wasp,wildebeest,wolverine,woodchuck,wren,walleye,wallaby,water buffalo,weevil,wild boar",
+x:"xerus,x ray tetra,xenops,xoloitzcuintli",
+y:"yak,yellowjacket,yellow jacket,yorkie,yorkshire terrier,yellowfin tuna,yapok",
+z:"zebra,zebu,zorilla,zonkey,zebrafish,zebra finch,zorse"};
+const ACOUNT={a:6,b:10,c:10,d:6,e:5,f:6,g:8,h:8,i:3,j:4,k:5,l:6,m:8,n:3,o:6,p:10,q:2,r:6,s:10,t:8,u:1,v:3,w:8,x:1,y:2,z:2};
+const COUNTRIES="afghanistan,albania,algeria,andorra,angola,antigua and barbuda,argentina,armenia,australia,austria,azerbaijan,bahamas,bahrain,bangladesh,barbados,belarus,belgium,belize,benin,bhutan,bolivia,bosnia and herzegovina,botswana,brazil,brunei,bulgaria,burkina faso,burundi,cabo verde,cambodia,cameroon,canada,central african republic,chad,chile,china,colombia,comoros,congo,costa rica,croatia,cuba,cyprus,czechia,denmark,djibouti,dominica,dominican republic,ecuador,egypt,el salvador,england,equatorial guinea,eritrea,estonia,eswatini,ethiopia,fiji,finland,france,gabon,gambia,georgia,germany,ghana,greece,grenada,guatemala,guinea,guinea bissau,guyana,haiti,honduras,hungary,iceland,india,indonesia,iran,iraq,ireland,israel,italy,ivory coast,jamaica,japan,jordan,kazakhstan,kenya,kiribati,kosovo,kuwait,kyrgyzstan,laos,latvia,lebanon,lesotho,liberia,libya,liechtenstein,lithuania,luxembourg,madagascar,malawi,malaysia,maldives,mali,malta,marshall islands,mauritania,mauritius,mexico,micronesia,moldova,monaco,mongolia,montenegro,morocco,mozambique,myanmar,namibia,nauru,nepal,netherlands,new zealand,nicaragua,niger,nigeria,north korea,north macedonia,northern ireland,norway,oman,pakistan,palau,palestine,panama,papua new guinea,paraguay,peru,philippines,poland,portugal,qatar,romania,russia,rwanda,saint kitts and nevis,saint lucia,saint vincent and the grenadines,samoa,san marino,sao tome and principe,saudi arabia,scotland,senegal,serbia,seychelles,sierra leone,singapore,slovakia,slovenia,solomon islands,somalia,south africa,south korea,south sudan,spain,sri lanka,sudan,suriname,sweden,switzerland,syria,taiwan,tajikistan,tanzania,thailand,timor leste,togo,tonga,trinidad and tobago,tunisia,turkey,turkmenistan,tuvalu,uganda,ukraine,united arab emirates,united kingdom,united states,uruguay,uzbekistan,vanuatu,vatican city,venezuela,vietnam,wales,yemen,zambia,zimbabwe".split(",");
+const CALIAS={"bosnia":"bosnia and herzegovina","cape verde":"cabo verde","czech republic":"czechia","cote divoire":"ivory coast","burma":"myanmar","holland":"netherlands","macedonia":"north macedonia","east timor":"timor leste","turkiye":"turkey","uae":"united arab emirates","uk":"united kingdom","great britain":"united kingdom","britain":"united kingdom","usa":"united states","us":"united states","america":"united states","united states of america":"united states","dr congo":"congo","drc":"congo","democratic republic of the congo":"congo","republic of the congo":"congo","vatican":"vatican city","swaziland":"eswatini","viet nam":"vietnam","guinea-bissau":"guinea bissau","trinidad":"trinidad and tobago","antigua":"antigua and barbuda","st lucia":"saint lucia"};
+
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/&/g," and ").replace(/\bst\.? /g,"saint ").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim().replace(/^the /,"");
+const cap=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L26="abcdefghijklmnopqrstuvwxyz".split("");
+const AN={};for(const k in RAW)AN[k]=[...new Set(RAW[k].split(",").map(norm))];
+const CSET=new Set([...COUNTRIES,...Object.keys(CALIAS).map(norm)]);
+const cCanon=v=>COUNTRIES.includes(v)?v:CALIAS[v]||null;
+const L=s=>s.split(",");
+const diff=(n,max)=>n>=7?["Easy","e"]:n>=4?["Medium","m"]:["Hard","h"];
+
+/* ---------- the cards ---------- */
+const GROUPS=[["geo","Geography","globe"],["ani","Animals","paw"],["fv","Fruits & veggies","leaf"],["es","En español","heart"],["sci","Science & space","star"],["day","Everyday","heart"],["adeck","Animal deck","paw"],["cdeck","Country deck","globe"],["fdeck","Fruit & veggie deck","leaf"]];
+const C=[];
+const add=(g,id,t,n,ans,o={})=>C.push({g,id,t,n,ans:ans.map(norm),...o});
+// Geography
+C.push({g:"geo",id:"az-countries",t:"A country for every letter",alpha:true,skip:["x"],has:(l,v)=>CSET.has(v),list:l=>COUNTRIES.filter(c=>c[0]===l),note:"X is a free pass — no country starts with X."});
+add("geo","land","13 countries that end in “land”",13,L("finland,iceland,ireland,poland,switzerland,thailand,new zealand,england,scotland,northern ireland,greenland,swaziland,somaliland"),{alias:{eswatini:"swaziland"},near:{netherlands:"Close — but that ends in “lands”."},notes:"Greenland is a territory of Denmark, Swaziland is now called Eswatini, Somaliland is self-declared, and England, Scotland and Northern Ireland are countries within the UK."});
+add("geo","stan","7 countries that end in “stan”",7,L("afghanistan,kazakhstan,kyrgyzstan,pakistan,tajikistan,turkmenistan,uzbekistan"));
+add("geo","ia","10 countries that end in “ia”",10,COUNTRIES.filter(c=>c.endsWith("ia")));
+add("geo","guinea","4 countries with “Guinea” in the name",4,L("guinea,guinea bissau,equatorial guinea,papua new guinea"),{alias:{"guinea-bissau":"guinea bissau"}});
+add("geo","continents","All 7 continents",7,L("africa,antarctica,asia,australia,europe,north america,south america"),{alias:{oceania:"australia"}});
+add("geo","oceans","All 5 oceans",5,L("pacific,atlantic,indian,southern,arctic"),{strip:"ocean",alias:{antarctic:"southern"}});
+add("geo","samerica","12 countries in South America",12,L("argentina,bolivia,brazil,chile,colombia,ecuador,guyana,paraguay,peru,suriname,uruguay,venezuela"));
+add("geo","camerica","7 countries in Central America",7,L("belize,costa rica,el salvador,guatemala,honduras,nicaragua,panama"));
+add("geo","spanish","10 countries where Spanish is an official language",10,L("mexico,guatemala,honduras,el salvador,nicaragua,costa rica,panama,cuba,dominican republic,puerto rico,colombia,venezuela,ecuador,peru,bolivia,chile,argentina,paraguay,uruguay,spain,equatorial guinea"),{notes:"Puerto Rico is a US territory."});
+add("geo","colombia","5 countries that border Colombia",5,L("venezuela,brazil,peru,ecuador,panama"));
+add("geo","germany","9 countries that border Germany",9,L("denmark,poland,czechia,austria,switzerland,france,luxembourg,belgium,netherlands"),{alias:{"czech republic":"czechia",holland:"netherlands"}});
+add("geo","capitals","10 capital cities in Europe",10,L("paris,london,madrid,rome,berlin,lisbon,dublin,amsterdam,brussels,vienna,prague,warsaw,budapest,athens,oslo,stockholm,copenhagen,helsinki,bern,bratislava,ljubljana,zagreb,belgrade,sofia,bucharest,kyiv,minsk,vilnius,riga,tallinn,reykjavik,valletta,luxembourg,monaco,andorra la vella,san marino,vaduz,tirana,skopje,podgorica,sarajevo,chisinau,moscow,nicosia"),{alias:{kiev:"kyiv"}});
+add("geo","mstates","8 US states that start with M",8,L("maine,maryland,massachusetts,michigan,minnesota,mississippi,missouri,montana"));
+add("geo","newstates","4 US states that start with “New”",4,L("new york,new jersey,new mexico,new hampshire"));
+add("geo","nsstates","4 US states that start with “North” or “South”",4,L("north carolina,south carolina,north dakota,south dakota"));
+// Animals
+C.push({g:"ani",id:"az-animals",t:"An animal for every letter",alpha:true,loose:true,skip:[],has:(l,v)=>AN[l].includes(v),list:l=>AN[l],note:"Yes, even X. Animals not on our list count in yellow."});
+add("ani","bigcats","6 big or wild cats",6,L("lion,tiger,leopard,jaguar,cheetah,snow leopard,cougar,puma,mountain lion,lynx,clouded leopard,bobcat,ocelot,caracal,serval,panther"));
+add("ani","flightless","5 birds that can't fly",5,L("ostrich,emu,penguin,kiwi,cassowary,rhea,dodo,kakapo,takahe"));
+add("ani","marsupials","6 marsupials (animals with a pouch)",6,L("kangaroo,koala,wombat,wallaby,opossum,tasmanian devil,sugar glider,quokka,bandicoot,numbat,bilby,quoll,possum"));
+add("ani","ocean","8 animals that live in the ocean",8,L("whale,dolphin,shark,octopus,squid,jellyfish,seal,sea lion,walrus,starfish,crab,lobster,shrimp,sea turtle,clownfish,tuna,stingray,manta ray,orca,eel,seahorse,sea urchin,coral,narwhal,manatee,otter,swordfish,barracuda,anchovy,sardine,cod,pufferfish,clam,oyster,krill,penguin"),{loose:true});
+add("ani","farm","8 farm animals",8,L("cow,pig,horse,sheep,goat,chicken,duck,goose,turkey,donkey,rabbit,llama,alpaca,ox,bull,mule,rooster,hen,lamb,calf,piglet,dog,cat"),{loose:true});
+add("ani","insects","6 insects",6,L("ant,bee,butterfly,moth,fly,mosquito,beetle,ladybug,grasshopper,cricket,dragonfly,cockroach,termite,wasp,hornet,flea,firefly,praying mantis,louse,gnat,cicada,stick insect,earwig"),{loose:true});
+// Science
+add("sci","planets","All 8 planets",8,L("mercury,venus,earth,mars,jupiter,saturn,uranus,neptune"),{near:{pluto:"Pluto is a dwarf planet now!"}});
+add("sci","rainbow","The 7 colours of the rainbow",7,L("red,orange,yellow,green,blue,indigo,violet"),{alias:{purple:"violet"}});
+add("sci","zodiac","All 12 zodiac signs",12,L("aries,taurus,gemini,cancer,leo,virgo,libra,scorpio,sagittarius,capricorn,aquarius,pisces"));
+add("sci","noble","6 noble gases",6,L("helium,neon,argon,krypton,xenon,radon,oganesson"));
+add("sci","senses","The 5 senses",5,L("sight,hearing,smell,taste,touch"),{alias:{vision:"sight",seeing:"sight",sound:"hearing",smelling:"smell",tasting:"taste",feel:"touch",feeling:"touch"}});
+// Everyday
+add("fv","fruits","10 fruits",10,L("apple,banana,orange,grape,strawberry,mango,pineapple,watermelon,cherry,peach,pear,plum,kiwi,lemon,lime,blueberry,raspberry,blackberry,papaya,coconut,pomegranate,apricot,fig,guava,passion fruit,cantaloupe,melon,grapefruit,lychee,avocado,tangerine,nectarine,date,cranberry,dragon fruit,starfruit,soursop"),{loose:true});
+add("fv","veg","8 vegetables",8,L("carrot,broccoli,potato,tomato,onion,garlic,lettuce,spinach,cabbage,cauliflower,cucumber,pepper,celery,pea,corn,zucchini,eggplant,beet,radish,kale,asparagus,squash,pumpkin,sweet potato,leek,artichoke,turnip,bean,green bean,mushroom"),{loose:true});
+add("day","sports","8 sports played with a ball",8,L("soccer,football,basketball,baseball,volleyball,tennis,golf,rugby,cricket,hockey,handball,water polo,softball,table tennis,ping pong,bowling,squash,badminton,lacrosse,dodgeball,pickleball,polo,kickball,netball,racquetball"),{loose:true});
+add("day","instruments","6 musical instruments",6,L("piano,guitar,violin,drums,flute,trumpet,saxophone,cello,clarinet,harp,ukulele,bass,trombone,tuba,harmonica,accordion,banjo,oboe,xylophone,keyboard,viola,tambourine,maracas,bongos,mandolin,bagpipes,triangle,organ"),{loose:true});
+add("day","dogs","6 dog breeds",6,L("labrador,golden retriever,poodle,bulldog,beagle,chihuahua,german shepherd,husky,dachshund,boxer,pug,rottweiler,corgi,dalmatian,shih tzu,yorkie,yorkshire terrier,great dane,doberman,border collie,collie,greyhound,maltese,pomeranian,schnauzer,pit bull,cocker spaniel,saint bernard,bichon frise,akita,shiba inu"),{loose:true});
+add("es","dias","Los 7 días de la semana",7,L("lunes,martes,miercoles,jueves,viernes,sabado,domingo"));
+add("es","meses","Los 12 meses del año",12,L("enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre"),{alias:{setiembre:"septiembre"}});
+add("day","colours","10 colours",10,L("red,orange,yellow,green,blue,purple,pink,brown,black,white,gray,grey,violet,indigo,turquoise,teal,navy,maroon,beige,gold,silver,magenta,cyan,lavender,lilac,olive,coral,tan,cream,burgundy,crimson,peach,mint,ivory"),{loose:true});
+// Animal deck
+for(const l of L26)add("adeck","a-"+l,`${ACOUNT[l]} animal${ACOUNT[l]>1?"s":""} that start with ${l.toUpperCase()}`,ACOUNT[l],AN[l],{loose:true,prefix:l,letter:l});
+// Country deck
+const FV={a:"apple,apricot,avocado,artichoke,asparagus,acai,ackee,arugula,acorn squash,anon",b:"banana,blueberry,blackberry,broccoli,beet,bean,brussels sprout,bell pepper,bok choy,breadfruit,boysenberry,butternut squash,badea,borojo",c:"cherry,coconut,cantaloupe,cranberry,clementine,carrot,cabbage,cauliflower,celery,cucumber,corn,cherimoya,collard greens,chard,chili pepper,cassava,currant,chickpea,curuba,chontaduro,corozo",d:"date,dragon fruit,durian,daikon,damson",e:"eggplant,elderberry,endive,edamame",f:"fig,feijoa,fennel,finger lime",g:"grape,grapefruit,guava,gooseberry,garlic,ginger,green bean,granadilla,golden berry,guanabana,guayaba",h:"honeydew,huckleberry,horseradish,habanero",i:"iceberg lettuce,indian fig,imbe",j:"jackfruit,jicama,jalapeno,jujube,jerusalem artichoke",k:"kiwi,kumquat,kale,kohlrabi,key lime",l:"lemon,lime,lychee,lettuce,leek,lentil,lulo,loquat,longan",m:"mango,melon,mandarin,mulberry,mushroom,mangosteen,mamey,mustard greens,maracuya,mamoncillo",n:"nectarine,napa cabbage,nance,navel orange,naranjilla",o:"orange,olive,onion,okra",p:"peach,pear,pineapple,plum,papaya,pomegranate,passion fruit,persimmon,potato,pumpkin,pea,pepper,parsnip,plantain,pitahaya",q:"quince",r:"raspberry,rhubarb,radish,red currant,rambutan,romaine,rutabaga",s:"strawberry,starfruit,soursop,spinach,squash,sweet potato,shallot,snap pea,scallion,swiss chard",t:"tomato,tangerine,tamarind,tamarillo,turnip,taro,tomate de arbol",u:"ugli fruit,uchuva,ube",v:"vanilla,vidalia onion,velvet tamarind",w:"watermelon,watercress,water chestnut,white currant,wax bean,wasabi",x:"ximenia,xigua",y:"yam,yuzu,yuca,yellow squash",z:"zucchini,zapote"};
+const FCOUNT={a:6,b:8,c:8,d:3,e:3,f:2,g:5,h:2,i:1,j:2,k:3,l:5,m:5,n:2,o:3,p:8,q:1,r:4,s:6,t:4,u:1,v:1,w:3,y:2,z:1};
+const FVL={};for(const k in FV)FVL[k]=FV[k].split(",").map(norm);
+C.push({g:"fv",id:"fv-az",t:"A fruit or veggie for every letter",alpha:true,loose:true,skip:["x"],has:(l,v)=>FVL[l].includes(v),list:l=>FVL[l],note:"X is a free pass. Answers not on our list count in yellow."});
+add("fv","red","6 red fruits or vegetables",6,L("strawberry,cherry,raspberry,tomato,apple,red apple,watermelon,pomegranate,cranberry,red pepper,radish,beet,red onion,red grape,rhubarb,chili pepper,red currant,goji berry,lychee"),{loose:true});
+add("fv","yellow","5 yellow fruits or vegetables",5,L("banana,lemon,pineapple,corn,yellow pepper,mango,starfruit,yellow squash,squash,golden apple,passion fruit,pear,grapefruit,golden berry,quince,plantain,yuzu"),{loose:true});
+add("fv","green","6 green vegetables",6,L("broccoli,spinach,lettuce,kale,cucumber,zucchini,pea,green bean,celery,cabbage,asparagus,green pepper,brussels sprout,okra,artichoke,leek,arugula,bok choy,edamame,chard,collard greens,snap pea,scallion"),{loose:true});
+add("fv","orangefv","5 orange fruits or vegetables",5,L("orange,carrot,pumpkin,sweet potato,mango,apricot,peach,cantaloupe,papaya,tangerine,clementine,persimmon,butternut squash,orange pepper,kumquat,nectarine,mandarin"),{loose:true});
+add("fv","purple","5 purple fruits or vegetables",5,L("eggplant,grape,plum,blueberry,blackberry,purple cabbage,red onion,beet,fig,passion fruit,acai,purple potato,radicchio,ube,purple carrot"),{loose:true});
+add("fv","tropical","6 tropical fruits",6,L("mango,pineapple,papaya,coconut,banana,passion fruit,guava,lychee,dragon fruit,starfruit,jackfruit,durian,soursop,rambutan,mangosteen,plantain,tamarind,longan,breadfruit"));
+add("fv","berries","6 kinds of berries",6,L("strawberry,blueberry,raspberry,blackberry,cranberry,gooseberry,elderberry,mulberry,boysenberry,huckleberry,goji berry,acai,lingonberry,cloudberry,currant,golden berry"),{notes:"Fun twist: botanically, strawberries and raspberries aren't true berries, but bananas, grapes and tomatoes are."});
+add("fv","citrus","5 citrus fruits",5,L("orange,lemon,lime,grapefruit,tangerine,mandarin,clementine,kumquat,yuzu,pomelo,citron,blood orange,key lime,bergamot,ugli fruit,finger lime"));
+add("fv","secret","6 “vegetables” that are really fruits",6,L("tomato,cucumber,eggplant,pepper,bell pepper,pumpkin,zucchini,squash,avocado,olive,okra,green bean,pea,corn,chili pepper"),{notes:"Botanically, a fruit grows from a flower and holds seeds."});
+add("fv","roots","6 root vegetables",6,L("carrot,potato,beet,radish,turnip,parsnip,sweet potato,yam,ginger,cassava,yuca,taro,rutabaga,daikon,jicama,celeriac,horseradish,onion,garlic"),{notes:"Onions and garlic are bulbs and potatoes are tubers, but most people count them as roots."});
+add("fv","greens","5 leafy greens",5,L("lettuce,spinach,kale,cabbage,arugula,chard,swiss chard,collard greens,bok choy,watercress,romaine,endive,mustard greens,radicchio,iceberg lettuce"));
+add("fv","stone","6 fruits with a pit or stone",6,L("peach,plum,cherry,apricot,mango,nectarine,olive,date,lychee,coconut,avocado"));
+add("fv","colfruits","8 fruits from Colombia",8,L("lulo,granadilla,maracuya,guanabana,pitahaya,guayaba,uchuva,tomate de arbol,mamoncillo,curuba,feijoa,zapote,borojo,chontaduro,corozo,badea,anon"),{alias:{soursop:"guanabana","passion fruit":"maracuya",guava:"guayaba","golden berry":"uchuva","cape gooseberry":"uchuva",tamarillo:"tomate de arbol","dragon fruit":"pitahaya",naranjilla:"lulo","peach palm":"chontaduro",sapote:"zapote","banana passionfruit":"curuba","sweet granadilla":"granadilla","sugar apple":"anon",maracuja:"maracuya"},notes:"English names work too, like soursop for guanábana."});
+add("es","frutas","10 frutas",10,L("manzana,platano,banano,naranja,uva,fresa,frutilla,mango,pina,sandia,patilla,cereza,durazno,melocoton,pera,limon,mora,aguacate,papaya,coco,kiwi,guayaba,maracuya,melon,mandarina,ciruela,granada,higo,arandano,frambuesa,toronja,pomelo,lima"));
+add("es","verduras","8 verduras",8,L("zanahoria,papa,patata,tomate,cebolla,ajo,lechuga,espinaca,repollo,col,pepino,pimenton,pimiento,maiz,mazorca,berenjena,brocoli,coliflor,apio,remolacha,rabano,calabaza,ahuyama,champinon,hongo,arveja,guisante,frijol,habichuela,judia,calabacin,alcachofa,esparrago,puerro,camote,batata"));
+for(const l of L26){if(!FCOUNT[l])continue;const n=FCOUNT[l];add("fdeck","f-"+l,`${n} fruit${n>1?"s or veggies":" or veggie"} that start with ${l.toUpperCase()}`,n,FVL[l],{loose:true,prefix:l,letter:l})}
+/* ---------- En español ---------- */
+const ESD={};const esName=s=>{const k=norm(s);ESD[k]=ESD[k]||s.charAt(0).toUpperCase()+s.slice(1);return k};
+const pairs=s=>s.split(",").map(x=>x.split(":"));
+const AES={};for(const[e,en]of pairs("abeja:bee,águila:eagle,ardilla:squirrel,araña:spider,armadillo:armadillo,avestruz:ostrich,alce:moose,alacrán:scorpion,anaconda:anaconda,atún:tuna,anguila:eel,antílope:antelope,alpaca:alpaca,avispa:wasp,armiño:ermine,búho:owl,burro:donkey,ballena:whale,búfalo:buffalo,babuino:baboon,bisonte:bison,buey:ox,buitre:vulture,becerro:calf,borrego:sheep,bagre:catfish,caballo:horse,cabra:goat,camello:camel,canguro:kangaroo,cebra:zebra,cerdo:pig,ciervo:deer,conejo:rabbit,cocodrilo:crocodile,cóndor:condor,cangrejo:crab,caracol:snail,castor:beaver,chimpancé:chimpanzee,chivo:goat,cisne:swan,colibrí:hummingbird,coyote:coyote,cucaracha:cockroach,cuervo:crow,cotorra:parrot,camarón:shrimp,calamar:squid,culebra:snake,chigüiro:capybara,cobra:cobra,cordero:lamb,cigüeña:stork,caimán:alligator,delfín:dolphin,dromedario:dromedary,dingo:dingo,danta:tapir,elefante:elephant,erizo:hedgehog,escarabajo:beetle,estrella de mar:starfish,escorpión:scorpion,emú:emu,foca:seal,flamenco:flamingo,faisán:pheasant,frailecillo:puffin,gato:cat,gallina:hen,gallo:rooster,gorila:gorilla,gusano:worm,ganso:goose,gacela:gazelle,garza:heron,golondrina:swallow,guacamaya:macaw,grillo:cricket,gaviota:seagull,guepardo:cheetah,gavilán:hawk,hipopótamo:hippopotamus,hormiga:ant,halcón:falcon,hiena:hyena,hámster:hamster,hurón:ferret,hipocampo:seahorse,iguana:iguana,impala:impala,ibis:ibis,íbice:ibex,jirafa:giraffe,jaguar:jaguar,jabalí:wild boar,jilguero:goldfinch,jaiba:crab,koala:koala,kiwi:kiwi,krill:krill,león:lion,lobo:wolf,leopardo:leopard,loro:parrot,llama:llama,lagarto:lizard,langosta:lobster,lombriz:earthworm,lechuza:owl,liebre:hare,libélula:dragonfly,lince:lynx,lagartija:lizard,lémur:lemur,lirón:dormouse,mono:monkey,mariposa:butterfly,murciélago:bat,mapache:raccoon,mosca:fly,mosquito:mosquito,medusa:jellyfish,morsa:walrus,mula:mule,manatí:manatee,mantis:mantis,mofeta:skunk,marmota:marmot,mangosta:mongoose,mirlo:blackbird,nutria:otter,narval:narwhal,oso:bear,oveja:sheep,orca:orca,ostra:oyster,oruga:caterpillar,ocelote:ocelot,ornitorrinco:platypus,oca:goose,okapi:okapi,orangután:orangutan,oso hormiguero:anteater,oso perezoso:sloth,oso polar:polar bear,oso panda:panda,perro:dog,pato:duck,pez:fish,pingüino:penguin,puma:puma,paloma:dove,pantera:panther,pavo:turkey,pavo real:peacock,pulpo:octopus,puercoespín:porcupine,perezoso:sloth,pelícano:pelican,piraña:piranha,pollo:chicken,pulga:flea,perico:parakeet,quetzal:quetzal,quirquincho:armadillo,ratón:mouse,rata:rat,rana:frog,rinoceronte:rhinoceros,reno:reindeer,ruiseñor:nightingale,raya:ray,serpiente:snake,sapo:toad,salmón:salmon,saltamontes:grasshopper,sardina:sardine,suricata:meerkat,sanguijuela:leech,sabueso:hound,tigre:tiger,tortuga:turtle,toro:bull,tiburón:shark,tucán:toucan,topo:mole,tarántula:tarantula,tapir:tapir,termita:termite,trucha:trout,tejón:badger,ternero:calf,tití:tamarin,urraca:magpie,urogallo:grouse,uakari:uakari,vaca:cow,venado:deer,víbora:viper,vicuña:vicuna,vencejo:swallow,wombat:wombat,wapití:elk,xoloitzcuintle:xoloitzcuintli,yegua:mare,yak:yak,yacaré:alligator,zorro:fox,zarigüeya:opossum,zorrillo:skunk,zancudo:mosquito,zopilote:vulture,zángano:bee,oso de anteojos:bear,delfín rosado:dolphin,rana dorada:frog,mono aullador:howler monkey"))AES[esName(e)]=en;
+const ESA={};for(const k in AES)(ESA[k[0]]=ESA[k[0]]||[]).push(k);
+const PES={};for(const[e,en]of pairs("México:mexico,Guatemala:guatemala,Belice:belize,Honduras:honduras,El Salvador:el salvador,Nicaragua:nicaragua,Costa Rica:costa rica,Panamá:panama,Cuba:cuba,República Dominicana:dominican republic,Haití:haiti,Puerto Rico:puerto rico,Colombia:colombia,Venezuela:venezuela,Ecuador:ecuador,Perú:peru,Bolivia:bolivia,Chile:chile,Argentina:argentina,Uruguay:uruguay,Paraguay:paraguay,Brasil:brazil,España:spain,Francia:france,Italia:italy,Alemania:germany,Portugal:portugal,Inglaterra:england,Reino Unido:united kingdom,Irlanda:ireland,Países Bajos:netherlands,Holanda:netherlands,Bélgica:belgium,Suiza:switzerland,Austria:austria,Grecia:greece,Suecia:sweden,Noruega:norway,Dinamarca:denmark,Finlandia:finland,Polonia:poland,Rusia:russia,Ucrania:ukraine,Croacia:croatia,Hungría:hungary,Rumania:romania,Rumanía:romania,Escocia:scotland,Islandia:iceland,República Checa:czechia,Chequia:czechia,Serbia:serbia,Bulgaria:bulgaria,Eslovaquia:slovakia,Eslovenia:slovenia,Luxemburgo:luxembourg,Mónaco:monaco,Malta:malta,Andorra:andorra,Albania:albania,Bosnia:bosnia and herzegovina,Montenegro:montenegro,Macedonia del Norte:north macedonia,Moldavia:moldova,Bielorrusia:belarus,Estonia:estonia,Letonia:latvia,Lituania:lithuania,Gales:wales,Chipre:cyprus,Liechtenstein:liechtenstein,San Marino:san marino,Vaticano:vatican city"))PES[esName(e)]=en;
+const LATAM=Object.keys(PES).slice(0,22),EUROPA=Object.keys(PES).slice(22);
+const CAPES={};for(const[e,pa]of pairs("Bogotá:Colombia,Lima:Perú,Quito:Ecuador,Caracas:Venezuela,Santiago:Chile,Buenos Aires:Argentina,Montevideo:Uruguay,Asunción:Paraguay,La Paz:Bolivia,Sucre:Bolivia,Brasilia:Brasil,Ciudad de México:México,Ciudad de Guatemala:Guatemala,San Salvador:El Salvador,Tegucigalpa:Honduras,Managua:Nicaragua,San José:Costa Rica,Ciudad de Panamá:Panamá,La Habana:Cuba,Santo Domingo:República Dominicana,San Juan:Puerto Rico,Puerto Príncipe:Haití,Belmopán:Belice"))CAPES[esName(e)]=pa;
+const pics=s=>{const o={},ks=[];for(const r of s.split(";")){const[a,p,f]=r.split("|");const k=esName(a);o[k]=[p||"",f||""];ks.push(k)}return[ks,o]};
+const COLES=pics("rojo|C:red|;azul|C:blue|;verde|C:green|;amarillo|C:#f5d000|;naranja|C:orange|;morado|C:purple|;violeta|C:violet|;rosado|C:pink|;rosa|C:hotpink|;negro|C:black|;blanco|C:white|;gris|C:gray|;café|C:#6f4e37|En Colombia se dice café, en otros países marrón.;marrón|C:brown|;celeste|C:skyblue|El color del cielo despejado.;beige|C:beige|;dorado|C:gold|;plateado|C:silver|;turquesa|C:turquoise|;lila|C:#c8a2c8|;fucsia|C:fuchsia|;vinotinto|C:#722f37|Color del vino tinto.;magenta|C:magenta|;añil|C:indigo|;índigo|C:indigo|;crema|C:#fffdd0|;ocre|C:#cc7722|;azul marino|C:navy|;coral|C:coral|;salmón|C:salmon|;mostaza|C:#e1ad01|;caqui|C:khaki|;oliva|C:olive|;granate|C:#800000|;carmesí|C:crimson|;anaranjado|C:orange|");
+const ARCO=pics("rojo|C:red|La luz con la onda más larga que vemos.;naranja|C:orange|;amarillo|C:#f5d000|;verde|C:green|;azul|C:blue|;añil|C:indigo|Newton lo agregó para que fueran 7 colores.;violeta|C:violet|La luz con la onda más corta que vemos.");
+const CUERPO=pics("cabeza|🙂|;ojo|👁️|;nariz|👃|;boca|👄|;oreja|👂|;mano|✋|Cada mano tiene 27 huesos.;pie|🦶|;pierna|🦵|;brazo|💪|;diente|🦷|Los adultos tienen 32 dientes.;lengua|👅|Tiene miles de papilas gustativas.;corazón|🫀|Late unas 100.000 veces al día.;cerebro|🧠|;pulmón|🫁|;hueso|🦴|Un adulto tiene 206 huesos.;labio|👄|;pelo|💇|;cabello|💇|;dedo|☝️|;uña|💅|;cuello|T:Cu|;espalda|T:Es|;pecho|T:Pe|;estómago|T:Es|;barriga|T:Ba|;rodilla|T:Ro|;codo|T:Co|;hombro|T:Ho|;tobillo|T:To|;muñeca|T:Mu|;cadera|T:Ca|;frente|T:Fr|;ceja|T:Ce|;pestaña|T:Pe|;mejilla|T:Me|;barbilla|T:Ba|;mentón|T:Me|;ombligo|T:Om|;talón|T:Ta|;cintura|T:Ci|;garganta|T:Ga|;piel|T:Pi|Es el órgano más grande del cuerpo.;hígado|T:Hí|;riñón|T:Ri|");
+const PROF=pics("médico|👨‍⚕️|;enfermero|👩‍⚕️|;maestro|👩‍🏫|;profesor|👨‍🏫|;abogado|👩‍⚖️|;juez|👩‍⚖️|;ingeniero|T:In|;bombero|👨‍🚒|;policía|👮|;cocinero|👨‍🍳|;chef|👩‍🍳|;panadero|🥖|;carpintero|🪚|;pintor|👩‍🎨|;artista|👩‍🎨|;músico|🎵|;piloto|👩‍✈️|;veterinario|🐾|;dentista|🦷|;arquitecto|📐|;periodista|📰|;agricultor|👨‍🌾|;campesino|👨‍🌾|;mecánico|👨‍🔧|;electricista|💡|;plomero|🔧|;fontanero|🔧|;peluquero|💇|;cajero|T:Ca|;contador|🧮|;actor|🎭|;escritor|✍️|;cantante|🎤|;científico|👩‍🔬|;astronauta|👩‍🚀|;programador|👩‍💻|;diseñador|🎨|;fotógrafo|📷|;cartero|📬|;taxista|🚕|;conductor|🚌|;secretario|T:Se|;farmaceuta|💊|;psicólogo|T:Ps|;bailarín|💃|;sastre|🧵|;costurera|🧵|;zapatero|👞|;jardinero|🌱|;soldado|🪖|;barbero|💈|");
+const PROFALIAS={doctor:"medico",doctora:"medico",medica:"medico",enfermera:"enfermero",maestra:"maestro",profesora:"profesor",abogada:"abogado",ingeniera:"ingeniero",bombera:"bombero",cocinera:"cocinero",panadera:"panadero",pintora:"pintor",musica:"musico",veterinaria:"veterinario",arquitecta:"arquitecto",granjero:"agricultor",mecanica:"mecanico",peluquera:"peluquero",cajera:"cajero",contadora:"contador",actriz:"actor",escritora:"escritor",cientifica:"cientifico",programadora:"programador",disenadora:"disenador",fotografa:"fotografo",farmaceutico:"farmaceuta",psicologa:"psicologo",bailarina:"bailarin",secretaria:"secretario",carpintera:"carpintero",jardinera:"jardinero",policia:"policia"};
+const DEP=pics("fútbol|⚽|El deporte más popular de Colombia.;baloncesto|🏀|;béisbol|⚾|Muy popular en la costa Caribe.;voleibol|🏐|;tenis|🎾|;natación|🏊|;ciclismo|🚴|Colombia tiene grandes ciclistas, como Egan Bernal.;atletismo|🏃|;boxeo|🥊|;golf|⛳|;rugby|🏉|;hockey|🏑|;tejo|T:Te|Deporte nacional de Colombia: se lanzan discos a mechas que explotan.;patinaje|⛸️|;gimnasia|🤸|;esquí|⛷️|;surf|🏄|;karate|🥋|;judo|🥋|;lucha|🤼|;esgrima|🤺|;remo|🚣|;bolos|🎳|;tenis de mesa|🏓|;ping pong|🏓|;bádminton|🏸|;ajedrez|♟️|;escalada|🧗|;equitación|🏇|;softbol|🥎|;críquet|🏏|;microfútbol|⚽|;ultimate|🥏|");
+const INSES=pics("guitarra|🎸|;piano|🎹|Tiene 88 teclas.;violín|🎻|;batería|🥁|;tambor|🥁|;flauta|🪈|;trompeta|🎺|;saxofón|🎷|;arpa|T:Ar|El arpa llanera suena en Colombia y Venezuela.;acordeón|🪗|El corazón del vallenato.;maracas|🪇|;cuatro|T:Cu|Guitarrita de 4 cuerdas de los Llanos.;tiple|T:Ti|Instrumento nacional de Colombia, con 12 cuerdas.;bandola|T:Ba|;gaita|T:Ga|Flauta indígena de la costa Caribe colombiana.;marimba|T:Ma|Suena en la música del Pacífico colombiano.;charango|T:Ch|Guitarrita andina de 10 cuerdas.;quena|T:Qu|Flauta de los Andes.;violonchelo|T:Vi|;chelo|T:Ch|;clarinete|T:Cl|;bajo|T:Ba|;ukelele|T:Uk|;guacharaca|T:Gu|Raspa de madera del vallenato.;xilófono|T:Xi|;armónica|T:Ar|;trombón|T:Tr|;tuba|T:Tu|;timbales|T:Ti|;bongó|T:Bo|;güiro|T:Gü|;cajón|T:Ca|Caja de percusión que viene del Perú.;caja vallenata|T:Ca|Pequeño tambor del vallenato.");
+const COCI=pics("olla|🍲|;sartén|🍳|;cuchara|🥄|;tenedor|🍴|;cuchillo|🔪|;plato|🍽️|;vaso|🥛|;taza|☕|;pocillo|☕|Así le dicen a la taza en Colombia.;nevera|T:Ne|;estufa|T:Es|;horno|T:Ho|;licuadora|T:Li|;microondas|T:Mi|;tostadora|T:To|;cafetera|☕|;colador|T:Co|;rallador|T:Ra|;tabla|T:Ta|;delantal|T:De|;servilleta|T:Se|;mantel|T:Ma|;jarra|T:Ja|;cucharón|T:Cu|;espátula|T:Es|;molinillo|T:Mo|Para batir el chocolate en Colombia.;olla a presión|T:Ol|;batidora|T:Ba|;lavaplatos|T:La|;grifo|T:Gr|;budare|T:Bu|Plancha para asar arepas.");
+const PLATOS=pics("bandeja paisa|🍛|Plato de Antioquia con frijoles, arroz, chicharrón y huevo.;ajiaco|🍲|Sopa bogotana de tres papas con guascas.;sancocho|🍲|Sopa espesa con yuca, plátano y carne.;arepa|🫓|Pan de maíz que se come en toda Colombia.;lechona|T:Le|Cerdo relleno de arroz, típico del Tolima.;changua|🥣|Sopa de leche con huevo para el desayuno bogotano.;tamal|T:Ta|Masa de maíz con carne, envuelta en hoja de plátano.;mote de queso|🍲|Sopa de ñame con queso costeño.;pandebono|T:Pa|Pan de queso típico del Valle del Cauca.;buñuelo|T:Bu|Bolita frita de queso, típica de Navidad.;natilla|T:Na|Postre navideño de leche y panela.;patacón|T:Pa|Plátano verde frito y aplastado.;arroz con coco|🍚|Arroz de la costa Caribe.;obleas|T:Ob|Galletas finas con arequipe.;almojábana|T:Al|Pan de queso y cuajada.;arepa de huevo|🫓|Arepa frita rellena de huevo, de la costa.;empanada|🥟|Masa de maíz frita rellena de papa y carne.;mondongo|🍲|Sopa de callo de res.;sobrebarriga|🥩|Corte de res cocinado despacio.;calentado|🍳|Desayuno de arroz y frijoles recalentados.;posta negra|🥩|Carne en salsa oscura, típica de Cartagena.;cazuela de mariscos|🦐|Guiso cremoso de mariscos.;chocolate santafereño|☕|Chocolate caliente con queso adentro.;fritanga|T:Fr|Picada de carnes, chorizo y papa criolla.;cuchuco|🍲|Sopa espesa de trigo o maíz.;viudo de pescado|🐟|Pescado cocinado al vapor con yuca y plátano.;postre de natas|T:Po|Postre de leche de la tradición bogotana.;arequipe|T:Ar|Dulce de leche colombiano.");
+const RIMAS=pics("canción|🎵|;avión|✈️|;ratón|🐭|;camión|🚚|;balcón|T:Ba|;limón|🍋|;jamón|T:Ja|;botón|T:Bo|;león|🦁|;melón|🍈|;colchón|🛏️|;pantalón|👖|;ilusión|T:Il|;emoción|T:Em|;pasión|T:Pa|;razón|T:Ra|;montón|T:Mo|;ladrón|T:La|;cajón|T:Ca|;jabón|🧼|;televisión|📺|;salón|T:Sa|;tiburón|🦈|;sillón|🛋️|;algodón|T:Al|;acordeón|🪗|;corazón de melón|T:Co|");
+const CHS=pics("chocolate|🍫|;chaqueta|🧥|;chicle|T:Ch|;chiste|😂|;chancla|🩴|;champú|🧴|;chimenea|T:Ch|;chocolatina|🍫|;chorizo|🌭|;chuleta|🥩|;chupeta|🍭|Así le dicen al chupete en Colombia.;chévere|😎|Palabra colombiana para algo bueno.;chico|🧒|;chica|👧|;chiva|🚌|El bus colorido de los pueblos de Colombia.;chigüiro|T:Ch|El roedor más grande del mundo, de los Llanos.;chontaduro|T:Ch|;changua|🥣|;chicha|T:Ch|Bebida de maíz fermentado.;charco|T:Ch|;chispa|✨|;choclo|🌽|;chaleco|🦺|;chile|🌶️|;chimpancé|T:Ch|;chocolatera|T:Ch|;chulo|T:Ch|;chinche|T:Ch|;chirimoya|T:Ch|;chivo|🐐|;choza|🛖|;chef|👩‍🍳|");
+const AMIGO=pics("parcero|T:Pa|Colombia, sobre todo Medellín.;parce|T:Pa|Colombia.;cuate|T:Cu|México.;pana|T:Pa|Venezuela, Ecuador y Colombia.;causa|T:Ca|Perú.;mae|T:Ma|Costa Rica.;carnal|T:Ca|México.;chamo|T:Ch|Venezuela.;llave|T:Ll|Costa Caribe colombiana.;compa|T:Co|Muchos países.;güey|T:Gü|México.;wey|T:We|México.;hermano|T:He|Muchos países.;mano|T:Ma|Muchos países.;socio|T:So|Colombia y otros países.;broder|T:Br|Colombia.;che|T:Ch|Argentina y Uruguay, para llamar a alguien.;compadre|T:Co|Muchos países.;cumpa|T:Cu|Colombia y Perú.;primo|T:Pr|Muchos países.;bro|T:Br|Muchos países.;mi pez|T:Mi|Colombia.");
+const COLANI=["cóndor","oso de anteojos","jaguar","chigüiro","danta","guacamaya","tucán","perezoso","delfín rosado","rana dorada","armadillo","mono aullador","colibrí","puma","caimán","tití","anaconda","manatí","iguana","oso hormiguero","ocelote","boa"].map(esName);AES.boa="python";
+const addEs=(id,t,n,ans,o={})=>add("es",id,t,n,ans,{es:true,...o});
+addEs("es-animales","10 animales",10,Object.keys(AES),{loose:true,map:"animal"});
+C.push({g:"es",id:"es-az",es:true,map:"animal",t:"Un animal para cada letra",alpha:true,loose:true,skip:L26.filter(l=>!ESA[l]),has:(l,v)=>!!ESA[l]&&ESA[l].includes(v),list:l=>ESA[l]||[],note:"Animales que no estén en mi lista cuentan en amarillo."});
+addEs("es-colanimals","6 animales de Colombia",6,COLANI,{map:"animal"});
+addEs("es-paises","10 países de Latinoamérica",10,LATAM,{map:"country"});
+addEs("es-europa","8 países de Europa",8,EUROPA,{map:"country"});
+addEs("es-capitales","8 capitales de Latinoamérica",8,Object.keys(CAPES),{map:"capital",alias:{"mexico df":"ciudad de mexico","df":"ciudad de mexico","habana":"la habana","panama":"ciudad de panama","guatemala":"ciudad de guatemala","brasilia":"brasilia"}});
+addEs("es-colores","10 colores",10,COLES[0],{pi:COLES[1],loose:true});
+addEs("es-arcoiris","Los 7 colores del arcoíris",7,ARCO[0],{pi:ARCO[1],alias:{anaranjado:"naranja",indigo:"anil",morado:"violeta"}});
+addEs("es-cuerpo","8 partes del cuerpo",8,CUERPO[0],{pi:CUERPO[1],loose:true});
+addEs("es-profesiones","8 profesiones",8,PROF[0],{pi:PROF[1],loose:true,alias:PROFALIAS});
+addEs("es-deportes","6 deportes",6,DEP[0],{pi:DEP[1],loose:true,alias:{basquetbol:"baloncesto",basquet:"baloncesto","futbol sala":"microfutbol","voleibol de playa":"voleibol"}});
+addEs("es-instrumentos","8 instrumentos musicales",8,INSES[0],{pi:INSES[1],loose:true,alias:{cello:"chelo","piano de cola":"piano"}});
+addEs("es-cocina","6 cosas de la cocina",6,COCI[0],{pi:COCI[1],loose:true,alias:{refrigerador:"nevera",refrigeradora:"nevera",heladera:"nevera",fogon:"estufa",cocina:"estufa","olla express":"olla a presion"}});
+addEs("es-platos","6 platos típicos colombianos",6,PLATOS[0],{pi:PLATOS[1],loose:true});
+addEs("es-rimas","6 palabras que rimen con “corazón”",6,RIMAS[0],{pi:RIMAS[1],loose:true,rule:v=>/on$/.test(v)&&v.length>3&&v!=="corazon"});
+addEs("es-ch","8 palabras que empiecen por “ch”",8,CHS[0],{pi:CHS[1],loose:true,rule:v=>/^ch./.test(v)});
+addEs("es-amigo","6 formas de decir “amigo” en Latinoamérica",6,AMIGO[0],{pi:AMIGO[1],loose:true});
+function infoEs(c,k){
+  if(c.pi&&c.pi[k])return c.pi[k];
+  if(c.map==="animal"){const en=AES[k];if(!en)return["",""];const r=INFO.animal[en]||INFO.dog[en]||["",""];return[r[0],`En inglés: ${en}.`+(KND[en]?` ${KND[en]}.`:"")]}
+  if(c.map==="country"){const en=PES[k];if(!en)return["",""];const r=INFO.country[en]||["",""];return[r[0],`En inglés: ${cap(en)} · ${REG[en]||""}`]}
+  if(c.map==="capital"){const pa=CAPES[k];if(!pa)return["",""];const en=PES[norm(pa)],r=INFO.country[en]||["",""];return[r[0],`Capital de ${pa}`]}
+  return["",""];
+}
+
+for(const l of L26){const list=COUNTRIES.filter(c=>c[0]===l);if(!list.length)continue;const k=list.length,n=k>=14?8:k>=10?6:k>=7?4:k>=4?2:1;
+  const al={};for(const a in CALIAS)if(CALIAS[a][0]===l)al[a]=CALIAS[a];
+  add("cdeck","c-"+l,`${n} countr${n>1?"ies":"y"} that start with ${l.toUpperCase()}`,n,list,{alias:al,letter:l,notes:l==="e"||l==="s"||l==="w"||l==="n"?"England, Scotland, Wales and Northern Ireland count here.":""})}
+for(const c of C)if(["frutas","verduras","dias","meses"].includes(c.id))c.es=true;
+for(const c of C)if(!c.alpha){c.m=new Map(c.ans.map(a=>[a,a]));for(const a in c.alias||{})c.m.set(norm(a),norm(c.alias[a]))}else c.n=26-c.skip.length;
+
+/* ---------- pictures + fun facts ---------- */
+const CTRY="afghanistan|AF|Kabul|Lapis lazuli has been mined here for over 6,000 years.;albania|AL|Tirana|;algeria|DZ|Algiers|Africa's largest country by area.;andorra|AD|Andorra la Vella|A tiny country high in the Pyrenees.;angola|AO|Luanda|;antigua and barbuda|AG|Saint John's|Said to have 365 beaches, one for each day.;argentina|AR|Buenos Aires|Tango was born around Buenos Aires.;armenia|AM|Yerevan|;australia|AU|Canberra|Has more than 10,000 beaches.;austria|AT|Vienna|Mozart was born in Salzburg.;azerbaijan|AZ|Baku|;bahamas|BS|Nassau|Made up of about 700 islands.;bahrain|BH|Manama|;bangladesh|BD|Dhaka|;barbados|BB|Bridgetown|;belarus|BY|Minsk|;belgium|BE|Brussels|Famous for chocolate, waffles and fries.;belize|BZ|Belmopan|The only Central American country with English as its official language.;benin|BJ|Porto-Novo|;bhutan|BT|Thimphu|Measures success with “Gross National Happiness.”;bolivia|BO|Sucre (government in La Paz)|Salar de Uyuni is the world's largest salt flat.;bosnia and herzegovina|BA|Sarajevo|;botswana|BW|Gaborone|;brazil|BR|Brasília|The largest country in South America.;brunei|BN|Bandar Seri Begawan|;bulgaria|BG|Sofia|;burkina faso|BF|Ouagadougou|;burundi|BI|Gitega|;cabo verde|CV|Praia|;cambodia|KH|Phnom Penh|Angkor Wat is the largest religious monument in the world.;cameroon|CM|Yaoundé|;canada|CA|Ottawa|Has the longest coastline in the world.;central african republic|CF|Bangui|;chad|TD|N'Djamena|;chile|CL|Santiago|About 4,300 km long but only 177 km wide on average.;china|CN|Beijing|Giant pandas live in the wild only here.;colombia|CO|Bogotá|The world's top source of emeralds.;comoros|KM|Moroni|;congo|CD|Kinshasa|Two countries share this name: DR Congo and the Republic of the Congo.;costa rica|CR|San José|Abolished its army in 1948.;croatia|HR|Zagreb|The necktie comes from Croatian soldiers' scarves.;cuba|CU|Havana|The largest island in the Caribbean.;cyprus|CY|Nicosia|;czechia|CZ|Prague|Drinks the most beer per person in the world.;denmark|DK|Copenhagen|LEGO was invented here.;djibouti|DJ|Djibouti|;dominica|DM|Roseau|;dominican republic|DO|Santo Domingo|Santo Domingo is the oldest European-founded city in the Americas.;ecuador|EC|Quito|Named after the Equator, which crosses it.;egypt|EG|Cairo|The Pyramids of Giza are over 4,500 years old.;el salvador|SV|San Salvador|The smallest country in Central America.;england|🏴󠁧󠁢󠁥󠁮󠁧󠁿|London|Home of the world's oldest football association (1863).;equatorial guinea|GQ|Malabo|The only African country with Spanish as an official language.;eritrea|ER|Asmara|;estonia|EE|Tallinn|Skype was created here.;eswatini|SZ|Mbabane|Called Swaziland until 2018.;ethiopia|ET|Addis Ababa|Coffee is said to have been discovered here.;fiji|FJ|Suva|;finland|FI|Helsinki|About 3 million saunas for 5.5 million people.;france|FR|Paris|The most visited country in the world.;gabon|GA|Libreville|;gambia|GM|Banjul|Mainland Africa's smallest country.;georgia|GE|Tbilisi|One of the oldest wine-making places on Earth.;germany|DE|Berlin|Borders nine countries.;ghana|GH|Accra|;greece|GR|Athens|Birthplace of the Olympic Games.;grenada|GD|St. George's|Known as the “Spice Isle” for its nutmeg.;guatemala|GT|Guatemala City|Heart of the ancient Maya world, like Tikal.;guinea|GN|Conakry|Has some of the world's largest bauxite reserves (used for aluminum).;guinea bissau|GW|Bissau|Its Bijagós islands are a UNESCO biosphere reserve.;guyana|GY|Georgetown|The only South American country with English as its official language.;haiti|HT|Port-au-Prince|First country founded after a successful slave revolt (1804).;honduras|HN|Tegucigalpa|The Maya city of Copán is here.;hungary|HU|Budapest|The Rubik's Cube was invented here.;iceland|IS|Reykjavík|Has no mosquitoes.;india|IN|New Delhi|The most populous country in the world.;indonesia|ID|Jakarta|Made up of over 17,000 islands.;iran|IR|Tehran|;iraq|IQ|Baghdad|Ancient Mesopotamia, where writing began.;ireland|IE|Dublin|Halloween grew from the Celtic festival Samhain.;israel|IL||;italy|IT|Rome|Has more UNESCO World Heritage Sites than almost any country.;ivory coast|CI|Yamoussoukro|The world's top cocoa grower.;jamaica|JM|Kingston|Birthplace of reggae.;japan|JP|Tokyo|Made up of more than 14,000 islands.;jordan|JO|Amman|Home of the ancient city of Petra.;kazakhstan|KZ|Astana|The world's largest landlocked country.;kenya|KE|Nairobi|Famous for its long-distance runners.;kiribati|KI|Tarawa|;kosovo|T:XK|Pristina|;kuwait|KW|Kuwait City|;kyrgyzstan|KG|Bishkek|More than 90% of it is mountains.;laos|LA|Vientiane|;latvia|LV|Riga|;lebanon|LB|Beirut|;lesotho|LS|Maseru|Entirely surrounded by South Africa.;liberia|LR|Monrovia|;libya|LY|Tripoli|;liechtenstein|LI|Vaduz|;lithuania|LT|Vilnius|;luxembourg|LU|Luxembourg|Public transport is free nationwide.;madagascar|MG|Antananarivo|Most of its animals live nowhere else on Earth.;malawi|MW|Lilongwe|;malaysia|MY|Kuala Lumpur|;maldives|MV|Malé|The world's lowest-lying country.;mali|ML|Bamako|Timbuktu was a famous center of learning.;malta|MT|Valletta|;marshall islands|MH|Majuro|;mauritania|MR|Nouakchott|;mauritius|MU|Port Louis|The only home the dodo ever had.;mexico|MX|Mexico City|Gave the world chocolate, corn and chili peppers.;micronesia|FM|Palikir|;moldova|MD|Chișinău|;monaco|MC|Monaco|The second-smallest country in the world.;mongolia|MN|Ulaanbaatar|;montenegro|ME|Podgorica|;morocco|MA|Rabat|;mozambique|MZ|Maputo|;myanmar|MM|Naypyidaw|;namibia|NA|Windhoek|;nauru|NR|Yaren|;nepal|NP|Kathmandu|Mount Everest sits on its border.;netherlands|NL|Amsterdam|About a quarter of the country is below sea level.;new zealand|NZ|Wellington|The first country where women won the vote (1893).;nicaragua|NI|Managua|The largest country in Central America.;niger|NE|Niamey|;nigeria|NG|Abuja|Africa's most populous country.;north korea|KP|Pyongyang|;north macedonia|MK|Skopje|;northern ireland|GB|Belfast|The Giant's Causeway has about 40,000 stone columns.;norway|NO|Oslo|Gave the world the cheese slicer.;oman|OM|Muscat|;pakistan|PK|Islamabad|K2, the world's second-highest peak, is on its border.;palau|PW|Ngerulmud|;palestine|PS||;panama|PA|Panama City|The Panama Canal links the Atlantic and Pacific.;papua new guinea|PG|Port Moresby|Over 800 languages are spoken here.;paraguay|PY|Asunción|Most people speak Guaraní as well as Spanish.;peru|PE|Lima|Machu Picchu is a 15th-century Inca city.;philippines|PH|Manila|;poland|PL|Warsaw|Marie Curie was born in Warsaw.;portugal|PT|Lisbon|;qatar|QA|Doha|;romania|RO|Bucharest|;russia|RU|Moscow|The largest country, spanning 11 time zones.;rwanda|RW|Kigali|;saint kitts and nevis|KN|Basseterre|;saint lucia|LC|Castries|;saint vincent and the grenadines|VC|Kingstown|;samoa|WS|Apia|;san marino|SM|San Marino|;sao tome and principe|ST|São Tomé|;saudi arabia|SA|Riyadh|;scotland|🏴󠁧󠁢󠁳󠁣󠁴󠁿|Edinburgh|Its national animal is the unicorn.;senegal|SN|Dakar|;serbia|RS|Belgrade|;seychelles|SC|Victoria|;sierra leone|SL|Freetown|;singapore|SG|Singapore|A city that is also a country.;slovakia|SK|Bratislava|;slovenia|SI|Ljubljana|;solomon islands|SB|Honiara|;somalia|SO|Mogadishu|;south africa|ZA|Pretoria|Has three capital cities.;south korea|KR|Seoul|;south sudan|SS|Juba|The world's newest country (2011).;spain|ES|Madrid|La Tomatina is a giant tomato fight in Buñol.;sri lanka|LK|Sri Jayawardenepura Kotte|;sudan|SD|Khartoum|Has more pyramids than Egypt.;suriname|SR|Paramaribo|The smallest country in South America.;sweden|SE|Stockholm|;switzerland|CH|Bern|Has four official languages.;syria|SY|Damascus|;taiwan|TW|Taipei|;tajikistan|TJ|Dushanbe|Its Pamir mountains are called the “Roof of the World.”;tanzania|TZ|Dodoma|Kilimanjaro, Africa's highest peak, is here.;thailand|TH|Bangkok|Bangkok's full ceremonial name is one of the longest place names.;timor leste|TL|Dili|;togo|TG|Lomé|;tonga|TO|Nukuʻalofa|;trinidad and tobago|TT|Port of Spain|The steelpan drum was invented here.;tunisia|TN|Tunis|;turkey|TR|Ankara|Istanbul sits on two continents.;turkmenistan|TM|Ashgabat|Home of the burning “Door to Hell” gas crater.;tuvalu|TV|Funafuti|;uganda|UG|Kampala|;ukraine|UA|Kyiv|;united arab emirates|AE|Abu Dhabi|Dubai has the world's tallest building.;united kingdom|GB|London|;united states|US|Washington, D.C.|;uruguay|UY|Montevideo|Won the first FIFA World Cup in 1930.;uzbekistan|UZ|Tashkent|Samarkand was a great stop on the Silk Road.;vanuatu|VU|Port Vila|;vatican city|VA|Vatican City|The smallest country in the world.;venezuela|VE|Caracas|Angel Falls is the world's tallest waterfall.;vietnam|VN|Hanoi|;wales|🏴󠁧󠁢󠁷󠁬󠁳󠁿|Cardiff|Has a red dragon on its flag.;yemen|YE|Sanaa|;zambia|ZM|Lusaka|;zimbabwe|ZW|Harare|;greenland|GL|Nuuk|The world's largest island, mostly covered in ice.;swaziland|SZ|Mbabane|Now officially called Eswatini.;somaliland|T:SL|Hargeisa|Declared independence from Somalia in 1991.;puerto rico|PR|San Juan|A US territory; people there are US citizens.";
+const D={
+animal:"ant|🐜|Can carry 10 to 50 times its own weight.;antelope|🦌|;alligator|🐊|;armadillo|T:Ar|Some kinds can roll into a ball.;anteater|T:An|Its tongue is about 60 cm long.;alpaca|🦙|;albatross|🐦|Can glide for hours without flapping.;axolotl|T:Ax|Can regrow legs and even parts of its heart.;aardvark|T:Aa|Its name means “earth pig” in Afrikaans.;ape|🦍|;anaconda|🐍|One of the heaviest snakes in the world.;bear|🐻|;bee|🐝|Tells other bees where flowers are by dancing.;beaver|🦫|Its teeth never stop growing.;bat|🦇|The only mammal that can truly fly.;badger|🦡|;bison|🦬|;buffalo|🐃|;bull|🐂|;butterfly|🦋|Tastes with its feet.;beetle|🪲|;boar|🐗|;bunny|🐰|;bluebird|🐦|;bulldog|🐶|;beagle|🐕|;blue whale|🐳|The largest animal that has ever lived.;bumblebee|🐝|;blackbird|🐦‍⬛|;cat|🐈|Spends about 70% of its life asleep.;cow|🐄|Has one stomach with four compartments.;camel|🐫|Its hump stores fat, not water.;cheetah|🐆|The fastest land animal, about 110 km/h.;chicken|🐔|;chimpanzee|🐒|;cobra|🐍|;crab|🦀|;crocodile|🐊|Its family has been around since dinosaur times.;cricket|🦗|;caterpillar|🐛|;chameleon|🦎|Can move each eye in a different direction.;chipmunk|🐿️|;cockroach|🪳|;capybara|T:Ca|The world's largest rodent.;crow|🐦‍⬛|Can recognize human faces.;dog|🐕|Its nose is about 10,000 times more sensitive than ours.;dolphin|🐬|Sleeps with half of its brain at a time.;duck|🦆|Special oil keeps its feathers waterproof.;deer|🦌|;donkey|🫏|;dove|🕊️|;dragonfly|T:Dr|Can fly backward and hover like a helicopter.;dodo|🦤|Went extinct in the late 1600s.;dachshund|🐕|Its name means “badger dog.”;dalmatian|🐕|Puppies are born all white.;dugong|T:Du|A cousin of the manatee, called a “sea cow.”;eagle|🦅|Can spot prey from about 3 km away.;elephant|🐘|The largest land animal; it can't jump.;eel|T:Ee|;emu|T:Em|Can run about 50 km/h.;elk|🫎|;echidna|T:Ec|A mammal that lays eggs.;fox|🦊|;frog|🐸|Drinks water through its skin.;falcon|🦅|The peregrine falcon dives at over 300 km/h.;flamingo|🦩|Its pink colour comes from the food it eats.;fish|🐟|;fly|🪰|;firefly|T:Fi|Makes its own light.;fossa|T:Fo|Madagascar's top predator.;giraffe|🦒|Has 7 neck bones, the same as people.;gorilla|🦍|Shares about 98% of our DNA.;goat|🐐|Has rectangular pupils.;goose|🪿|;gecko|🦎|Sticky toes let it walk on ceilings.;goldfish|🐠|Can remember things for months.;gharial|🐊|A crocodile with a very long, thin snout.;gila monster|🦎|One of the few venomous lizards.;horse|🐎|Can doze standing up.;hippopotamus|🦛|Makes a red, sunscreen-like sweat.;hippo|🦛|Makes a red, sunscreen-like sweat.;hamster|🐹|;hedgehog|🦔|Has about 5,000 to 7,000 spines.;hen|🐔|;hummingbird|T:Hu|The only bird that can fly backward.;hyena|T:Hy|;iguana|🦎|Has a “third eye” on top of its head.;impala|🦌|Can leap about 3 m high.;ibex|🐐|Can climb almost vertical cliffs.;indri|T:In|The largest living lemur.;jaguar|🐆|The strongest bite of any big cat for its size.;jellyfish|🪼|Has no brain, heart or bones.;jerboa|T:Je|Hops like a tiny kangaroo.;kangaroo|🦘|Can't easily walk backward.;koala|🐨|Sleeps up to 20 hours a day.;kiwi|T:Ki|Lays one of the biggest eggs for its body size.;kitten|🐱|;komodo dragon|🦎|The world's largest lizard.;kookaburra|T:Ko|Its call sounds like loud laughter.;kinkajou|T:Ki|A raccoon relative nicknamed “honey bear.”;lion|🦁|Its roar can be heard 8 km away.;leopard|🐆|Drags its food up trees to keep it safe.;lizard|🦎|;llama|🦙|Spits when it's annoyed.;lobster|🦞|;ladybug|🐞|;ladybird|🐞|;lamb|🐑|;lynx|T:Ly|Has tufts of fur on its ear tips.;monkey|🐒|;mouse|🐭|;moose|🫎|;mule|🫏|;mosquito|🦟|;mammoth|🦣|Went extinct about 4,000 years ago.;meerkat|T:Me|Takes turns standing guard.;manatee|T:Ma|;newt|🦎|;narwhal|🐋|Its “horn” is actually a long tooth.;numbat|T:Nu|Eats up to 20,000 termites a day.;nilgai|T:Ni|Asia's largest antelope.;nautilus|🐚|Its shell design has barely changed in millions of years.;owl|🦉|Can turn its head about 270 degrees.;ostrich|T:Os|Lays the largest egg of any living bird.;octopus|🐙|Has three hearts and blue blood.;otter|🦦|Sea otters hold hands while they sleep.;orangutan|🦧|;ox|🐂|;orca|🐋|;oyster|🦪|;opossum|T:Op|Plays dead when it's scared.;okapi|T:Ok|A forest relative of the giraffe.;pig|🐖|;parrot|🦜|Some can learn hundreds of words.;penguin|🐧|Can't fly, but “flies” underwater.;panda|🐼|Eats bamboo for 12 or more hours a day.;peacock|🦚|Only the males have the big colourful tail.;poodle|🐩|;puppy|🐶|;pony|🐴|;python|🐍|;pigeon|🐦|;platypus|T:Pl|A mammal that lays eggs.;polar bear|🐻‍❄️|Has black skin under its white fur.;prawn|🦐|;puffin|T:Pu|;pufferfish|🐡|;quail|🐦|;quokka|T:Qu|Called “the happiest animal” for its smile.;quetzal|🐦|Guatemala's money is named after it.;quoll|T:Qu|;quagga|🦓|An extinct relative of the zebra.;queen bee|🐝|;rabbit|🐇|Its teeth never stop growing.;rat|🐀|;raccoon|🦝|Often dunks its food in water before eating.;reindeer|🦌|;rhinoceros|🦏|Its horn is made of keratin, like fingernails.;rhino|🦏|Its horn is made of keratin, like fingernails.;rooster|🐓|;ram|🐏|;rhea|T:Rh|The males sit on the eggs.;snake|🐍|Smells with its tongue.;shark|🦈|Sharks are older than trees.;sheep|🐑|;squirrel|🐿️|Forgets many buried nuts, which helps plant trees.;seal|🦭|;spider|🕷️|;swan|🦢|;skunk|🦨|;sloth|🦥|So slow that algae grows on its fur.;snail|🐌|;starfish|⭐|Can regrow lost arms.;seahorse|T:Se|The fathers carry the babies.;scorpion|🦂|Glows under UV light.;shrimp|🦐|;squid|🦑|;snow leopard|🐆|Wraps its long tail around itself like a scarf.;sugar glider|T:Su|Glides from tree to tree.;tiger|🐅|Every tiger's stripes are unique.;turtle|🐢|;toad|🐸|;turkey|🦃|;tortoise|🐢|Some live more than 150 years.;toucan|T:To|Its big bill helps it cool down.;tarantula|🕷️|;tasmanian devil|T:Ta|Has one of the strongest bites for its size.;tuna|🐟|;urchin|T:Ur|Covered in spines; related to starfish.;urial|🐏|A wild sheep from Central Asia.;uakari|🐒|A monkey with a bright red face.;umbrellabird|🐦|Has a crest shaped like an umbrella.;unau|🦥|Another name for the two-toed sloth.;urutu|🐍|A venomous snake from South America.;vulture|T:Vu|Its strong stomach acid kills dangerous germs.;viper|🐍|;vole|🐭|;vicuna|🦙|A wild cousin of the llama with very fine wool.;vampire bat|🦇|;vaquita|T:Va|The rarest porpoise in the world.;vixen|🦊|A female fox.;whale|🐳|;wolf|🐺|Its howl can be heard about 10 km away.;walrus|T:Wa|Uses its tusks to pull itself onto ice.;wombat|T:Wo|Makes cube-shaped poop.;woodpecker|T:Wo|Pecks up to 20 times a second.;worm|🪱|;wasp|T:Wa|;water buffalo|🐃|;wild boar|🐗|;xerus|🐿️|An African ground squirrel.;x ray tetra|🐟|A small fish with a see-through body.;xenops|🐦|A small South American bird.;xoloitzcuintli|🐕|Mexico's ancient hairless dog.;yak|🐃|;yellowjacket|T:Ye|A kind of wasp.;yellow jacket|T:Ye|A kind of wasp.;yorkie|🐕|;yapok|T:Ya|A water opossum with webbed feet.;zebra|🦓|No two zebras have the same stripes.;zebu|🐂|A kind of cattle with a hump.;zorilla|🦨|An African animal that sprays like a skunk.;zonkey|🦓|Half zebra, half donkey.;zorse|🦓|Half zebra, half horse.;zebrafish|🐟|;cougar|🐆|Has more names than any other animal.;puma|🐆|Has more names than any other animal.;mountain lion|🐆|Has more names than any other animal.;panther|🐈‍⬛|;bobcat|T:Bo|;ocelot|🐆|;caracal|T:Ca|Can leap to catch birds in flight.;serval|T:Se|The longest legs for its size of any cat.;clouded leopard|🐆|The longest canine teeth for its size of any cat.;cassowary|T:Ca|Often called the world's most dangerous bird.;kakapo|🦜|A flightless parrot that's active at night.;takahe|T:Ta|;wallaby|🦘|;bandicoot|T:Ba|;bilby|T:Bi|;possum|T:Po|;whale shark|🦈|;clownfish|🐠|;stingray|T:St|;manta ray|T:Ma|;coral|🪸|;sea turtle|🐢|;sea lion|🦭|;sea urchin|T:Se|;swordfish|🐟|;goat kid|🐐|;louse|T:Lo|;cicada|T:Ci|;earwig|T:Ea|;stick insect|T:St|;termite|T:Te|;grasshopper|🦗|;moth|T:Mo|;flea|T:Fl|;hornet|T:Ho|;gnat|T:Gn|",
+planet:"mercury|C:#9c9a96|The closest planet to the Sun; a year lasts 88 days.;venus|C:#e3c07b|The hottest planet, and it spins backward.;earth|🌍|The only planet known to have life.;mars|C:#c1440e|Red because of rusty iron in its soil.;jupiter|C:#c99a6b|The biggest planet; its Great Red Spot is a giant storm.;saturn|🪐|So light for its size it could float in water.;uranus|C:#8fd3dc|Rolls around the Sun on its side.;neptune|C:#3e66d6|The windiest planet in the solar system.",
+colour:"red|C:red|The longest wavelength our eyes can see.;orange|C:orange|The fruit was named before the colour.;yellow|C:#f5d000|;green|C:green|;blue|C:blue|;indigo|C:indigo|Newton added it so the rainbow would have 7 colours.;violet|C:violet|The shortest wavelength our eyes can see.;purple|C:purple|;pink|C:pink|;brown|C:brown|;black|C:black|;white|C:white|;gray|C:gray|;grey|C:gray|;turquoise|C:turquoise|Named after the Turkish stone.;teal|C:teal|Named after a duck.;navy|C:navy|Named after navy uniforms.;maroon|C:maroon|;beige|C:beige|;gold|C:gold|;silver|C:silver|;magenta|C:magenta|;cyan|C:cyan|;lavender|C:lavender|;lilac|C:#c8a2c8|;olive|C:olive|;coral|C:coral|;tan|C:tan|;cream|C:#fffdd0|;burgundy|C:#800020|Named after a French wine region.;crimson|C:crimson|;peach|C:peachpuff|;mint|C:#98ff98|;ivory|C:ivory|",
+zodiac:"aries|♈|The ram · Mar 21 – Apr 19;taurus|♉|The bull · Apr 20 – May 20;gemini|♊|The twins · May 21 – Jun 20;cancer|♋|The crab · Jun 21 – Jul 22;leo|♌|The lion · Jul 23 – Aug 22;virgo|♍|The maiden · Aug 23 – Sep 22;libra|♎|The scales · Sep 23 – Oct 22;scorpio|♏|The scorpion · Oct 23 – Nov 21;sagittarius|♐|The archer · Nov 22 – Dec 21;capricorn|♑|The sea-goat · Dec 22 – Jan 19;aquarius|♒|The water-bearer · Jan 20 – Feb 18;pisces|♓|The fish · Feb 19 – Mar 20",
+gas:"helium|T:He|No. 2 · Makes balloons float and voices squeaky.;neon|T:Ne|No. 10 · Glows red-orange in neon signs.;argon|T:Ar|No. 18 · Makes up almost 1% of the air.;krypton|T:Kr|No. 36 · Used in some bright lamps.;xenon|T:Xe|No. 54 · Used in car headlights and space-probe engines.;radon|T:Rn|No. 86 · A radioactive gas that seeps from the ground.;oganesson|T:Og|No. 118 · Made in labs; lasts less than a millisecond.",
+sense:"sight|👁️|Your eyes can tell apart about a million colours.;hearing|👂|The smallest bones in your body are in your ear.;smell|👃|Smell is closely linked to memory.;taste|👅|You have about 10,000 taste buds.;touch|✋|Your fingertips are among the most sensitive spots.",
+cont:"africa|🌍|Has 54 countries, more than any other continent.;antarctica|🧊|The coldest, windiest and driest continent.;asia|🌏|The largest continent, home to Mount Everest.;australia|🦘|The smallest continent.;europe|🌍|The second-smallest continent.;north america|🌎|Home to the world's largest freshwater lake system.;south america|🌎|The Amazon is the world's largest rainforest.",
+ocean:"pacific|🌊|The largest ocean, bigger than all land combined.;atlantic|🌊|Gets a few centimeters wider every year.;indian|🌊|The warmest ocean.;southern|🧊|Surrounds Antarctica.;arctic|🧊|The smallest and shallowest ocean.",
+fruit:"apple|🍎|Floats because it's about 25% air.;banana|🍌|Botanically, it's a berry.;orange|🍊|;grape|🍇|;strawberry|🍓|Has about 200 seeds on the outside.;mango|🥭|;pineapple|🍍|Takes about two years to grow.;watermelon|🍉|About 92% water.;cherry|🍒|;peach|🍑|;pear|🍐|;kiwi|🥝|;lemon|🍋|;lime|🍋‍🟩|;blueberry|🫐|;coconut|🥥|;melon|🍈|;cantaloupe|🍈|;avocado|🥑|Botanically, it's a big berry.;tangerine|🍊|;tomato|🍅|Botanically, it's a fruit.;grapefruit|🍊|;pomegranate|T:Po|Can hold over 600 seeds.;papaya|T:Pa|;fig|T:Fi|;lychee|T:Ly|;passion fruit|T:Pa|;dragon fruit|T:Dr|Grows on a cactus.;soursop|T:So|Called guanábana in Spanish.;date|T:Da|;raspberry|T:Ra|;blackberry|T:Bl|;cranberry|T:Cr|Bounces when it's ripe.",
+veg:"carrot|🥕|Carrots used to be purple.;broccoli|🥦|A flower bud you eat before it blooms.;potato|🥔|The first vegetable grown in space (1995).;tomato|🍅|Botanically, it's a fruit.;onion|🧅|Cutting it releases a gas that makes you cry.;garlic|🧄|;lettuce|🥬|;spinach|🥬|;cabbage|🥬|;kale|🥬|;cucumber|🥒|About 96% water.;pepper|🫑|;corn|🌽|An ear of corn always has an even number of rows.;eggplant|🍆|Botanically, it's a berry.;mushroom|🍄|Actually a fungus, not a plant.;sweet potato|🍠|;pea|🫛|;bean|🫘|;green bean|🫛|;pumpkin|🎃|Technically a fruit.;zucchini|🥒|;celery|T:Ce|;beet|T:Be|;radish|T:Ra|;asparagus|T:As|;squash|T:Sq|;leek|T:Le|;artichoke|T:Ar|A flower bud, like broccoli.;turnip|T:Tu|;cauliflower|T:Ca|",
+sport:"soccer|⚽|The world's most popular sport.;football|🏈|;basketball|🏀|Invented in 1891 using peach baskets.;baseball|⚾|A baseball has 108 double stitches.;volleyball|🏐|Invented in 1895 and first called “mintonette.”;tennis|🎾|“Love” means zero points.;golf|⛳|Played on the Moon in 1971.;rugby|🏉|;cricket|🏏|A test match can last five days.;hockey|🏑|;softball|🥎|;table tennis|🏓|;ping pong|🏓|;bowling|🎳|A perfect game is 300 points.;badminton|🏸|The shuttlecock can go over 400 km/h.;lacrosse|🥍|Created by Indigenous peoples of North America.;water polo|🤽|;handball|🤾|;polo|🏇|;pickleball|🏓|Invented in 1965 in Washington state.;squash|T:Sq|;dodgeball|T:Do|;kickball|T:Ki|;netball|T:Ne|;racquetball|T:Ra|",
+inst:"piano|🎹|Has 88 keys.;keyboard|🎹|;guitar|🎸|Usually has 6 strings.;violin|🎻|Has 4 strings.;drums|🥁|;trumpet|🎺|;saxophone|🎷|Invented by Adolphe Sax in the 1840s.;accordion|🪗|;banjo|🪕|;flute|🪈|Flutes made of bone are over 40,000 years old.;maracas|🪇|;ukulele|T:Uk|Its name means “jumping flea” in Hawaiian.;harp|T:Ha|One of the oldest instruments.;cello|T:Ce|;tuba|T:Tu|The largest brass instrument.;clarinet|T:Cl|;trombone|T:Tr|;harmonica|T:Ha|;oboe|T:Ob|;xylophone|T:Xy|;viola|T:Vi|;tambourine|T:Ta|;bongos|T:Bo|;mandolin|T:Ma|;bagpipes|T:Ba|;triangle|T:Tr|;organ|T:Or|;bass|T:Ba|",
+dog:"chihuahua|🐕|The smallest dog breed.;great dane|🐕|One of the tallest breeds.;dalmatian|🐕|Puppies are born all white.;greyhound|🐕|The fastest dog, about 70 km/h.;husky|🐺|Bred to pull sleds.;corgi|🐕|Queen Elizabeth II's favourite breed.;saint bernard|🐕|Famous for rescues in the Alps.;shiba inu|🐕|An ancient Japanese breed.;poodle|🐩|Started out as a water dog.;beagle|🐕|Snoopy is a beagle.;dachshund|🐕|Its name means “badger dog.”;labrador|🦮|Often used as a guide dog.;golden retriever|🦮|",
+dia:"lunes|T:LU|From Luna, the Moon.;martes|T:MA|From Marte, Mars.;miercoles|T:MI|From Mercurio, Mercury.;jueves|T:JU|From Júpiter.;viernes|T:VI|From Venus.;sabado|T:SA|From the Hebrew “Shabbat.”;domingo|T:DO|From Latin “Dominus”: the Lord's day.",
+mes:"enero|T:01|From Janus, the Roman god of doors.;febrero|T:02|From Februa, a Roman cleansing festival.;marzo|T:03|From Marte, god of war.;abril|T:04|Maybe from Latin “aperire,” to open.;mayo|T:05|From Maia, a Roman goddess.;junio|T:06|From Juno, queen of the gods.;julio|T:07|Named after Julius Caesar.;agosto|T:08|Named after Emperor Augustus.;septiembre|T:09|Latin for “seven” — it was once the 7th month.;octubre|T:10|Latin for “eight.”;noviembre|T:11|Latin for “nine.”;diciembre|T:12|Latin for “ten.”",
+state:"maine|T:ME|Grows most of America's wild blueberries.;maryland|T:MD|Famous for blue crabs.;massachusetts|T:MA|Basketball and volleyball were invented here.;michigan|T:MI|Touches four of the five Great Lakes.;minnesota|T:MN|“Land of 10,000 Lakes.”;mississippi|T:MS|Named after the great river.;missouri|T:MO|Home of the Gateway Arch.;montana|T:MT|Nicknamed “Big Sky Country.”;new york|T:NY|New York City was the first US capital.;new jersey|T:NJ|The most densely populated state.;new mexico|T:NM|Santa Fe is the oldest state capital.;new hampshire|T:NH|Its motto is “Live Free or Die.”;north carolina|T:NC|The Wright brothers first flew here in 1903.;south carolina|T:SC|;north dakota|T:ND|;south dakota|T:SD|Mount Rushmore is here."};
+D.fvx="artichoke|T:Ar|A flower bud you eat.;asparagus|T:As|Can grow 25 cm in a single day.;acai|T:Ac|A small purple palm berry from the Amazon.;ackee|T:Ak|Jamaica's national fruit.;arugula|🥬|Also called rocket.;acorn squash|🎃|;anon|T:An|Anón (sugar apple): sweet, creamy and full of seeds.;brussels sprout|🥬|Grow on a tall stalk like tiny cabbages.;bell pepper|🫑|Red ones are just green ones left to ripen.;bok choy|🥬|A Chinese cabbage.;breadfruit|T:Br|Tastes like bread when it's roasted.;boysenberry|T:Bo|A mix of raspberry and blackberry.;butternut squash|🎃|;badea|T:Ba|The giant passion fruit.;borojo|T:Bo|Borojó comes from the Chocó; Colombians call it a natural energy booster.;clementine|🍊|;cherimoya|T:Ch|Mark Twain called it the most delicious fruit.;collard greens|🥬|;chard|🥬|;swiss chard|🥬|;chili pepper|🌶️|Its heat comes from capsaicin.;cassava|T:Ca|Must be cooked; raw roots contain toxins.;currant|T:Cu|;chickpea|🫘|Mashed chickpeas make hummus.;curuba|T:Cu|The long, yellow banana passionfruit.;chontaduro|T:Ch|Peach palm fruit, often eaten with salt and honey.;corozo|T:Co|A small red palm fruit used for juice.;durian|T:Du|So smelly it's banned on some trains in Asia.;daikon|T:Da|A big, mild white radish.;damson|T:Da|A small, tart plum.;elderberry|T:El|Used in syrups and jams.;endive|🥬|;edamame|🫛|Young soybeans in the pod.;feijoa|T:Fe|Tastes like pineapple, guava and mint.;fennel|T:Fe|Tastes a little like licorice.;finger lime|🍋‍🟩|Its pulp looks like tiny caviar beads.;gooseberry|T:Go|;ginger|🫚|A root used as a spice and remedy.;granadilla|T:Gr|Crack the shell and slurp the sweet seeds.;golden berry|T:Go|Uchuva: a golden berry wrapped in a papery husk.;guanabana|T:Gu|Guanábana (soursop): creamy and tangy.;guayaba|T:Gu|Guava; Colombia's bocadillo is made from it.;guava|T:Gu|Has more vitamin C than an orange.;honeydew|🍈|;huckleberry|T:Hu|Idaho's state fruit.;horseradish|T:Ho|;habanero|🌶️|One of the hottest common chili peppers.;iceberg lettuce|🥬|Named for being shipped on ice.;indian fig|🌵|The fruit of the prickly pear cactus.;imbe|T:Im|A small orange fruit from Africa.;jackfruit|T:Ja|The largest tree fruit, up to about 50 kg.;jicama|T:Ji|A crunchy Mexican root eaten raw.;jalapeno|🌶️|Smoked and dried, it becomes a chipotle.;jujube|T:Ju|Also called the red date.;jerusalem artichoke|T:Je|Not from Jerusalem and not an artichoke.;kumquat|🍊|You eat it peel and all.;kale|🥬|;kohlrabi|T:Ko|Its name means “cabbage turnip” in German.;key lime|🍋‍🟩|Famous for Key lime pie.;leek|T:Le|A national symbol of Wales.;lentil|🫘|One of the first crops people ever grew.;lulo|T:Lu|Called naranjilla in Ecuador; perfect for juice.;naranjilla|T:Lu|Another name for lulo.;loquat|T:Lo|;longan|T:Lo|Its name means “dragon eye.”;mandarin|🍊|;mulberry|T:Mu|Silkworms eat only mulberry leaves.;mangosteen|T:Ma|Called the “queen of fruits.”;mamey|T:Ma|Tastes like sweet potato and pumpkin.;mustard greens|🥬|;maracuya|T:Ma|Maracuyá (passion fruit): tart and great for juice.;mamoncillo|T:Ma|A small green fruit you crack open with your teeth.;nectarine|🍑|A peach without the fuzz.;napa cabbage|🥬|Used to make kimchi.;nance|T:Na|A small yellow cherry-like fruit.;navel orange|🍊|Has a tiny second fruit at its “belly button.”;olive|🫒|Raw olives are too bitter to eat.;okra|T:Ok|Called “lady's fingers.”;persimmon|T:Pe|;parsnip|T:Pa|;plantain|🍌|A banana that's cooked, like patacones.;pitahaya|T:Pi|Yellow dragon fruit; grows on a cactus.;quince|T:Qu|Used to make membrillo paste.;rhubarb|T:Rh|Its leaves are poisonous.;red currant|T:Re|;rambutan|T:Ra|Its name comes from the Malay word for “hairy.”;romaine|🥬|;rutabaga|T:Ru|A cross between a cabbage and a turnip.;starfruit|⭐|Slices look like stars.;shallot|🧅|;snap pea|🫛|;scallion|T:Sc|;tamarind|T:Ta|An ingredient in Worcestershire sauce.;tamarillo|T:Ta|Tomate de árbol: tangy, mostly used in juice.;tomate de arbol|T:To|Tamarillo; tangy, mostly used in juice.;taro|T:Ta|;ugli fruit|🍊|A Jamaican cross of grapefruit and tangerine.;uchuva|T:Uc|A golden berry wrapped in a papery husk.;ube|T:Ub|A purple yam, popular in Filipino desserts.;vanilla|T:Va|Vanilla comes from the fruit of an orchid.;vidalia onion|🧅|A sweet onion from Georgia, USA.;velvet tamarind|T:Ve|Has a velvety black shell.;watercress|🥬|;water chestnut|T:Wa|Grows underwater in marshes.;white currant|T:Wh|;wax bean|🫛|A yellow green bean.;wasabi|T:Wa|Most “wasabi” in restaurants is really horseradish.;ximenia|T:Xi|A wild plum from Africa.;xigua|🍉|The Chinese word for watermelon.;yam|🍠|;yuzu|🍋|A fragrant Japanese citrus.;yuca|T:Yu|Another name for cassava.;yellow squash|🎃|;zapote|T:Za|Orange, sweet flesh.;red pepper|🫑|;yellow pepper|🫑|;green pepper|🫑|;orange pepper|🫑|;red onion|🧅|;red grape|🍇|;goji berry|T:Go|;golden apple|🍏|;red apple|🍎|;purple cabbage|🥬|;purple potato|🥔|;radicchio|🥬|;purple carrot|🥕|Carrots were purple before orange ones were bred.;lingonberry|T:Li|;cloudberry|T:Cl|;pomelo|T:Po|The biggest citrus fruit.;citron|🍋|;blood orange|🍊|;bergamot|🍋|Gives Earl Grey tea its flavour.;celeriac|T:Ce|;soursop|T:So|Called guanábana in Spanish.";
+const ESMAP={manzana:"apple",platano:"banana",banano:"banana",naranja:"orange",uva:"grape",fresa:"strawberry",frutilla:"strawberry",mango:"mango",pina:"pineapple",sandia:"watermelon",patilla:"watermelon",cereza:"cherry",durazno:"peach",melocoton:"peach",pera:"pear",limon:"lemon",mora:"blackberry",aguacate:"avocado",papaya:"papaya",coco:"coconut",kiwi:"kiwi",guayaba:"guava",maracuya:"passion fruit",melon:"melon",mandarina:"tangerine",ciruela:"plum",granada:"pomegranate",higo:"fig",arandano:"blueberry",frambuesa:"raspberry",toronja:"grapefruit",pomelo:"grapefruit",lima:"lime",zanahoria:"carrot",papa:"potato",patata:"potato",tomate:"tomato",cebolla:"onion",ajo:"garlic",lechuga:"lettuce",espinaca:"spinach",repollo:"cabbage",col:"cabbage",pepino:"cucumber",pimenton:"pepper",pimiento:"pepper",maiz:"corn",mazorca:"corn",berenjena:"eggplant",brocoli:"broccoli",coliflor:"cauliflower",apio:"celery",remolacha:"beet",rabano:"radish",calabaza:"pumpkin",ahuyama:"pumpkin",champinon:"mushroom",hongo:"mushroom",arveja:"pea",guisante:"pea",frijol:"bean",habichuela:"green bean",judia:"green bean",calabacin:"zucchini",alcachofa:"artichoke",esparrago:"asparagus",puerro:"leek",camote:"sweet potato",batata:"sweet potato"};
+const REGION="afghanistan|Central Asia, next to Pakistan;albania|Balkans in Southern Europe, across the sea from Italy;algeria|North Africa;andorra|Tiny country in Europe, between France and Spain;angola|Southern Africa, on the Atlantic coast;antigua and barbuda|Caribbean islands;argentina|South America;armenia|Caucasus, where Europe meets Asia;australia|Oceania;austria|Central Europe, in the Alps;azerbaijan|Caucasus, on the Caspian Sea;bahamas|Caribbean islands near Florida;bahrain|Middle East, an island in the Persian Gulf;bangladesh|South Asia, next to India;barbados|Caribbean island;belarus|Eastern Europe, between Poland and Russia;belgium|Western Europe, next to France;belize|Central America, just below Mexico;benin|West Africa, between Togo and Nigeria;bhutan|South Asia, in the Himalayas;bolivia|South America, high in the Andes with no coast;bosnia and herzegovina|Balkans in Southern Europe;botswana|Southern Africa, above South Africa;brazil|South America;brunei|Southeast Asia, on the island of Borneo;bulgaria|Eastern Europe, on the Black Sea;burkina faso|West Africa, with no coast;burundi|East Africa, next to Rwanda;cabo verde|Islands in the Atlantic, off West Africa;cambodia|Southeast Asia, next to Thailand;cameroon|Central Africa;canada|North America;central african republic|Central Africa, with no coast;chad|Central Africa, in the Sahara;chile|South America, along the Pacific coast;china|East Asia;colombia|South America;comoros|Islands off East Africa, near Madagascar;congo|Central Africa;costa rica|Central America;croatia|Southern Europe, on the Adriatic Sea;cuba|Caribbean island, south of Florida;cyprus|Mediterranean island, near Turkey;czechia|Central Europe, next to Germany;denmark|Northern Europe, in Scandinavia;djibouti|East Africa, in the Horn of Africa;dominica|Caribbean island;dominican republic|Caribbean, shares an island with Haiti;ecuador|South America, on the Equator;egypt|North Africa;el salvador|Central America;england|Europe, part of the United Kingdom;equatorial guinea|Central Africa, next to Cameroon;eritrea|East Africa, on the Red Sea;estonia|Northern Europe, a Baltic country;eswatini|Southern Africa, almost surrounded by South Africa;ethiopia|East Africa, in the Horn of Africa;fiji|Pacific islands in Oceania;finland|Northern Europe, next to Sweden;france|Western Europe;gabon|Central Africa, on the Equator;gambia|West Africa, inside Senegal;georgia|Caucasus, on the Black Sea;germany|Central Europe;ghana|West Africa;greece|Southern Europe;grenada|Caribbean island;guatemala|Central America, just below Mexico;guinea|West Africa;guinea bissau|West Africa, next to Guinea;guyana|South America, on the north coast;haiti|Caribbean, shares an island with the Dominican Republic;honduras|Central America;hungary|Central Europe;iceland|Northern Europe, an island in the North Atlantic;india|South Asia;indonesia|Southeast Asia, thousands of islands;iran|Middle East, in Asia;iraq|Middle East, in Asia;ireland|Western Europe, the island next to Britain;israel|Middle East, on the Mediterranean;italy|Southern Europe, the boot-shaped country;ivory coast|West Africa;jamaica|Caribbean island;japan|East Asia, islands;jordan|Middle East;kazakhstan|Central Asia;kenya|East Africa;kiribati|Pacific islands in Oceania;kosovo|Balkans in Southern Europe;kuwait|Middle East, on the Persian Gulf;kyrgyzstan|Central Asia;laos|Southeast Asia, with no coast;latvia|Northern Europe, a Baltic country;lebanon|Middle East, on the Mediterranean;lesotho|Southern Africa, completely inside South Africa;liberia|West Africa;libya|North Africa;liechtenstein|Central Europe, between Switzerland and Austria;lithuania|Northern Europe, a Baltic country;luxembourg|Western Europe, next to Belgium;madagascar|Big island off East Africa;malawi|Southeast Africa;malaysia|Southeast Asia;maldives|Islands in the Indian Ocean, near India;mali|West Africa, in the Sahara;malta|Mediterranean islands, below Italy;marshall islands|Pacific islands in Oceania;mauritania|West Africa, in the Sahara;mauritius|Island in the Indian Ocean, near Madagascar;mexico|North America;micronesia|Pacific islands in Oceania;moldova|Eastern Europe, next to Romania;monaco|Western Europe, on the French Riviera;mongolia|East Asia, between China and Russia;montenegro|Balkans in Southern Europe;morocco|North Africa;mozambique|Southeast Africa;myanmar|Southeast Asia;namibia|Southern Africa;nauru|A tiny Pacific island in Oceania;nepal|South Asia, in the Himalayas;netherlands|Western Europe;new zealand|Oceania;nicaragua|Central America;niger|West Africa, in the Sahara;nigeria|West Africa;north korea|East Asia;north macedonia|Balkans in Southern Europe;northern ireland|Europe, part of the United Kingdom;norway|Northern Europe, in Scandinavia;oman|Middle East, on the Arabian Peninsula;pakistan|South Asia;palau|Pacific islands in Oceania;palestine|Middle East;panama|Central America, next to Colombia;papua new guinea|Oceania, next to Indonesia;paraguay|South America, with no coast;peru|South America;philippines|Southeast Asia, islands;poland|Central Europe;portugal|Southern Europe, next to Spain;qatar|Middle East, on the Persian Gulf;romania|Eastern Europe;russia|Spans Europe and Asia;rwanda|East Africa;saint kitts and nevis|Caribbean islands;saint lucia|Caribbean island;saint vincent and the grenadines|Caribbean islands;samoa|Pacific islands in Oceania;san marino|Southern Europe, inside Italy;sao tome and principe|Islands off Central Africa;saudi arabia|Middle East, on the Arabian Peninsula;scotland|Europe, part of the United Kingdom;senegal|West Africa;serbia|Balkans in Southern Europe;seychelles|Islands in the Indian Ocean, off East Africa;sierra leone|West Africa;singapore|Southeast Asia, at the tip of Malaysia;slovakia|Central Europe;slovenia|Central Europe, next to Italy;solomon islands|Pacific islands in Oceania;somalia|East Africa, in the Horn of Africa;south africa|Southern Africa;south korea|East Asia;south sudan|East Africa;spain|Southern Europe;sri lanka|South Asia, the island below India;sudan|North Africa, on the Nile;suriname|South America, on the north coast;sweden|Northern Europe, in Scandinavia;switzerland|Central Europe, in the Alps;syria|Middle East;taiwan|East Asia, an island;tajikistan|Central Asia;tanzania|East Africa;thailand|Southeast Asia;timor leste|Southeast Asia, near Indonesia;togo|West Africa, next to Ghana;tonga|Pacific islands in Oceania;trinidad and tobago|Caribbean islands, near Venezuela;tunisia|North Africa;turkey|Between Europe and Asia;turkmenistan|Central Asia;tuvalu|Pacific islands in Oceania;uganda|East Africa;ukraine|Eastern Europe;united arab emirates|Middle East, on the Arabian Peninsula;united kingdom|Northern Europe;united states|North America;uruguay|South America, next to Argentina;uzbekistan|Central Asia;vanuatu|Pacific islands in Oceania;vatican city|Southern Europe, inside Rome;venezuela|South America;vietnam|Southeast Asia;wales|Europe, part of the United Kingdom;yemen|Middle East, on the Arabian Peninsula;zambia|Southern Africa;zimbabwe|Southern Africa;greenland|North America, part of Denmark;swaziland|Southern Africa;somaliland|East Africa, in the Horn of Africa;puerto rico|Caribbean island";
+const KIND="addax|A desert antelope from the Sahara;adder|A venomous snake from Europe;agouti|A big rodent from Central and South America;akita|A large dog breed from Japan;albatross|A huge seabird of the southern oceans;alligator|A big reptile from the southern US and China;alpaca|A woolly animal from the Andes;anaconda|A giant snake from South America;anchovy|A tiny ocean fish;angelfish|A colourful tropical fish;anteater|An ant-eating mammal from Central and South America;antelope|A fast, deer-like animal from Africa and Asia;arctic fox|A white fox of the Arctic;armadillo|An armoured mammal from the Americas;asp|A small venomous snake from Africa and Europe;avocet|A wading bird with an upturned beak;axolotl|A Mexican salamander that keeps its baby gills;aye aye|A lemur from Madagascar with one long finger;aardvark|An ant-eating mammal from Africa;baboon|A big monkey from Africa;badger|A digging mammal with a striped face;bandicoot|A small marsupial from Australia;barracuda|A fast, toothy ocean fish;bass|A freshwater fish;beaver|A rodent that builds dams;bichon frise|A small fluffy white dog;bighorn sheep|A wild sheep of North America;bilby|An Australian marsupial with big ears;bison|A big wild ox of North America;blackbird|A black songbird;blue jay|A blue songbird from North America;bluebird|A small blue songbird;boar|A wild pig;bobcat|A wild cat from North America;bonobo|An ape from Congo, close cousin of the chimp;border collie|A herding dog from Britain;boxer|A strong dog breed from Germany;budgie|A small pet parrot from Australia;buffalo|A big wild ox from Africa and Asia;bull|A male cow;bulldog|A wrinkly, short-nosed dog;bumblebee|A big, fuzzy bee;buzzard|A large hawk;calf|A baby cow;canary|A small yellow songbird;capybara|A giant rodent from South America;caracal|A wild cat from Africa and Asia;cardinal|A red songbird from North America;caribou|A North American reindeer;cassowary|A big flightless bird from Australia and New Guinea;caterpillar|A baby butterfly or moth;catfish|A fish with whiskers;centipede|A many-legged bug that hunts;chameleon|A colour-changing lizard;cheetah|A spotted wild cat from Africa;chihuahua|The smallest dog breed, from Mexico;chimpanzee|An ape from Africa;chinchilla|A soft rodent from the Andes;chipmunk|A small striped squirrel;cicada|A loud singing insect;clam|A shellfish;clouded leopard|A wild cat from Southeast Asia;clownfish|An orange-and-white reef fish;cobra|A venomous snake that spreads a hood;cockatoo|A crested parrot from Australia;cocker spaniel|A dog with long, floppy ears;cod|A white ocean fish;collie|A herding dog from Scotland;condor|A giant vulture of the Andes;coral|A tiny sea animal that builds reefs;corgi|A short-legged dog from Wales;cougar|A big wild cat of the Americas;coyote|A wild dog of North America;crane|A tall, long-legged bird;cricket|A chirping insect;cuttlefish|A squid-like sea animal;dachshund|A long, short-legged dog from Germany;dalmatian|A spotted dog from Croatia;dik dik|A tiny antelope from East Africa;dingo|Australia's wild dog;doberman|A sleek guard dog from Germany;dodo|An extinct flightless bird from Mauritius;dormouse|A small, sleepy rodent from Europe;dragonfly|A fast insect with four wings;dromedary|A camel with one hump;duckling|A baby duck;dugong|A sea mammal of the Indian and Pacific Oceans;dung beetle|A beetle that rolls balls of dung;earthworm|A worm that lives in soil;earwig|An insect with pincers on its tail;echidna|A spiny, egg-laying mammal from Australia;eel|A long, snake-like fish;egret|A white bird like a heron;eider|A sea duck with very soft feathers;eland|The largest antelope, from Africa;electric eel|A South American fish that makes electricity;elk|A large deer;emperor penguin|The biggest penguin, from Antarctica;emu|A big flightless bird from Australia;ermine|A weasel that turns white in winter;falcon|A fast hunting bird;fawn|A baby deer;fennec fox|A tiny desert fox with huge ears, from North Africa;ferret|A small pet in the weasel family;finch|A small seed-eating bird;firefly|A beetle that glows;flamingo|A pink wading bird;flea|A tiny jumping insect that bites;flounder|A flat fish that lies on the seafloor;flying fish|A fish that glides above the water;flying squirrel|A squirrel that glides between trees;foal|A baby horse;fossa|A cat-like predator from Madagascar;fruit bat|A bat that eats fruit;gazelle|A fast, slim antelope from Africa and Asia;gecko|A small lizard;gerbil|A small desert rodent, a popular pet;german shepherd|A smart working dog from Germany;gharial|A thin-snouted crocodile from India;giant panda|A black-and-white bear from China;gibbon|A small ape from Southeast Asia;gila monster|A venomous lizard from the US Southwest and Mexico;glowworm|An insect larva that glows;gnat|A tiny flying insect;gnu|Another name for the wildebeest, from Africa;golden retriever|A friendly dog breed from Scotland;goldfinch|A small yellow songbird;gopher|A burrowing rodent of North America;gosling|A baby goose;grasshopper|A jumping insect;great dane|A giant dog breed from Germany;great white shark|The biggest predatory fish;greyhound|A slim racing dog;grizzly bear|A big brown bear of North America;grouse|A plump ground bird;guinea fowl|A spotted bird from Africa;guinea pig|A small rodent from the Andes;gull|A seabird;guppy|A small, colourful aquarium fish;halibut|A big flat ocean fish;hammerhead shark|A shark with a hammer-shaped head;hare|A big rabbit-like animal with long ears;hawk|A hunting bird;hermit crab|A crab that lives in borrowed shells;heron|A tall wading bird;herring|A small silvery ocean fish;hippo|A huge river animal from Africa;hippopotamus|A huge river animal from Africa;honey badger|A fearless badger from Africa and Asia;hornbill|A bird with a huge curved bill, from Africa and Asia;hornet|A big wasp;horseshoe crab|An ancient sea creature that isn't a true crab;hound|A hunting dog;housefly|The common fly;howler monkey|A loud monkey from Central and South America;hummingbird|A tiny, fast bird from the Americas;husky|A sled dog from Siberia;hyena|A dog-like hunter from Africa;ibex|A wild mountain goat;ibis|A wading bird with a curved bill;icefish|A fish from Antarctica with clear blood;iguana|A big lizard from the Americas;impala|An African antelope;inchworm|A caterpillar that moves in loops;indri|A big lemur from Madagascar;irish setter|A red-coated dog from Ireland;irish wolfhound|The tallest dog breed, from Ireland;isopod|A small armoured crustacean, like a pill bug;jack russell|A small, energetic terrier;jackal|A wild dog from Africa and Asia;jackdaw|A small crow from Europe;jackrabbit|A big-eared hare of North America;jaguar|A big spotted cat from Central and South America;jaguarundi|A small wild cat from the Americas;javelina|A pig-like animal from the Americas;jay|A colourful bird in the crow family;jerboa|A hopping desert rodent;june bug|A beetle that comes out in early summer;kakapo|A rare flightless parrot from New Zealand;kangaroo|A hopping marsupial from Australia;katydid|A green insect like a grasshopper;kestrel|A small falcon;killer whale|The biggest dolphin, black and white;king cobra|The longest venomous snake;kingfisher|A bright bird that dives for fish;kinkajou|A tree-living mammal from Central and South America;kiwi|A flightless bird from New Zealand;koala|A tree-living marsupial from Australia;koi|A colourful pond carp from Japan;komodo dragon|A giant lizard from Indonesia;kookaburra|A big kingfisher from Australia;krill|Tiny shrimp-like animals that whales eat;kudu|A spiral-horned antelope from Africa;labrador|A friendly dog breed from Canada;ladybird|A red, spotted beetle;ladybug|A red, spotted beetle;lamb|A baby sheep;lamprey|An eel-like fish with a sucker mouth;lark|A small singing bird;leech|A worm that sucks blood;lemming|A small Arctic rodent;lemur|A primate found only in Madagascar;leopard|A spotted big cat from Africa and Asia;lionfish|A striped, spiny reef fish;llama|A woolly animal from the Andes;lobster|A big shellfish with claws;locust|A grasshopper that travels in swarms;loon|A diving water bird of North America;louse|A tiny insect that lives in hair;lovebird|A small parrot from Africa;lynx|A wild cat with tufted ears;macaw|A big, colourful parrot from Central and South America;mackerel|A striped ocean fish;magpie|A black-and-white bird in the crow family;mallard|The common duck with a green head;maltese|A small white dog from Malta;mammoth|An extinct hairy elephant;manatee|A gentle “sea cow” of warm waters;mandrill|A monkey with a colourful face, from Central Africa;manta ray|A giant ray that glides like it's flying;mantis|An insect that hunts with folded front legs;mare|A female horse;marlin|A big fish with a spear-like nose;marmot|A large ground squirrel of the mountains;meerkat|A small mongoose from southern Africa;millipede|A many-legged bug that eats plants;mink|A small weasel that swims;mole|A digging animal that lives underground;mongoose|A small snake-fighting mammal from Africa and Asia;moose|The biggest deer;moth|A night-flying cousin of the butterfly;mountain lion|A big wild cat of the Americas;mule|Half horse, half donkey;mussel|A dark-shelled shellfish;mustang|A wild horse of the American West;narwhal|An Arctic whale with a long tusk;nautilus|A sea creature with a spiral shell;newt|A small salamander;nightcrawler|A big earthworm;nighthawk|A bird that hunts insects at dusk;nightingale|A small bird famous for its song;nilgai|An antelope from India;numbat|A termite-eating marsupial from Australia;nurse shark|A slow shark that rests on the seafloor;nuthatch|A small bird that climbs down trees headfirst;nutria|A big water rodent from South America;ocelot|A spotted wild cat from the Americas;okapi|A giraffe relative from Congo's forests;opossum|The only marsupial in North America;orangutan|A red ape from Borneo and Sumatra;orca|The biggest dolphin, black and white;oriole|A black-and-orange songbird;oryx|A desert antelope with long, straight horns;osprey|A fish-eating hawk;ostrich|A huge flightless bird from Africa;otter|A playful swimming mammal;ox|A strong working cattle;oyster|A shellfish that can make pearls;pangolin|A scaly anteater from Africa and Asia;panther|A black leopard or jaguar;parakeet|A small, long-tailed parrot;pelican|A big bird with a throat pouch;pheasant|A long-tailed game bird;piglet|A baby pig;pike|A long freshwater fish with sharp teeth;piranha|A sharp-toothed river fish from South America;pit bull|A strong, muscular dog;platypus|An egg-laying mammal from Australia;polar bear|A white bear of the Arctic;pomeranian|A tiny, fluffy dog;porcupine|A rodent covered in quills;porpoise|A small cousin of the dolphin;possum|A tree-living marsupial from Australia;prawn|A large shrimp;praying mantis|An insect that hunts with folded front legs;pufferfish|A fish that puffs up like a ball;puffin|A seabird with a colourful beak, from the North Atlantic;pug|A small, wrinkly dog from China;puma|A big wild cat of the Americas;python|A big snake that squeezes its prey;quagga|An extinct zebra from South Africa;quail|A small, plump ground bird;queen bee|The mother of a beehive;quetzal|A bright green bird from Central America;quokka|A small wallaby from Western Australia;quoll|A spotted marsupial hunter from Australia;raccoon|A masked animal from North America;ram|A male sheep;rattlesnake|A venomous snake with a rattling tail;raven|A large black bird in the crow family;ray|A flat fish that glides;red fox|The common orange fox;red panda|A reddish tree mammal from the Himalayas;reindeer|A deer of the Arctic;retriever|A dog bred to fetch;rhea|A big flightless bird from South America;rhino|A big horned animal from Africa and Asia;rhinoceros|A big horned animal from Africa and Asia;roadrunner|A fast-running bird of the US Southwest;robin|A small red-breasted songbird;rooster|A male chicken;rottweiler|A strong guard dog from Germany;saint bernard|A huge rescue dog from the Alps;salamander|An amphibian that looks like a lizard;salmon|A fish that swims upriver to lay eggs;sardine|A small fish often sold in cans;schnauzer|A bearded dog breed from Germany;scorpion|A bug with pincers and a stinger;sea lion|A seal with ear flaps;sea turtle|A turtle that lives in the ocean;sea urchin|A spiny, ball-shaped sea animal;seagull|A seabird;seahorse|A small fish shaped like a horse;serval|A long-legged wild cat from Africa;shiba inu|A small dog breed from Japan;shih tzu|A small long-haired dog from China;shrimp|A small shellfish;skunk|A black-and-white animal that sprays a smell;sloth|A slow tree mammal from Central and South America;slug|A snail without a shell;snow leopard|A wild cat of the Central Asian mountains;squid|A sea animal with ten arms;stallion|A male horse;stick insect|An insect that looks like a twig;stingray|A flat fish with a stinging tail;stork|A tall bird with long legs and bill;sugar glider|A small gliding marsupial from Australia;swallow|A fast bird that catches insects in the air;swordfish|A fish with a sword-like bill;tadpole|A baby frog;takahe|A rare flightless bird from New Zealand;tamarin|A tiny monkey from South America;tapir|A pig-shaped animal with a short trunk, from the Americas and Asia;tarantula|A big, hairy spider;tasmanian devil|A fierce marsupial from Tasmania, Australia;termite|An insect that eats wood;tern|A seabird that dives for fish;terrier|A small, lively hunting dog;thrush|A songbird, like the robin;tick|A tiny bug that sucks blood;toad|A bumpy, frog-like amphibian;tortoise|A turtle that lives on land;toucan|A big-billed bird from Central and South America;tree frog|A small frog that climbs trees;trout|A freshwater fish;tuna|A big, fast ocean fish;uakari|A red-faced monkey from the Amazon;umbrellabird|A bird from Central and South America with a big crest;unau|A two-toed sloth from South America;urchin|A spiny, ball-shaped sea animal;urial|A wild sheep from Central Asia;urutu|A venomous snake from Brazil and Argentina;vampire bat|A bat from Latin America that drinks blood;vaquita|A tiny porpoise from Mexico's Gulf of California;vervet monkey|A small monkey from Africa;vicuna|A wild cousin of the llama from the Andes;viper|A venomous snake with long fangs;vixen|A female fox;vole|A small, mouse-like rodent;vulture|A big bird that eats dead animals;wallaby|A small kangaroo from Australia;walleye|A freshwater fish of North America;walrus|An Arctic sea mammal with tusks;warthog|A wild pig from Africa;wasp|A stinging insect;water buffalo|A big buffalo from Asia;weasel|A small, slim hunter;weevil|A small beetle with a long snout;wild boar|A wild pig;wildebeest|An African antelope that migrates in huge herds;wolverine|A strong weasel of the far north;wombat|A burrowing marsupial from Australia;woodchuck|A groundhog of North America;wren|A tiny brown songbird;x ray tetra|A see-through fish from South America;xenops|A small bird from Central and South America;xerus|A ground squirrel from Africa;xoloitzcuintli|A hairless dog breed from Mexico;yak|A hairy ox from the Himalayas;yapok|A swimming opossum from Central and South America;yellow jacket|A yellow-and-black wasp;yellowjacket|A yellow-and-black wasp;yellowfin tuna|A big, fast ocean fish;yorkie|A tiny long-haired terrier from England;yorkshire terrier|A tiny long-haired terrier from England;zebra finch|A small finch from Australia;zebrafish|A small striped aquarium fish;zebu|A humped cattle from South Asia;zonkey|A zebra-donkey mix;zorilla|A skunk-like animal from Africa;zorse|A zebra-horse mix;caiman|A small crocodile relative from Central and South America;snail|A slow animal with a spiral shell;worm|A soft, legless animal;tiger|A striped big cat from Asia;lion|A big cat from Africa;giraffe|The tallest animal, from Africa;zebra|A striped wild horse from Africa;gorilla|The biggest ape, from Central Africa;elephant|The largest land animal, from Africa and Asia;camel|A desert animal with humps;penguin|A swimming bird of the Southern Hemisphere;panda|A black-and-white bear from China;sheepdog|A dog that herds sheep";
+const REG={};for(const r of REGION.split(";")){const[a,b]=r.split("|");REG[a]=b}
+const KND={};for(const r of KIND.split(";")){const[a,b]=r.split("|");KND[norm(a)]=b}
+const INFO={};for(const k in D){INFO[k]={};for(const r of D[k].split(/;(?! )/)){const[a,p,f]=r.split("|");INFO[k][norm(a)]=[p,f]}}
+const flag=i=>i.length===2&&/^[A-Z]+$/.test(i)?String.fromCodePoint(...[...i].map(c=>0x1F1E6+c.charCodeAt(0)-65)):i;
+INFO.country={};const CAPOF={};
+for(const r of CTRY.split(/;(?! )/)){const[a,iso,capi,f]=r.split("|");INFO.country[a]=[flag(iso),[capi&&"Capital: "+capi,f].filter(Boolean).join(" · ")];
+  if(capi&&!["england","scotland","wales","northern ireland","swaziland"].includes(a))for(const cc of capi.split(" (")[0].split(" / "))CAPOF[norm(cc)]??=[flag(iso),"Capital of "+cap(a)+(REG[a]?" · "+REG[a]:"")]}
+INFO.capital=CAPOF;INFO.capital.kyiv=CAPOF.kyiv;
+const DISP={miercoles:"Miércoles",sabado:"Sábado",vicuna:"Vicuña",reykjavik:"Reykjavík",chisinau:"Chișinău",bogota:"Bogotá",platano:"Plátano",pina:"Piña",sandia:"Sandía",melocoton:"Melocotón",limon:"Limón",maracuya:"Maracuyá",arandano:"Arándano",pimenton:"Pimentón",maiz:"Maíz",brocoli:"Brócoli",rabano:"Rábano",champinon:"Champiñón",judia:"Judía",calabacin:"Calabacín",esparrago:"Espárrago",guanabana:"Guanábana",borojo:"Borojó","tomate de arbol":"Tomate de árbol",anon:"Anón",jalapeno:"Jalapeño"};
+const show=k=>DISP[k]||ESD[k]||cap(k);
+const DOM={fruits:"fv",veg:"fv",red:"fv",yellow:"fv",green:"fv",orangefv:"fv",purple:"fv",tropical:"fv",berries:"fv",citrus:"fv",secret:"fv",roots:"fv",greens:"fv",stone:"fv",colfruits:"fv","fv-az":"fv",frutas:"es",verduras:"es",land:"country",stan:"country",ia:"country",guinea:"country",samerica:"country",camerica:"country",spanish:"country",colombia:"country",germany:"country",continents:"cont",oceans:"ocean",capitals:"capital",mstates:"state",newstates:"state",nsstates:"state",bigcats:"animal",flightless:"animal",marsupials:"animal",ocean:"animal",farm:"animal",insects:"animal",planets:"planet",rainbow:"colour",zodiac:"zodiac",noble:"gas",senses:"sense",fruits:"fruit",veg:"veg",sports:"sport",instruments:"inst",dogs:"dog",dias:"dia",meses:"mes",colours:"colour","az-countries":"country","az-animals":"animal"};
+const domOf=c=>DOM[c.id]||(c.id.startsWith("a-")?"animal":c.id.startsWith("f-")?"fv":"country");
+function info0(c,k){const d=domOf(c);if(d==="fv")return INFO.fruit[k]||INFO.veg[k]||INFO.fvx[k]||["",""];if(d==="es"){const e=ESMAP[k],r=e&&(INFO.fruit[e]||INFO.veg[e]||INFO.fvx[e]);return [r?r[0]:"",e?"English: "+e+(r&&r[1]?" · "+r[1]:""):""]}return INFO[d]?.[k]||(d==="dog"&&INFO.animal[k])||(d==="animal"&&INFO.dog[k])||["",""]}
+function info(c,k){if(c.map||c.pi)return infoEs(c,k);const d=domOf(c),r=info0(c,k)||["",""];let[p,f]=r;
+  if(d==="animal"||d==="dog"){const kd=KND[k];if(kd)f=kd+"."+(f&&!/^(An? |Another name|Half )/.test(f)?" "+f:"")}
+  if(d==="country"){const rg=REG[k]||REG[CALIAS[k]];if(rg)f=rg+(f?" · "+f:"")}
+  return[p,f]}
+function pic(p,k){
+  if(p&&p.startsWith("C:"))return `<span class="pic sw" style="background:${esc(p.slice(2))}"></span>`;
+  if(p&&p.startsWith("T:"))return `<span class="pic tx">${esc(p.slice(2))}</span>`;
+  if(p)return `<span class="pic em">${p}</span>`;
+  return `<span class="pic tx">${esc(k.slice(0,2).replace(/^./,x=>x.toUpperCase()))}</span>`;
+}
+function tile(c,k,state,label){const[p,f]=info(c,k);return `<div class="lt ${state}">${pic(p,k)}<b>${esc(label||show(k))}</b>${f?`<span>${esc(f)}</span>`:""}</div>`}
+
+/* ---------- saved progress ---------- */
+let save={};try{save=JSON.parse(localStorage.getItem("letterCards2")||"{}")}catch(e){}
+save.adj=save.adj||{};save.hide=save.hide||{};save.pts=save.pts||0;save.played=save.played||0;if(save.auto==null)save.auto=true;
+const store=()=>{try{localStorage.setItem("letterCards2",JSON.stringify(save))}catch(e){}};
+const $=id=>document.getElementById(id);
+const suitOf=g=>GROUPS.find(x=>x[0]===g)[2];
+const maxN=c=>c.alpha?c.n:new Set(c.ans).size;
+function applyN(c){if(c.alpha)return;c.n=Math.max(1,Math.min(maxN(c),c.base+(save.adj[c.id]||0)))}
+for(const c of C){c.base=c.n;applyN(c)}
+function titleOf(c){const n=c.n,L=c.letter?c.letter.toUpperCase():"";
+  if(c.g==="adeck")return `${n} animal${n>1?"s":""} that start with ${L}`;
+  if(c.g==="cdeck")return `${n} countr${n>1?"ies":"y"} that start with ${L}`;
+  if(c.g==="fdeck")return `${n} fruit${n>1?"s or veggies":" or veggie"} that start with ${L}`;
+  if(c.es&&!/^\d/.test(c.t)&&c.n<c.base)return `${n} de ${c.t.replace(/^(Los|Las) /,m=>m.toLowerCase())}`;
+  if(!/^\d/.test(c.t)&&c.n<c.base)return `${n} of ${c.t.replace(/^(All|The) /,"the ")}`;
+  return c.t.replace(/^\d+/,n)}
+const nameOf=c=>{const t=titleOf(c);return (c.es?"Nombra ":"Name ")+t.charAt(0).toLowerCase()+t.slice(1)};
+const visible=()=>C.filter(c=>!save.hide[c.id]);
+const cleared=c=>save[c.id]>=c.n;
+const langOf=c=>c.es||c.id==="colfruits"?"es":"en";
+
+function drawAll(){
+  $("nav").innerHTML=GROUPS.map(g=>`<a href="#${g[0]}">${g[1]}</a>`).join("");
+  $("sections").innerHTML=GROUPS.map(([g,name,suit])=>{const cs=C.filter(c=>c.g===g&&!save.hide[c.id]),deck=g.endsWith("deck");
+    const sub=g==="adeck"?"Easy letters ask for more animals, hard letters fewer.":g==="fdeck"?"Easy letters ask for more fruits and veggies, hard letters fewer.":g==="cdeck"?"Name countries that start with each letter. More countries means a bigger ask.":`${cs.length} cards`;
+    return `<section id="${g}"><div class="lbl">${name} <small>${sub}</small></div><div class="${deck?"deck":"chals"}">${cs.map((c,i)=>{
+      const red=i%2?"red":"",best=save[c.id],done=cleared(c)?"done":"";
+      if(deck){const[d,k]=diff(c.n);return `<button class="card mini ${done}" data-id="${c.id}" aria-label="${esc(nameOf(c))}"><span class="pip tl ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span><span class="L ${red}">${c.letter.toUpperCase()}</span><span class="dif ${k}">${d}</span></button>`}
+      return `<button class="card chal ${done}" data-id="${c.id}"><span class="pip tl ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span><h3>${esc(nameOf(c))}</h3>${best!=null?`<span class="best">Best: ${Math.min(best,c.n)}/${c.n}</span>`:""}<span class="pip br ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span></button>`}).join("")||`<p class="legend">All hidden.</p>`}</div></section>`}).join("");
+  score();
+}
+function score(){
+  const v=visible();$("sPts").textContent=save.pts;$("sClr").textContent=`${v.filter(cleared).length} / ${v.length}`;$("sPlay").textContent=save.played;$("sRun").textContent=save.bestRun||0;
+  const h=Object.keys(save.hide).length,u=$("unhide");u.hidden=!h;u.textContent=`Show ${h} hidden card${h>1?"s":""}`;
+  const a=$("autoBtn");a.textContent=`Read aloud: ${save.auto?"on":"off"}`;a.setAttribute("aria-pressed",save.auto);
+  if(G)$("pts").textContent=`${save.pts} points`;
+}
+function gain(n){save.pts+=n;store();score()}
+
+/* ---------- voice: read aloud + speak answers ---------- */
+let tts=null,dict=null,listening=false,ttsTried=false,ttsOK=false;
+const VOICE="rounded";
+function getCL(){const c=window.claude;return c&&typeof c.use==="function"?c:null}
+function loadTTS(){const cl=getCL();if(!cl)return Promise.resolve(null);
+  return cl.use("tts").then(t=>{tts=t;ttsTried=true;if(t&&t.onState)t.onState(({state})=>{if(state==="speaking")ttsOK=true});return t}).catch(()=>{ttsTried=true;return null})}
+function loadDict(){const cl=getCL();if(!cl||dict)return;
+  cl.use("dictation").then(d=>{dict=d;if(!d)return;
+    d.onFinal(({text})=>{heardAny=true;if(G&&text)heard(text)});
+    d.onPartial(({text})=>{if(text)heardAny=true;const i=$("in");if(i)i.placeholder=text||"Listening…"});
+    d.onState(({state})=>{listening=state==="listening";micUI();if(!listening){const i=$("in");if(i)i.placeholder="Type or say an answer…"}})}).catch(()=>{})}
+// window.claude can arrive a moment after the page starts, so keep trying briefly
+let tries=0;(function boot(){if(getCL()){loadTTS();loadDict();return}if(++tries<40)setTimeout(boot,250);else ttsTried=true})();
+let unlocked=false;
+function unlock(){if(unlocked)return;unlocked=true;try{if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+document.addEventListener("pointerdown",unlock,{capture:true});document.addEventListener("touchstart",unlock,{capture:true,passive:true});
+function ttsNote(t){const n=$("ttsNote");if(n){n.textContent=t;n.hidden=!t}}
+let voices=[];
+function loadVoices(){try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}fillVoices()}
+if("speechSynthesis" in window){loadVoices();try{speechSynthesis.addEventListener("voiceschanged",loadVoices)}catch(e){}}
+function vRank(v,lang){let r=0;const n=v.name||"";
+  if(/premium/i.test(n))r+=60;if(/enhanced|natural|neural|wavenet/i.test(n))r+=45;if(/siri/i.test(n))r+=35;if(/google/i.test(n))r+=25;
+  if(/ava|zoe|evan|nathan|samantha|allison|susan|serena|karen|moira|tessa|daniel|noelle|joelle/i.test(n))r+=10;
+  if(/compact|eloquence|grandma|grandpa|bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|ralph|kathy|bahh|rocko|shelley|sandy|reed|flo/i.test(n))r-=80;
+  const L=(v.lang||"").toLowerCase().replace("_","-");
+  if(lang==="es"){if(L==="es-co")r+=30;else if(L==="es-mx"||L==="es-us"||L==="es-419")r+=20}else if(L==="en-us")r+=8;
+  if(v.default)r+=2;return r}
+function bestVoice(lang){const pool=voices.filter(v=>(v.lang||"").toLowerCase().startsWith(lang));
+  if(lang==="en"&&save.voice){const s=pool.find(v=>v.name===save.voice);if(s)return s}
+  return pool.slice().sort((a,b)=>vRank(b,lang)-vRank(a,lang))[0]||null}
+function fillVoices(){const sel=$("voiceSel");if(!sel)return;const en=voices.filter(v=>(v.lang||"").toLowerCase().startsWith("en")).sort((a,b)=>vRank(b,"en")-vRank(a,"en")).slice(0,30);
+  sel.parentElement.hidden=!en.length;
+  sel.innerHTML=`<option value="">Best available</option>`+en.map(v=>`<option value="${esc(v.name)}" ${v.name===save.voice?"selected":""}>${esc(v.name)}</option>`).join("")}
+function browserSpeak(lines){
+  if(!("speechSynthesis" in window)){ttsNote("Read aloud isn't available here. Try opening the game in Chrome or the Claude desktop app.");return}
+  try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();let started=false;
+    lines.forEach((l,k)=>{const u=new SpeechSynthesisUtterance(l.text);u.rate=.95;const bv=bestVoice(l.lang==="es"?"es":"en");if(bv){u.voice=bv;u.lang=bv.lang}else u.lang=l.lang==="es"?"es-CO":"en-US";if(!k)u.onstart=()=>{started=true;ttsNote("")};speechSynthesis.speak(u)});
+    ttsNote("");setTimeout(()=>{if(!started)ttsNote("Nothing playing? Turn off silent mode (the switch on the side of an iPhone), turn the volume up, then tap Read card.")},2500)}catch(e){ttsNote("Read aloud isn't available here.")}
+}
+function claudeSpeak(t,lines){
+  const L=lines.map(l=>({text:l.text,voice:VOICE,language:l.lang||"en",rate:.9}));
+  const p=L.length===1?t.speak(L[0].text,{voice:VOICE,language:L[0].language,rate:.9}):t.speak(L);
+  ttsNote("");
+  Promise.resolve(p).then(()=>{ttsOK=true}).catch(e=>{
+    const code=e&&(e.code||e.message)||"error";
+    if(["busy","viewer_stopped","interrupted","replaced","stopped"].includes(code)||ttsOK)return;
+    if(code==="not_granted"){tts=null;ttsNote("Read aloud is turned off for this page in your settings.");return}
+    if(code==="rate_limited"){ttsNote("Reading too fast. Wait a moment and try again.");return}
+    browserSpeak(lines)});
+}
+function speak(lines){
+  lines=lines.filter(l=>l&&l.text);if(!lines.length)return;
+  if(tts)return claudeSpeak(tts,lines);
+  browserSpeak(lines);
+}
+function stopSpeak(){try{if(tts)tts.stop();if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
+function micUI(){const b=$("micBtn");if(!b)return;b.classList.toggle("on",listening);b.querySelector("span").textContent=dict?(listening?"Stop":"Speak"):"Keyboard mic";
+}
+let heardAny=false,watch=null;
+function keyboardMic(note){
+  dict=null;micUI();const i=$("in");if(i)i.focus();
+  say((note?note+" ":"")+"Tap the microphone on your keyboard (bottom corner) and say your answers, like “lion, tiger, cheetah.” They’re added by themselves when you pause.");
+}
+function micClick(){
+  if(!dict)return keyboardMic("");
+  if(listening){dict.stop().catch(()=>{});return}
+  stopSpeak();heardAny=false;clearTimeout(watch);
+  let p;try{p=dict.start()}catch(e){return keyboardMic("The Speak button can't listen here.")}
+  Promise.resolve(p).catch(e=>{const code=e&&(e.code||e.message)||"error";
+    if(code==="dismissed")return say("Voice was cancelled. Tap Speak to try again.");
+    keyboardMic(code==="not_granted"?"Voice answers are turned off for this page.":"The Speak button can't listen here.")});
+  say("Listening… say your answers. You can say several at once.");
+  watch=setTimeout(()=>{if(!heardAny&&listening)say("I'm not hearing anything yet. Speak a little louder, or tap Stop and use the microphone on your keyboard.")},7000);
+}
+const CMDS=[[/^(next card|next|new card|siguiente|otra carta|otra|skip|saltar)$/,()=>next()],[/^(hint|clue|pista|ayuda)$/,()=>hint()],[/^(give up|i give up|reveal|show answers|answers|me rindo|respuestas)$/,()=>{if(!G.out)reveal()}],[/^(repeat|read|read card|again|repite|repetir|lee)$/,()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}])],[/^(start over|restart|reset|empezar de nuevo)$/,()=>{save.played--;open(G.c.id)}]];
+function command(text){
+  const v=norm(text);if(!v)return true;const w=v.split(" ");
+  for(let k=Math.min(3,w.length);k>0;k--){const tail=w.slice(-k).join(" ");const hit=CMDS.find(([re])=>re.test(tail));
+    if(hit){const rest=w.slice(0,-k).join(" ");if(rest)play(rest);hit[1]();return true}}
+  return false;
+}
+function micFocus(){return document.activeElement===$("in")&&!dict}
+function play(text){if(!G||G.out||G.won&&!G.c.alpha)return say(`<span class="m">This card is done. Say “next” for a new one.</span>`);G.c.alpha?fillAlpha(text):submitMany(text)}
+function heard(text){if(!G)return;if(command(text))return;play(text)}
+
+/* ---------- play ---------- */
+let G=null,tick=null,RUN=null,auto=null;
+const runSecs=c=>c.alpha?240:Math.min(240,30+15*c.n);
+function startRun(){RUN={streak:0,skips:2};G=null;next()}
+function runUI(){const r=$("runChip");r.hidden=!RUN;if(RUN)r.textContent=`Run: ${RUN.streak} cleared · ${RUN.skips} skip${RUN.skips===1?"":"s"} left`;$("timerBtn").disabled=!!RUN;$("nextBtn").textContent=RUN?"Skip card":"Next card"}
+function endRun(why){if(!RUN)return;const n=RUN.streak;save.bestRun=Math.max(save.bestRun||0,n);store();RUN=null;runUI();score();
+  return `<div class="over"><b>Run over: ${esc(why)}</b>You cleared ${n} card${n===1?"":"s"} in a row. Best run: ${save.bestRun}.<button class="btn gold sm" id="newRun">Start a new run</button></div>`}
+function open(id){
+  const c=C.find(x=>x.id===id);G={c,found:[],yel:[],out:false,pend:null,vals:{},won:false,scored:new Set()};
+  clearTimeout(auto);save.played++;store();
+  stopTimer();$("timer").textContent="";$("timerBtn").textContent="Start 2:00 timer";
+  const s=suitOf(c.g),pip=`<b>${c.n}</b><svg><use href="#${s}"/></svg>`;
+  $("face").innerHTML=`<span class="pip tl red">${pip}</span>${c.letter?`<span class="L red">${c.letter.toUpperCase()}</span>`:`<svg class="big red"><use href="#${s}"/></svg>`}<span class="pip br red">${pip}</span>`;
+  $("pTitle").textContent=nameOf(c);clearTimeout(idle);{const i=$("in");if(document.activeElement===i)used=wc(i.value);else{i.value="";used=0}}
+  $("notes").textContent="";$("learn").innerHTML="";$("msg").textContent="";render();score();$("sheet").hidden=false;
+  $("easyBtn").disabled=$("hardBtn").disabled=!!c.alpha;
+  $("sheet").scrollTop=0;
+  runUI();if(RUN)startTimer(runSecs(c));
+  if(save.auto)speak([{text:nameOf(c)+".",lang:c.es?"es":"en"}]);
+  const f=$("board").querySelector("input");if(f&&matchMedia("(hover:hover)").matches)f.focus();
+}
+const letters=c=>L26.filter(l=>!c.skip.includes(l));
+function alphaState(l,v){const c=G.c,n=norm(v);if(!n)return "";if(n[0]!==l)return "r";if(c.has(l,n))return "f";return c.loose?"y":"r"}
+const TIP=`<p class="free" id="micTip" style="margin:6px 0 0">On a phone: tap the microphone on your keyboard and say your answers. They’re added by themselves when you pause.</p>`;
+const MIC=`<button type="button" class="btn o" id="micBtn"><svg class="icon"><use href="#mic"/></svg> <span>Speak</span></button>`;
+function render(){
+  const c=G.c,b=$("board");
+  if(c.alpha){
+    b.innerHTML=`<p class="free">${esc(c.note)}</p><div class="alpha">${letters(c).map(l=>{const v=G.vals[l]||"",st=alphaState(l,v);
+      return `<div class="cell"><label class="${st}"><b>${l.toUpperCase()}</b><input data-a="${l}" value="${esc(v)}" autocomplete="off" aria-label="Letter ${l.toUpperCase()}" ${G.out?"disabled":""}></label>${G.out&&st!=="f"&&st!=="y"?`<span class="ans">${esc(c.list(l).slice(0,3).map(show).join(", "))}</span>`:""}</div>`}).join("")}</div>`;
+    G.found=letters(c).filter(l=>["f","y"].includes(alphaState(l,G.vals[l]||"")));
+  }else{
+    const sl=[];for(let i=0;i<c.n;i++){const f=G.found[i],k=i-G.found.length;
+      sl.push(f?`<div class="slot ${G.yel.includes(f)?"y":"f"}">${esc(show(f))}</div>`:G.out&&G.miss[k]?`<div class="slot r">${esc(show(G.miss[k]))}</div>`:`<div class="slot">${i+1}</div>`)}
+    b.innerHTML=`<div class="slots">${sl.join("")}</div>`;
+  }
+  micUI();
+  $("count").textContent=`${G.found.length} / ${c.n}`;
+  $("hintBtn").disabled=$("revealBtn").disabled=G.out;
+}
+const say=h=>$("msg").innerHTML=h;
+function lookup(c,v){if(c.strip)v=v.replace(new RegExp(" "+c.strip+"$"),"");if(c.prefix&&v[0]!==c.prefix)return null;
+  return c.m.get(v)||(v.endsWith("s")&&c.m.get(v.slice(0,-1)))||(v.endsWith("es")&&c.m.get(v.slice(0,-2)))||(c.rule&&c.rule(v)?v:null)}
+function submit(raw){
+  const c=G.c;let v=norm(raw);if(!v)return;
+  if(c.strip)v=v.replace(new RegExp(" "+c.strip+"$"),"");
+  if(c.near&&c.near[v])return say(`<span class="m">${esc(c.near[v])}</span>`);
+  if(c.prefix&&v[0]!==c.prefix)return say(`<span class="h">That doesn't start with ${c.prefix.toUpperCase()}.</span>`);
+  const hit=lookup(c,v),name=hit||v;
+  if(G.found.includes(name))return say(`You already have ${esc(show(name))}.`);
+  if(hit)return accept(hit);
+  if(c.loose){G.pend=v;return say(`<span class="m">“${esc(cap(v))}” isn't on my list.</span><button class="btn o sm" id="keep">Count it</button>`)}
+  say(`<span class="h">“${esc(cap(v))}” isn't one of the answers.</span>`);
+}
+const splitAns=t=>t.split(/,|;|\.|\n|\band\b|\bthen\b|\by\b/i).map(s=>s.trim()).filter(Boolean);
+function greedy(text,test){
+  const w=norm(text).split(" ").filter(Boolean),hits=[],rest=[];let i=0;
+  while(i<w.length){let k=Math.min(4,w.length-i),got=null;for(;k>0;k--){const h=test(w.slice(i,i+k).join(" "));if(h){got=h;break}}
+    if(got){hits.push(got);i+=k}else{rest.push(w[i]);i++}}
+  return{hits,rest}
+}
+function submitMany(text){
+  const c=G.c,parts=splitAns(text);
+  if(parts.length<=1&&(lookup(c,norm(text))||norm(text).split(" ").length<=1))return submit(text);
+  const added=[],miss=[];
+  const add1=h=>{if(!G.found.includes(h)&&!added.includes(h)&&G.found.length<c.n){G.found.push(h);added.push(h)}};
+  for(const p of parts){const v=norm(p);if(!v)continue;const h=lookup(c,v);
+    if(h)add1(h);else{const g=greedy(p,x=>lookup(c,x));g.hits.forEach(add1);if(g.rest.length)miss.push(g.rest.join(" "))}}
+  if(!added.length&&parts.length===1)return submit(text);
+  if(added.length)gain(added.length);
+  render();
+  if(added.length===1&&!miss.length)showHit(added[0]);
+  else{say(`${added.length?`<span class="e">Got ${added.length}: ${esc(added.map(show).join(", "))}</span>`:""}${miss.length?`<span class="fact">Not counted: ${esc(miss.join(", "))}</span>`:""}`);
+    if(save.auto&&added.length&&!micFocus())speak(added.map(a=>({text:show(a)+".",lang:langOf(c)})))}
+  won();
+}
+function showHit(name){
+  const[p,f]=info(G.c,name);
+  say(`<div style="display:flex;align-items:center">${pic(p,name)}<div><span class="e">Yes! ${esc(show(name))} · +1</span>${f?`<span class="fact">${esc(f)}</span>`:""}</div></div>`);
+  if(save.auto&&!micFocus())speak([{text:show(name)+".",lang:langOf(G.c)}]);
+}
+function accept(name,yel){
+  G.found.push(name);if(yel)G.yel.push(name);G.pend=null;gain(1);render();showHit(name);won();
+
+}
+function won(){
+  if(G.found.length<G.c.n||G.won)return;G.won=true;stopTimer();gain(5);record();
+  if(RUN){RUN.streak++;runUI();say(`<span class="e">Card cleared! Streak: ${RUN.streak} · +5 bonus</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Next card in a few seconds…</span>`);auto=setTimeout(()=>{if(RUN&&G&&G.won)next()},4000)}
+  else say(`<span class="e">Card cleared! All ${G.c.n} found · +5 bonus</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Or just say “next.”</span>`);
+  if(save.auto)speak([{text:RUN?`Card cleared! Streak ${RUN.streak}.`:"Card cleared! Five bonus points."}]);
+}
+function record(){const id=G.c.id;save[id]=Math.max(save[id]||0,G.found.length);store();drawAll()}
+function alphaUpdate(){
+  G.found=letters(G.c).filter(x=>["f","y"].includes(alphaState(x,G.vals[x]||"")));
+  const fresh=G.found.filter(l=>!G.scored.has(l));fresh.forEach(l=>G.scored.add(l));if(fresh.length)gain(fresh.length);
+  $("count").textContent=`${G.found.length} / ${G.c.n}`;won();
+}
+function fillAlpha(text){
+  const c=G.c,added=[];
+  const free=l=>!["f","y"].includes(alphaState(l,G.vals[l]||""));
+  const test=x=>{const l=x[0];return l&&letters(c).includes(l)&&c.has(l,x)?x:null};
+  const put=h=>{if(free(h[0])){G.vals[h[0]]=show(h);added.push(h)}};
+  for(const p of splitAns(text)){const v=norm(p);if(!v)continue;const h=test(v);if(h)put(h);else greedy(p,test).hits.forEach(put)}
+  render();alphaUpdate();
+  if(!G.won)say(added.length?`<span class="e">Filled in: ${esc(added.map(show).join(", "))}</span>`:`<span class="h">I didn't catch an answer there. Try again or type it.</span>`);
+  if(save.auto&&added.length&&!G.won&&!micFocus())speak(added.map(a=>({text:show(a)+".",lang:langOf(c)})));
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function hint(){
+  const c=G.c;
+  if(c.alpha){const left=letters(c).filter(l=>!G.found.includes(l));if(!left.length)return;const l=pick(left),a=pick(c.list(l));
+    return say(`For <b>${l.toUpperCase()}</b>: ${a.replace(/ /g,"").length} letters, ends in “${esc(a.slice(-2))}”.`)}
+  const left=c.ans.filter(a=>!G.found.includes(a));if(!left.length)return;const a=pick(left);
+  say(`Try one that looks like: <b>${esc(a.slice(0,c.prefix?2:1).toUpperCase()+a.slice(c.prefix?2:1).replace(/[a-z]/g,"_"))}</b>`);
+}
+function learn(c){
+  let keys;
+  if(c.alpha)keys=letters(c).map(l=>{const v=norm(G.vals[l]||""),ok=["f","y"].includes(alphaState(l,G.vals[l]||""));return[ok?v:pick(c.list(l)),ok?"got":"miss",l]});
+  else keys=[...G.found,...[...new Set(c.ans)].filter(a=>!G.found.includes(a))].map(k=>[k,G.found.includes(k)?"got":"miss"]);
+  G.lk=keys.map(k=>k[0]);
+  const h=keys.map(([k,st,l])=>tile(c,k,st,l?`${l.toUpperCase()} · ${show(k)}`:"")).join("");
+  $("learn").innerHTML=`<h3>Learn the answers</h3><p class="lk"><span class="got">✓ you got it</span> <span class="miss">to learn</span> <button class="btn o sm" id="readAns"><svg class="icon"><use href="#spk"/></svg> Read the answers aloud</button></p><div class="lg">${h}</div>`;
+}
+function readAnswers(){const c=G.c;speak(G.lk.map(k=>({text:show(k)+".",lang:langOf(c)})))}
+function reveal(why){
+  const wasRun=RUN&&!G.won;record();G.out=true;stopTimer();const c=G.c;
+  if(!c.alpha)G.miss=[...new Set(c.ans.filter(a=>!G.found.includes(a)))].slice(0,c.n-G.found.length);
+  $("notes").textContent=c.alpha?"Red letters show a few answers you could have used.":(c.notes||"");
+  render();learn(c);say(wasRun?endRun(why||"you revealed the answers"):`You found ${G.found.length} of ${c.n}. Scroll down to learn them all.`);
+}
+function next(free){
+  if(RUN&&G&&!G.won&&!G.out&&!free){if(RUN.skips<=0)return reveal("no skips left");RUN.skips--}
+  if(G&&!G.out&&G.found.length)record();
+  const pool=visible().filter(c=>!G||c!==G.c);if(!pool.length)return;
+  const fresh=pool.filter(c=>!cleared(c));open(pick(fresh.length?fresh:pool).id);
+}
+function rate(kind){
+  const c=G.c;
+  if(kind==="hide"){save.hide[c.id]=1;store();drawAll();const t=titleOf(c);next(true);say(`“${esc(t)}” is hidden and won't come up again. You can bring it back from the scoreboard.`);return}
+  if(c.alpha)return say("This card already asks for every letter. Try it with the timer for an extra challenge.");
+  const step=Math.max(1,Math.round(c.n*.3));
+  if(kind==="harder"){if(c.n>=maxN(c))return say("This card already asks for every answer. Try it with the timer!");c.n+=step}
+  else{if(c.n<=1)return say("This is already the easiest version.");c.n-=step}
+  save.adj[c.id]=c.n-c.base;applyN(c);save.adj[c.id]=c.n-c.base;store();drawAll();save.played--;open(c.id);
+  say(`<span class="e">Updated! Now: ${esc(nameOf(c))}.</span>`);
+}
+function stopTimer(){clearInterval(tick);tick=null}
+function startTimer(sec){
+  if(tick&&!sec){stopTimer();$("timerBtn").textContent="Start 2:00 timer";$("timer").textContent="";return}
+  stopTimer();let s=sec||120;if(!RUN)$("timerBtn").textContent="Stop timer";
+  const tshow=()=>$("timer").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} left`;tshow();
+  tick=setInterval(()=>{s--;tshow();if(s<=0){stopTimer();$("timerBtn").textContent="Start 2:00 timer";if(G.out||G.won)return;$("timer").textContent="Time's up!";reveal("time ran out")}},1000);
+}
+
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-id]");if(c)return open(c.dataset.id);
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="keep"&&G.pend)accept(G.pend,true);
+  if(b.id==="micBtn")micClick();
+  if(b.id==="readAns")readAnswers();
+  if(b.id==="nx2")next();
+  if(b.id==="newRun")startRun();
+});
+document.addEventListener("submit",e=>{if(e.target.id==="f"){e.preventDefault();const i=$("in");clearTimeout(idle);const v=fresh(i.value);i.value="";used=0;heard(v)}});
+let idle=null;
+let used=0;
+const wc=v=>v.trim()?v.trim().split(/\s+/).length:0;
+function fresh(v){const w=v.trim()?v.trim().split(/\s+/):[];if(w.length<used)used=0;return w.slice(used).join(" ")}
+function autoAdd(i){
+  if(!G||!i||i.id!=="in")return;const all=i.value,v=fresh(all);if(!norm(v))return;
+  const done=()=>{used=wc(all);if(document.activeElement!==i){i.value="";used=0}};
+  const w=norm(v).split(" ");
+  if(CMDS.some(([re])=>[1,2,3].some(k=>w.length>=k&&re.test(w.slice(-k).join(" "))))){done();heard(v);return}
+  done();play(v);
+}
+document.addEventListener("input",e=>{if(e.target.id!=="in")return;clearTimeout(idle);const i=e.target;idle=setTimeout(()=>autoAdd(i),1500)});
+document.addEventListener("change",e=>{if(e.target.id==="in"){clearTimeout(idle);autoAdd(e.target)}});
+document.addEventListener("input",e=>{const l=e.target.dataset&&e.target.dataset.a;if(!l)return;G.vals[l]=e.target.value;
+  const st=alphaState(l,e.target.value);e.target.parentElement.className=st==="r"?"":st;alphaUpdate()});
+document.addEventListener("focusout",e=>{const l=e.target.dataset&&e.target.dataset.a;if(l)e.target.parentElement.className=alphaState(l,e.target.value)});
+$("close").onclick=()=>{if(RUN){endRun("closed");}clearTimeout(auto);if(G&&!G.out&&G.found.length)record();stopTimer();stopSpeak();if(listening&&dict)dict.stop().catch(()=>{});$("sheet").hidden=true};
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("close").click()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)$("close").click()});
+$("hintBtn").onclick=hint;$("revealBtn").onclick=reveal;$("timerBtn").onclick=()=>startTimer();
+$("resetBtn").onclick=()=>{save.played--;open(G.c.id)};
+$("nextBtn").onclick=next;
+$("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
+$("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
+$("autoBtn").onclick=()=>{save.auto=!save.auto;store();score();if(!save.auto)stopSpeak()};
+$("voiceSel").onchange=e=>{save.voice=e.target.value;store();speak([{text:"Hi! This is how I sound. Name 8 animals that start with G."}])};
+$("unhide").onclick=()=>{save.hide={};store();drawAll()};
+$("drawBtn").onclick=()=>{RUN=null;G=null;next()};
+$("runBtn").onclick=startRun;
+drawAll();
+}
+</script>
+</body>
+</html>
