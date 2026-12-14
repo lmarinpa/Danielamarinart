@@ -47,8 +47,9 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .score b{display:block;font:700 26px/1.1 Fredoka,sans-serif;white-space:nowrap}
 .score span{font-size:13px;color:var(--mut)}
 .vsel{display:inline-flex;align-items:center;gap:8px}.vsel[hidden]{display:none}.vsel select{font:inherit;font-size:16px;max-width:190px;min-height:36px;border-radius:10px;border:0;padding:0 8px;background:#fff;color:#1d1d1f}
-.modes{display:inline-flex;background:rgba(0,0,0,.18);border-radius:999px;padding:4px;gap:4px;margin:0 0 10px;max-width:100%}
-.modes button{min-height:42px;border:0;border-radius:999px;padding:0 16px;background:transparent;color:var(--ink);font-weight:800;font-size:15px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,560px);background:rgba(0,0,0,.18);border-radius:16px;padding:4px;gap:4px;margin:0 0 10px;max-width:100%}
+.modes button{min-height:48px;border:0;border-radius:12px;padding:4px 8px;line-height:1.2;background:transparent;color:var(--ink);font-weight:800;font-size:15px}
+.modes button small{display:block;font-size:12px;font-weight:600;opacity:.8}
 .modes button.on{background:#fff;color:#14422f}
 .teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
 .team{position:relative;text-align:left;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 14px;color:var(--ink);min-height:44px}
@@ -99,7 +100,7 @@ html{scroll-padding-top:72px}
   </div>
   <div class="hb"><button class="draw" id="runBtn">Start a run</button><button class="pill" id="drawBtn">Draw a random card</button></div>
 </header>
-<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="friends">Playing with friends</button><button type="button" data-mode="couple">Couple at home</button></div>
+<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="friends">With friends</button><button type="button" data-mode="couple">Head to head<small>Dani vs Steven</small></button><button type="button" data-mode="together">Together<small>Dani &amp; Steven</small></button></div>
 <div class="teams" id="teams" aria-label="Team scores"></div>
 <div class="score">
   <div><b id="sPts">0</b><span>points</span></div>
@@ -529,13 +530,14 @@ function drawAll(){
 }
 const mk=names=>names.map(name=>({name,pts:0,cards:0}));
 if(!save.modes)save.modes={friends:{teams:Array.isArray(save.teams)?save.teams:mk(["Dani & Steven","Tony & Sonia","Katie & Dhruvish"]),turn:save.turn||0},couple:{teams:mk(["Dani","Steven"]),turn:0}};
+if(!save.modes.together)save.modes.together={teams:mk(["Dani & Steven"]),turn:0};
 if(!save.mode)save.mode="friends";
 const M=()=>save.modes[save.mode];
 const team=()=>M().teams[M().turn%M().teams.length];
 function teamsUI(){
   document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   $("teams").style.gridTemplateColumns=`repeat(${M().teams.length},minmax(0,1fr))`;
-  $("teams").innerHTML=M().teams.map((t,i)=>`<button type="button" class="team${i===M().turn?" on":""}" data-team="${i}">${i===M().turn?`<span class="now">Playing now</span>`:""}<span class="tn">${esc(t.name)}</span><b>${t.pts}</b><span class="ts"><span>Cleared</span><b>${t.cards}</b></span><span class="ts"><span>Best round</span><b>${t.best||0}</b></span></button>`).join("");
+  $("teams").innerHTML=M().teams.map((t,i)=>`<button type="button" class="team${i===M().turn?" on":""}" data-team="${i}">${i===M().turn&&M().teams.length>1?`<span class="now">Playing now</span>`:M().teams.length===1?`<span class="now">Playing together</span>`:""}<span class="tn">${esc(t.name)}</span><b>${t.pts}</b><span class="ts"><span>Cleared</span><b>${t.cards}</b></span><span class="ts"><span>Best round</span><b>${t.best||0}</b></span></button>`).join("");
   $("tstrip").innerHTML=M().teams.map((t,i)=>`<span class="tchip${i===M().turn?" on":""}">${esc(t.name)}: ${t.pts} · ${t.cards} cleared</span>`).join("");
 }
 function score(){teamsUI();
@@ -662,7 +664,7 @@ function open(id){
   $("sheet").scrollTop=0;
   runUI();if(RUN)startTimer(runSecs(c));
   pendingSpeech=null;ttsNote("");
-  if(save.readQ)speak([{text:team().name.replace("&","and")+", your turn."},{text:nameOf(c)+".",lang:c.es?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
+  if(save.readQ)speak([...(M().teams.length>1?[{text:team().name.replace("&","and")+", your turn."}]:[]),{text:nameOf(c)+".",lang:c.es?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
   const f=$("board").querySelector("input");if(f&&matchMedia("(hover:hover)").matches)f.focus();
 }
 const letters=c=>c.pairs?c.keys:L26.filter(l=>!c.skip.includes(l));
