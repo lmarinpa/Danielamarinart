@@ -47,6 +47,18 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .score b{display:block;font:700 26px/1.1 Fredoka,sans-serif;white-space:nowrap}
 .score span{font-size:13px;color:var(--mut)}
 .vsel{display:inline-flex;align-items:center;gap:8px}.vsel[hidden]{display:none}.vsel select{font:inherit;font-size:16px;max-width:190px;min-height:36px;border-radius:10px;border:0;padding:0 8px;background:#fff;color:#1d1d1f}
+.teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.team{position:relative;text-align:left;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 14px;color:var(--ink);min-height:44px}
+.team b{display:block;font:700 34px/1.05 Fredoka,sans-serif}
+.team .tn{display:block;font-weight:800;font-size:15px;line-height:1.2}
+.team small{color:var(--mut);font-size:13px}
+.team.on{background:var(--gold);border-color:var(--gold);color:#2a1c00}.team.on small{color:#5a4200}
+.team .now{display:block;font-size:11px;font-weight:800;text-transform:none;margin-bottom:2px}
+.tbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.tstrip{display:flex;gap:6px;flex-wrap:wrap;margin:2px 52px 8px 0}
+.tchip{border:2px solid #e6e1d6;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px;background:#fff;color:var(--cink)}
+.tchip.on{background:var(--gold);border-color:var(--gold);color:#2a1c00}
+@media(max-width:600px){.teams{gap:6px}.team{padding:8px 10px}.team b{font-size:26px}.team .tn{font-size:13px}}
 .how{font-size:14px;color:var(--mut);margin:6px 0 4px;max-width:70ch}
 .draw{background:var(--gold);color:#2a1c00;border:0;border-radius:999px;padding:12px 22px;font-weight:800;min-height:48px;box-shadow:0 4px 0 #b9850f}
 .draw:active{transform:translateY(2px);box-shadow:0 2px 0 #b9850f}
@@ -83,6 +95,7 @@ html{scroll-padding-top:72px}
   </div>
   <div class="hb"><button class="draw" id="runBtn">Start a run</button><button class="pill" id="drawBtn">Draw a random card</button></div>
 </header>
+<div class="teams" id="teams" aria-label="Team scores"></div>
 <div class="score">
   <div><b id="sPts">0</b><span>points</span></div>
   <div><b id="sClr">0</b><span>cards cleared</span></div>
@@ -93,6 +106,7 @@ html{scroll-padding-top:72px}
   <label class="pill vsel" hidden>Voice <select id="voiceSel" aria-label="Reading voice"></select></label>
   <button class="pill" id="unhide" hidden></button>
 </div>
+<div class="tbar"><button class="pill" id="teamReset">Reset team scores</button></div>
 <p class="how">Run mode: cards come one after another with a timer. Clear as many as you can in a row; the run ends if time runs out or you reveal the answers. You get 2 skips.</p>
 <nav class="scroll" id="nav"></nav>
 <div id="sections"></div>
@@ -198,7 +212,8 @@ html{scroll-padding-top:72px}
       <div class="top">
       <button class="x" id="close" aria-label="Close">×</button>
       <h2 id="pTitle"></h2>
-      <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts"></span><span class="chip run" id="runChip" hidden></span><span id="timer"></span><button class="btn o sm" id="readBtn"><svg class="icon"><use href="#spk"/></svg> Read card</button></div>
+      <div class="tstrip" id="tstrip"></div>
+      <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts" hidden></span><span class="chip run" id="runChip" hidden></span><span id="timer"></span><button class="btn o sm" id="readBtn"><svg class="icon"><use href="#spk"/></svg> Read card</button></div>
       <p class="notes" id="ttsNote" hidden></p>
       <form class="row" id="f"><input id="in" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="Type or say answers…" aria-label="Your answers"><button type="button" class="btn o" id="micBtn"><svg class="icon"><use href="#mic"/></svg> <span>Speak</span></button><button class="btn">Add</button></form>
       <div class="msg" id="msg" aria-live="polite"></div>
@@ -486,9 +501,9 @@ const maxN=c=>c.alpha||c.quiz?c.n:new Set(c.ans).size;
 function applyN(c){if(c.alpha||c.quiz)return;c.n=Math.max(1,Math.min(maxN(c),c.base+(save.adj[c.id]||0)))}
 for(const c of C){c.base=c.n;applyN(c)}
 function titleOf(c){const n=c.n,L=c.letter?c.letter.toUpperCase():"";
-  if(c.g==="adeck")return `${n} animal${n>1?"s":""} that start with ${L}`;
-  if(c.g==="cdeck")return `${n} countr${n>1?"ies":"y"} that start with ${L}`;
-  if(c.g==="fdeck")return `${n} fruit${n>1?"s or veggies":" or veggie"} that start with ${L}`;
+  if(c.g==="adeck")return `${n} animal${n>1?"s":""} that start${n>1?"":"s"} with ${L}`;
+  if(c.g==="cdeck")return `${n} countr${n>1?"ies":"y"} that start${n>1?"":"s"} with ${L}`;
+  if(c.g==="fdeck")return `${n} fruit${n>1?"s or veggies":" or veggie"} that start${n>1?"":"s"} with ${L}`;
   if(c.es&&!/^\d/.test(c.t)&&c.n<c.base)return `${n} de ${c.t.replace(/^(Los|Las) /,m=>m.toLowerCase())}`;
   if(!/^\d/.test(c.t)&&c.n<c.base)return `${n} of ${c.t.replace(/^(All|The) /,"the ")}`;
   return c.t.replace(/^\d+/,n)}
@@ -507,14 +522,21 @@ function drawAll(){
       return `<button class="card chal ${done}" data-id="${c.id}"><span class="pip tl ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span><h3>${esc(nameOf(c))}</h3>${best!=null?`<span class="best">Best: ${Math.min(best,c.n)}/${c.n}</span>`:""}<span class="pip br ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span></button>`}).join("")||`<p class="legend">All hidden.</p>`}</div></section>`}).join("");
   score();
 }
-function score(){
+if(!Array.isArray(save.teams))save.teams=[["Dani & Steven"],["Tony & Sonia"],["Katie & Dhruvish"]].map(([name])=>({name,pts:0,cards:0}));
+if(save.turn==null)save.turn=0;
+const team=()=>save.teams[save.turn%save.teams.length];
+function teamsUI(){
+  $("teams").innerHTML=save.teams.map((t,i)=>`<button type="button" class="team${i===save.turn?" on":""}" data-team="${i}">${i===save.turn?`<span class="now">Playing now</span>`:""}<span class="tn">${esc(t.name)}</span><b>${t.pts}</b><small>${t.cards} card${t.cards===1?"":"s"} cleared</small></button>`).join("");
+  $("tstrip").innerHTML=save.teams.map((t,i)=>`<span class="tchip${i===save.turn?" on":""}">${esc(t.name)}: ${t.pts}</span>`).join("");
+}
+function score(){teamsUI();
   const v=visible();$("sPts").textContent=save.pts;$("sClr").textContent=`${v.filter(cleared).length} / ${v.length}`;$("sPlay").textContent=save.played;$("sRun").textContent=save.bestRun||0;
   const h=Object.keys(save.hide).length,u=$("unhide");u.hidden=!h;u.textContent=`Show ${h} hidden card${h>1?"s":""}`;
   const a=$("autoBtn");a.textContent=`Read answers: ${save.auto?"on":"off"}`;a.setAttribute("aria-pressed",save.auto);
   const q=$("readQBtn");q.textContent=`Read questions: ${save.readQ?"on":"off"}`;q.setAttribute("aria-pressed",save.readQ);
   if(G)$("pts").textContent=`${save.pts} points`;
 }
-function gain(n){save.pts+=n;store();score()}
+function gain(n){save.pts+=n;team().pts+=n;store();score()}
 
 /* ---------- voice: read aloud + speak answers ---------- */
 let tts=null,dict=null,listening=false,ttsTried=false,ttsOK=false;
@@ -631,7 +653,7 @@ function open(id){
   $("sheet").scrollTop=0;
   runUI();if(RUN)startTimer(runSecs(c));
   pendingSpeech=null;ttsNote("");
-  if(save.readQ)speak([{text:nameOf(c)+".",lang:c.es?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
+  if(save.readQ)speak([{text:team().name.replace("&","and")+", your turn."},{text:nameOf(c)+".",lang:c.es?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
   const f=$("board").querySelector("input");if(f&&matchMedia("(hover:hover)").matches)f.focus();
 }
 const letters=c=>c.pairs?c.keys:L26.filter(l=>!c.skip.includes(l));
@@ -709,8 +731,9 @@ function accept(name,yel){
   G.found.push(name);if(yel)G.yel.push(name);G.pend=null;gain(1);render();showHit(name);won();
 
 }
+function wonTeam(){team().cards++;store();score()}
 function won(){
-  if(G.found.length<G.c.n||G.won)return;G.won=true;stopTimer();gain(5);record();
+  if(G.found.length<G.c.n||G.won)return;G.won=true;wonTeam();stopTimer();gain(5);record();
   if(RUN){RUN.streak++;runUI();say(`<span class="e">Card cleared! Streak: ${RUN.streak} · +5 bonus</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Next card in a few seconds…</span>`);auto=setTimeout(()=>{if(RUN&&G&&G.won)next()},4000)}
   else say(`<span class="e">Card cleared! All ${G.c.n} found · +5 bonus</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Or just say “next.”</span>`);
   if(save.auto)speak([{text:RUN?`Card cleared! Streak ${RUN.streak}.`:"Card cleared! Five bonus points."}]);
@@ -762,11 +785,12 @@ function reveal(why){
   $("notes").textContent=c.alpha?"Red letters show a few answers you could have used.":(c.notes||"");
   render();learn(c);say(wasRun?endRun(why||"you revealed the answers"):`You found ${G.found.length} of ${c.n}. Scroll down to learn them all.`);
 }
+function nextTeam(){save.turn=(save.turn+1)%save.teams.length;store();score()}
 function next(free){
   if(RUN&&G&&!G.won&&!G.out&&!free){if(RUN.skips<=0)return reveal("no skips left");RUN.skips--}
   if(G&&!G.out&&G.found.length)record();
   const pool=visible().filter(c=>(!G||c!==G.c)&&!(RUN&&c.quiz));if(!pool.length)return;
-  const fresh=pool.filter(c=>!cleared(c));open(pick(fresh.length?fresh:pool).id);
+  nextTeam();const fresh=pool.filter(c=>!cleared(c));open(pick(fresh.length?fresh:pool).id);
 }
 function rate(kind){
   const c=G.c;
@@ -859,6 +883,8 @@ $("resetBtn").onclick=()=>{save.played--;open(G.c.id)};
 $("nextBtn").onclick=next;
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
+document.addEventListener("click",e=>{const t=e.target.closest("[data-team]");if(t){save.turn=+t.dataset.team;store();score()}});
+$("teamReset").onclick=()=>{for(const t of save.teams){t.pts=0;t.cards=0}save.turn=0;store();score()};
 $("readQBtn").onclick=()=>{save.readQ=!save.readQ;store();score();if(!save.readQ)stopSpeak();else if(G&&!$("sheet").hidden)speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}])};
 $("autoBtn").onclick=()=>{save.auto=!save.auto;store();score();if(!save.auto)stopSpeak()};
 $("voiceSel").onchange=e=>{save.voice=e.target.value;store();speak([{text:"Hi! This is how I sound. Name 8 animals that start with G."}])};
