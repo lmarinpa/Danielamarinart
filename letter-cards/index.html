@@ -149,7 +149,7 @@ html{scroll-padding-top:72px}
 .face .L{font:700 88px/1 Fredoka,sans-serif}
 .face svg.big{width:80px;height:80px;fill:currentColor}
 .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#efebe2;font-size:22px;color:var(--cink)}
-.play h2{font-size:clamp(24px,3.2vw,32px);padding-right:44px}
+.play h2{font-size:clamp(24px,3.2vw,32px);padding-right:58px}
 .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 14px;color:#5d5a53;font-weight:600}
 .count{background:var(--cink);color:#fff;border-radius:999px;padding:3px 12px;font-weight:800}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:14px}
@@ -210,8 +210,11 @@ html{scroll-padding-top:72px}
 .chip{border:2px solid var(--cink);border-radius:999px;padding:1px 10px;font-weight:800;color:var(--cink)}
 .chip.run{background:var(--gold);border-color:var(--gold);color:#2a1c00}
 .rate{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:2px dashed #e6e1d6;font-weight:700;color:#5d5a53;font-size:14px}
-.over{background:#fdecea;border:2px solid var(--red);border-radius:12px;padding:12px;color:#8d1f1b;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.over b{font:600 20px Fredoka,sans-serif}
+.over{background:#fff8e6;border:2px solid #f0d9a0;border-radius:14px;padding:12px 14px;color:var(--cink);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.over .ot{display:flex;gap:12px;align-items:center}
+.over .ob{display:grid;place-items:center;min-width:48px;height:48px;border-radius:12px;background:var(--gold);color:#2a1c00;font:700 26px Fredoka,sans-serif;padding:0 8px}
+.over span:not(.ob){display:block;font-size:14px;color:#5d5a53}
+.over b{display:block;font:600 20px/1.15 Fredoka,sans-serif}
 .pic{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;flex:none;vertical-align:middle}
 .pic.em{font-size:32px;line-height:1}
 .pic.sw{border-radius:50%;border:2px solid rgba(0,0,0,.15)}
@@ -587,7 +590,7 @@ function teamsUI(){
   document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   $("teams").style.gridTemplateColumns=`repeat(${M().teams.length},minmax(0,1fr))`;
   $("teams").innerHTML=M().teams.map((t,i)=>`<button type="button" class="team${i===M().turn?" on":""}" data-team="${i}">${i===M().turn&&M().teams.length>1?`<span class="now">Playing now</span>`:M().teams.length===1?`<span class="now">Playing together</span>`:""}<span class="tn">${esc(t.name)}</span><b>${t.pts}</b><span class="ts"><span>Cleared</span><b>${t.cards}</b></span><span class="ts"><span>Best round</span><b>${t.best||0}</b></span></button>`).join("");
-  $("tstrip").innerHTML=(save.mode==="together"&&lready?leagueTotals().map(t=>`<span class="tchip${t.name===save.myCouple?" on":""}">${esc(t.name)}: ${t.pts}</span>`):M().teams.map((t,i)=>`<span class="tchip${i===M().turn?" on":""}">${esc(t.name)}: ${t.pts} · ${t.cards} cleared</span>`)).join("");
+  $("tstrip").innerHTML=(save.mode==="together"&&lready?leagueTotals().map(t=>`<span class="tchip${t.name===save.myCouple?" on":""}">${esc(t.name)}: ${t.pts}</span>`):M().teams.map((t,i)=>`<span class="tchip${i===M().turn?" on":""}">${esc(t.name)}: ${t.pts}</span>`)).join("");
 }
 function score(){teamsUI();
   const v=visible();$("sPts").textContent=save.pts;$("sClr").textContent=`${v.filter(cleared).length} / ${v.length}`;$("sPlay").textContent=save.played;$("sRun").textContent=save.bestRun||0;
@@ -695,8 +698,10 @@ let G=null,tick=null,RUN=null,auto=null;
 const runSecs=c=>c.alpha?240:Math.min(240,30+15*c.n);
 function startRun(){RUN={streak:0,skips:2};G=null;next()}
 function runUI(){const r=$("runChip");r.hidden=!RUN;if(RUN)r.textContent=`Run: ${RUN.streak} cleared · ${RUN.skips} skip${RUN.skips===1?"":"s"} left`;$("timerBtn").disabled=!!RUN;$("nextBtn").textContent=RUN?"Skip card":"Next card"}
-function endRun(why){if(!RUN)return;const n=RUN.streak;save.bestRun=Math.max(save.bestRun||0,n);store();RUN=null;runUI();score();
-  return `<div class="over"><b>Run over: ${esc(why)}</b>You cleared ${n} card${n===1?"":"s"} in a row. Best run: ${save.bestRun}.<button class="btn gold sm" id="newRun">Start a new run</button></div>`}
+function endRun(why){if(!RUN)return;stopTimer();if(why!=="time ran out")$("timer").textContent="";const n=RUN.streak;save.bestRun=Math.max(save.bestRun||0,n);store();RUN=null;runUI();score();
+  const WHY={"time ran out":"Time's up!","you revealed the answers":"You peeked at the answers","no skips left":"Out of skips","closed":"Run ended"};
+  const head=WHY[why]||"Run over",rec=n>0&&n>=save.bestRun;
+  return `<div class="over"><div class="ot"><span class="ob">${n}</span><div><b>${esc(head)}</b><span>${n===1?"card":"cards"} cleared in a row${rec?" · new best!":` · best run ${save.bestRun}`}</span></div></div><button class="btn gold sm" id="newRun">Start a new run</button></div>`}
 function open(id){
   const c=C.find(x=>x.id===id);G={c,found:[],yel:[],out:false,pend:null,vals:{},won:false,scored:new Set(),order:c.keys?c.keys.slice().sort(()=>Math.random()-.5):[],sel:null,hintK:null};
   $("f").hidden=!!c.drag;$("micTip").hidden=!!c.drag;
@@ -938,7 +943,7 @@ new MutationObserver(()=>{const open=!$("sheet").hidden;document.documentElement
 $("close").onclick=()=>{if(RUN){endRun("closed");}clearTimeout(auto);if(G&&!G.out&&G.found.length)record();stopTimer();stopSpeak();if(listening&&dict)dict.stop().catch(()=>{});$("sheet").hidden=true};
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("close").click()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)$("close").click()});
-$("hintBtn").onclick=hint;$("revealBtn").onclick=reveal;$("timerBtn").onclick=()=>startTimer();
+$("hintBtn").onclick=hint;$("revealBtn").onclick=()=>reveal();$("timerBtn").onclick=()=>startTimer();
 $("resetBtn").onclick=()=>{save.played--;open(G.c.id)};
 $("nextBtn").onclick=next;
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
