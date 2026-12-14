@@ -52,16 +52,17 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .modes button.on{background:#fff;color:#14422f}
 .teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
 .team{position:relative;text-align:left;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 14px;color:var(--ink);min-height:44px}
-.team b{display:block;font:700 34px/1.05 Fredoka,sans-serif}
+.team>b{display:block;font:700 34px/1.05 Fredoka,sans-serif}
 .team .tn{display:block;font-weight:800;font-size:15px;line-height:1.2}
-.team small{color:var(--mut);font-size:13px}
+.team .ts{display:flex;justify-content:space-between;gap:6px;font-size:13px;border-top:1px solid rgba(255,255,255,.2);padding-top:3px;margin-top:3px}.team .ts span{color:var(--mut)}.team .ts b{font:700 14px Nunito,sans-serif;display:inline}.team.on .ts{border-color:rgba(0,0,0,.15)}.team.on .ts span{color:#5a4200}
+.team>b{display:block}
 .team.on{background:var(--gold);border-color:var(--gold);color:#2a1c00}.team.on small{color:#5a4200}
 .team .now{display:block;font-size:11px;font-weight:800;text-transform:none;margin-bottom:2px}
 .tbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}
 .tstrip{display:flex;gap:6px;flex-wrap:wrap;margin:2px 52px 8px 0}
 .tchip{border:2px solid #e6e1d6;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px;background:#fff;color:var(--cink)}
 .tchip.on{background:var(--gold);border-color:var(--gold);color:#2a1c00}
-@media(max-width:600px){.teams{gap:6px}.team{padding:8px 10px}.team b{font-size:26px}.team .tn{font-size:13px}}
+@media(max-width:600px){.teams{gap:6px}.team{padding:8px 10px}.team>b{font-size:26px}.team .tn{font-size:13px}}
 .how{font-size:14px;color:var(--mut);margin:6px 0 4px;max-width:70ch}
 .draw{background:var(--gold);color:#2a1c00;border:0;border-radius:999px;padding:12px 22px;font-weight:800;min-height:48px;box-shadow:0 4px 0 #b9850f}
 .draw:active{transform:translateY(2px);box-shadow:0 2px 0 #b9850f}
@@ -534,8 +535,8 @@ const team=()=>M().teams[M().turn%M().teams.length];
 function teamsUI(){
   document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   $("teams").style.gridTemplateColumns=`repeat(${M().teams.length},minmax(0,1fr))`;
-  $("teams").innerHTML=M().teams.map((t,i)=>`<button type="button" class="team${i===M().turn?" on":""}" data-team="${i}">${i===M().turn?`<span class="now">Playing now</span>`:""}<span class="tn">${esc(t.name)}</span><b>${t.pts}</b><small>${t.cards} card${t.cards===1?"":"s"} cleared</small></button>`).join("");
-  $("tstrip").innerHTML=M().teams.map((t,i)=>`<span class="tchip${i===M().turn?" on":""}">${esc(t.name)}: ${t.pts}</span>`).join("");
+  $("teams").innerHTML=M().teams.map((t,i)=>`<button type="button" class="team${i===M().turn?" on":""}" data-team="${i}">${i===M().turn?`<span class="now">Playing now</span>`:""}<span class="tn">${esc(t.name)}</span><b>${t.pts}</b><span class="ts"><span>Cleared</span><b>${t.cards}</b></span><span class="ts"><span>Best round</span><b>${t.best||0}</b></span></button>`).join("");
+  $("tstrip").innerHTML=M().teams.map((t,i)=>`<span class="tchip${i===M().turn?" on":""}">${esc(t.name)}: ${t.pts} · ${t.cards} cleared</span>`).join("");
 }
 function score(){teamsUI();
   const v=visible();$("sPts").textContent=save.pts;$("sClr").textContent=`${v.filter(cleared).length} / ${v.length}`;$("sPlay").textContent=save.played;$("sRun").textContent=save.bestRun||0;
@@ -544,7 +545,7 @@ function score(){teamsUI();
   const q=$("readQBtn");q.textContent=`Read questions: ${save.readQ?"on":"off"}`;q.setAttribute("aria-pressed",save.readQ);
   if(G)$("pts").textContent=`${save.pts} points`;
 }
-function gain(n){save.pts+=n;team().pts+=n;store();score()}
+function gain(n){save.pts+=n;const t=team();t.pts+=n;if(G){const r=G.c.quiz?G.right.length:G.found.length;t.best=Math.max(t.best||0,r)}store();score()}
 
 /* ---------- voice: read aloud + speak answers ---------- */
 let tts=null,dict=null,listening=false,ttsTried=false,ttsOK=false;
