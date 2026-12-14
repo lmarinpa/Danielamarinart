@@ -134,6 +134,34 @@ html{scroll-padding-top:72px}
 .alpha label.f{border-color:var(--ok);background:#e9f6ef}.alpha label.y{border-color:#d9a227;background:#fdf5e1}.alpha label.r{border-color:var(--red);background:#fdecea}
 .alpha .ans{display:block;font-size:12px;color:#8d1f1b;padding:2px 4px 0 34px}
 .cell{display:flex;flex-direction:column}
+.alpha.pair{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.alpha.pair input{width:0;flex:1 1 0;min-width:70px}
+.alpha.pair label b{width:auto;flex:0 0 auto;max-width:62%;padding:0 8px;font:700 14px/1.2 Nunito,sans-serif;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alpha.pair .ans{padding-left:10px}
+.alpha.flag label b{font-size:30px;line-height:1;max-width:none;padding:0 10px}
+#f[hidden],#micTip[hidden]{display:none}
+.qq{display:flex;gap:14px;align-items:center;margin-bottom:12px}.qq .pic{width:64px;height:64px}.qq .pic.em{font-size:48px}
+.qq b{display:block;font:600 26px/1.15 Fredoka,sans-serif}.qq span:not(.pic){display:block;color:#5d5a53}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px}
+.opt{min-height:52px;border-radius:12px;border:2px solid var(--cink);background:#fff;color:var(--cink);font-weight:800;text-align:left;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.opt b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--cink);color:#fff;font-size:13px;flex:none}
+.opt.right{border-color:var(--ok);background:#e9f6ef;color:#145c39}.opt.right b{background:var(--ok)}
+.opt.wrong{border-color:var(--red);background:#fdecea;color:#8d1f1b}.opt.wrong b{background:var(--red)}
+.opt.gone{opacity:.35}
+.why{margin:12px 0 8px;color:#3d3a34}
+.tray{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed #cfc9bc;border-radius:12px;margin-bottom:12px;background:#faf8f3}
+.flagchip{font-size:32px;line-height:1;width:58px;height:50px;border-radius:10px;border:2px solid #e6e1d6;background:#fff;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:0}
+.flagchip.sel{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.flagchip.hint{animation:pulse .8s ease-in-out 4}
+@keyframes pulse{50%{transform:scale(1.2)}}
+.drops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px}
+.drop{display:flex;align-items:center;gap:10px;min-height:54px;border:2px dashed #cfc9bc;border-radius:10px;padding:6px 10px;background:#fff;cursor:pointer}
+.drop .df{font-size:30px;width:40px;text-align:center;flex:none}
+.drop b{font-weight:700}
+.drop.f{border:2px solid var(--ok);background:#e9f6ef;cursor:default}.drop.r{border:2px solid var(--red);background:#fdecea}
+.drop.over{border-color:var(--gold);background:#fdf5e1}.drop.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ghost{position:fixed;z-index:20;font-size:44px;pointer-events:none;transform:translate(-50%,-60%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 .free{font-size:14px;color:#5d5a53;margin:0 0 12px}
 .notes{font-size:14px;color:#5d5a53;margin-top:12px}
 .icon{width:18px;height:18px;vertical-align:-3px;fill:currentColor}
@@ -233,7 +261,7 @@ const L=s=>s.split(",");
 const diff=(n,max)=>n>=7?["Easy","e"]:n>=4?["Medium","m"]:["Hard","h"];
 
 /* ---------- the cards ---------- */
-const GROUPS=[["geo","Geography","globe"],["ani","Animals","paw"],["fv","Fruits & veggies","leaf"],["es","En español","heart"],["sci","Science & space","star"],["day","Everyday","heart"],["adeck","Animal deck","paw"],["cdeck","Country deck","globe"],["fdeck","Fruit & veggie deck","leaf"]];
+const GROUPS=[["geo","Geography","globe"],["ani","Animals","paw"],["fv","Fruits & veggies","leaf"],["es","En español","heart"],["caps","Capitals of the world","globe"],["flags","Flags of the world","globe"],["sci","Science & space","star"],["day","Everyday","heart"],["adeck","Animal deck","paw"],["cdeck","Country deck","globe"],["fdeck","Fruit & veggie deck","leaf"]];
 const C=[];
 const add=(g,id,t,n,ans,o={})=>C.push({g,id,t,n,ans:ans.map(norm),...o});
 // Geography
@@ -350,8 +378,38 @@ function infoEs(c,k){
 for(const l of L26){const list=COUNTRIES.filter(c=>c[0]===l);if(!list.length)continue;const k=list.length,n=k>=14?8:k>=10?6:k>=7?4:k>=4?2:1;
   const al={};for(const a in CALIAS)if(CALIAS[a][0]===l)al[a]=CALIAS[a];
   add("cdeck","c-"+l,`${n} countr${n>1?"ies":"y"} that start with ${l.toUpperCase()}`,n,list,{alias:al,letter:l,notes:l==="e"||l==="s"||l==="w"||l==="n"?"England, Scotland, Wales and Northern Ireland count here.":""})}
+
+/* ---------- Capitals of every country ---------- */
+const CAPREG=[["North America","canada,united states,mexico"],["Central America","belize,guatemala,honduras,el salvador,nicaragua,costa rica,panama"],["the Caribbean","cuba,jamaica,haiti,dominican republic,bahamas,barbados,trinidad and tobago,grenada,saint lucia,saint vincent and the grenadines,saint kitts and nevis,antigua and barbuda,dominica"],["South America","argentina,bolivia,brazil,chile,colombia,ecuador,guyana,paraguay,peru,suriname,uruguay,venezuela"],["Western Europe","united kingdom,ireland,france,belgium,netherlands,luxembourg,monaco,portugal,spain,andorra"],["Northern Europe","iceland,norway,sweden,finland,denmark,estonia,latvia,lithuania"],["Central Europe","germany,poland,czechia,slovakia,hungary,austria,switzerland,liechtenstein,slovenia"],["Southern Europe and the Balkans","italy,malta,san marino,vatican city,greece,cyprus,croatia,bosnia and herzegovina,serbia,montenegro,albania,north macedonia,kosovo"],["Eastern Europe","ukraine,belarus,moldova,romania,bulgaria,russia"],["the Middle East and Caucasus","turkey,georgia,armenia,azerbaijan,iran,iraq,syria,lebanon,jordan,saudi arabia,yemen,oman,united arab emirates,qatar,bahrain,kuwait"],["Central Asia","kazakhstan,uzbekistan,turkmenistan,kyrgyzstan,tajikistan,afghanistan"],["South Asia","india,pakistan,bangladesh,sri lanka,nepal,bhutan,maldives"],["East Asia","china,japan,south korea,north korea,mongolia,taiwan"],["Southeast Asia","thailand,vietnam,cambodia,laos,myanmar,malaysia,singapore,indonesia,philippines,brunei,timor leste"],["North Africa","egypt,libya,tunisia,algeria,morocco,sudan"],["West Africa","senegal,gambia,guinea bissau,guinea,sierra leone,liberia,ivory coast,ghana,togo,benin,nigeria,niger,mali,burkina faso,mauritania,cabo verde"],["Central Africa","cameroon,chad,central african republic,congo,gabon,equatorial guinea,sao tome and principe"],["East Africa","ethiopia,eritrea,djibouti,somalia,kenya,uganda,rwanda,burundi,tanzania,south sudan,seychelles,comoros,madagascar,mauritius"],["Southern Africa","south africa,namibia,botswana,zimbabwe,zambia,malawi,mozambique,angola,lesotho,eswatini"],["Oceania","australia,new zealand,papua new guinea,fiji,solomon islands,vanuatu,samoa,tonga,kiribati,tuvalu,nauru,palau,marshall islands,micronesia"]];
+const CAPS={};
+for(const[rg,list]of CAPREG){const keys=list.split(",");
+  C.push({g:"caps",id:"cap-"+norm(rg).replace(/ /g,"-"),t:`The ${keys.length} capitals of ${rg}`,alpha:true,pairs:true,keys,skip:[],
+    has:(k,v)=>!!CAPS[k]&&CAPS[k].includes(v),list:k=>CAPS[k]||[],
+    note:"Type or say a capital: it drops into the right country. Spanish names like Londres or Pekín count too.",cap:true})}
+/* ---------- Flags of the world ---------- */
+const flagHas=(k,v)=>v===k||CALIAS[v]===k||(typeof PES!=="undefined"&&PES[v]===k);
+for(const[rg,list]of CAPREG){const keys=list.split(","),slug=norm(rg).replace(/ /g,"-");
+  C.push({g:"flags",id:"flag-"+slug,t:`The ${keys.length} flags of ${rg}`,alpha:true,pairs:true,flagmode:true,keys,skip:[],
+    has:flagHas,list:k=>[k],note:"Type or say the country for each flag. It drops into the right flag."});
+  C.push({g:"flags",id:"drag-"+slug,verb:"Match",t:`The ${keys.length} flags of ${rg}`,alpha:true,pairs:true,flagmode:true,drag:true,keys,skip:[],
+    has:(k,v)=>v===k,list:k=>[k],note:"Drag each flag onto its country, or tap a flag and then tap the country."})}
+
+/* ---------- Multiple-choice quizzes ---------- */
+const QLAB={M:"Mammal",B:"Bird",R:"Reptile",A:"Amphibian",F:"Fish",I:"Insect",S:"Spider family",C:"Crustacean",L:"Mollusc",O:"Something else",FR:"Fruit",VE:"Vegetable",FU:"Fungus",NS:"Nut or seed"};
+const QES={mamifero:"Mammal",ave:"Bird",pajaro:"Bird",reptil:"Reptile",anfibio:"Amphibian",pez:"Fish",insecto:"Insect",aracnido:"Spider family",arana:"Spider family",spider:"Spider family",arachnid:"Spider family",crustaceo:"Crustacean",molusco:"Mollusc",mollusk:"Mollusc",otro:"Something else",other:"Something else",fruta:"Fruit",fruto:"Fruit",verdura:"Vegetable",vegetal:"Vegetable",hongo:"Fungus",mushroom:"Fungus",nut:"Nut or seed",seed:"Nut or seed",semilla:"Nut or seed",nuez:"Nut or seed"};
+const QB={};
+const qbank=(name,str)=>{QB[name]=str.split(";").map(r=>{const[k,a,w]=r.split("|");return{k:norm(k),a:QLAB[a],w}})};
+qbank("vert","whale|M|Whales breathe air and feed their babies milk.;dolphin|M|Dolphins breathe air through a blowhole and nurse their young.;orca|M|Orcas are actually the biggest kind of dolphin.;bat|M|Bats are the only mammals that can truly fly.;platypus|M|It lays eggs, but it has fur and makes milk.;echidna|M|A spiny mammal that lays eggs.;pangolin|M|Its scales are made of keratin, but it's a mammal with a hairy belly.;manatee|M|A sea mammal related to elephants.;walrus|M|A sea mammal that breathes air.;narwhal|M|A small whale with a very long tooth.;flying squirrel|M|It glides on flaps of skin; it's a rodent.;armadillo|M|Armour plates on top, but it's a mammal with hair.;seal|M|Seals breathe air and nurse their pups.;sea lion|M|A seal with ear flaps.;penguin|B|Penguins can't fly, but they have feathers and lay eggs.;ostrich|B|The biggest bird; it can't fly.;kiwi|B|A flightless bird with hair-like feathers.;emu|B|A big flightless bird from Australia.;cassowary|B|A huge flightless bird with a helmet-like crest.;puffin|B|A seabird that flies and swims.;turtle|R|Turtles have scaly skin and lay eggs on land.;sea turtle|R|It lives at sea, but breathes air and lays eggs on beaches.;crocodile|R|Crocodiles are reptiles related to dinosaurs and birds.;alligator|R|A reptile with scales and leathery eggs.;komodo dragon|R|The world's biggest lizard.;gila monster|R|A venomous lizard.;tuatara|R|Looks like a lizard, but it's the last of an ancient reptile group.;slow worm|R|A lizard with no legs, not a worm or a snake.;sea snake|R|A snake that lives in the sea and breathes air.;chameleon|R|A colour-changing lizard.;gecko|R|A small lizard.;salamander|A|Smooth, moist skin, and its babies start life in water.;axolotl|A|A salamander that keeps its baby gills its whole life.;newt|A|A small salamander that lives in water and on land.;toad|A|Toads are frogs with bumpier, drier skin.;caecilian|A|Looks like a worm or a snake, but it's a legless amphibian.;hellbender|A|A giant salamander from the US.;olm|A|A blind cave salamander from Europe.;tadpole|A|A baby frog: amphibians start life in water.;seahorse|F|Seahorses are fish that swim upright.;eel|F|Snake-shaped, but eels are fish with gills.;shark|F|Sharks breathe through gills, so they're fish.;whale shark|F|The biggest fish in the world: a shark, not a whale.;stingray|F|A flat fish related to sharks.;lungfish|F|A fish that can also breathe air.;mudskipper|F|A fish that walks on mud with its fins.;flying fish|F|It glides above the water, but it's a fish.;lamprey|F|An eel-like fish with no jaws.;pufferfish|F|A fish that puffs up like a ball.");
+qbank("invert","spider|S|Spiders have 8 legs; insects have 6.;scorpion|S|Scorpions have 8 legs, like spiders.;tick|S|Ticks have 8 legs: they're arachnids.;mite|S|Tiny arachnids with 8 legs.;daddy longlegs|S|Harvestmen have 8 legs and are arachnids.;horseshoe crab|S|Not a true crab: it's closer to spiders and scorpions.;crab|C|Crabs are crustaceans, with a hard shell and 10 legs.;lobster|C|A crustacean with big claws.;shrimp|C|A small crustacean.;krill|C|Tiny crustaceans that whales eat.;barnacle|C|Barnacles look like shells, but they're crustaceans related to crabs.;woodlouse|C|Pill bugs are land crustaceans, not insects.;hermit crab|C|A crustacean that borrows shells.;ant|I|Ants have 6 legs and 3 body parts.;bee|I|Bees are insects with 6 legs and wings.;ladybug|I|A ladybug is a beetle, which is an insect.;firefly|I|Fireflies are glowing beetles.;dragonfly|I|An insect with 4 wings and 6 legs.;termite|I|Termites are insects related to cockroaches.;stick insect|I|An insect disguised as a twig.;centipede|O|Centipedes aren't insects: they have one pair of legs on each segment.;millipede|O|Millipedes have two pairs of legs per segment: not insects.;octopus|L|Octopuses are molluscs, like snails and clams.;squid|L|A mollusc with 10 arms.;cuttlefish|L|Despite the name, it's not a fish: it's a mollusc.;snail|L|A mollusc with a shell.;slug|L|A mollusc: a snail without a shell.;clam|L|A mollusc with two shells.;oyster|L|A mollusc that can make pearls.;nautilus|L|A mollusc with a spiral shell.;starfish|O|Not a fish: sea stars are echinoderms, like sea urchins.;sea urchin|O|An echinoderm, related to starfish.;sea cucumber|O|An echinoderm: an animal, not a vegetable!;jellyfish|O|Not a fish: it's a cnidarian, related to corals.;coral|O|Coral is an animal, related to jellyfish.;sea anemone|O|An animal related to jellyfish, not a plant.;sponge|O|Sponges are very simple animals.;earthworm|O|A worm, not an insect.;leech|O|A worm that sucks blood.");
+qbank("fv","tomato|FR|Botanically a fruit: it grows from a flower and holds seeds.;cucumber|FR|A fruit: it holds the plant's seeds.;pumpkin|FR|A fruit from the squash family.;zucchini|FR|A fruit: a kind of squash.;eggplant|FR|Botanically a berry.;bell pepper|FR|A fruit full of seeds.;chili pepper|FR|A fruit; the heat is in the seeds and veins.;avocado|FR|A big berry with one seed.;olive|FR|A fruit with a pit, like a cherry.;okra|FR|The pod is a fruit full of seeds.;green bean|FR|The pod is a fruit; the beans inside are seeds.;corn|FR|Each kernel is a tiny fruit called a grain.;strawberry|FR|A fruit with its seeds on the outside.;banana|FR|Botanically a berry.;coconut|FR|A fruit with a stone (a drupe), not a true nut.;plantain|FR|A cooking banana: still a fruit.;vanilla|FR|The vanilla bean is the fruit of an orchid.;black pepper|FR|Each peppercorn is a dried fruit.;rhubarb|VE|We eat the stalks, so it's a vegetable, even though it's used like a fruit.;potato|VE|A tuber: an underground stem.;sweet potato|VE|A root.;carrot|VE|A root.;onion|VE|A bulb made of layered leaves.;garlic|VE|A bulb.;ginger|VE|An underground stem called a rhizome.;broccoli|VE|A cluster of flower buds.;cauliflower|VE|A cluster of flower buds.;artichoke|VE|A flower bud.;asparagus|VE|Young shoots of the plant.;celery|VE|We eat the leaf stalks.;lettuce|VE|We eat the leaves.;brussels sprout|VE|Little leaf buds on a stalk.;beet|VE|A root.;cassava|VE|A root that must be cooked.;mushroom|FU|Mushrooms are fungi, not plants.;truffle|FU|An underground fungus.;peanut|NS|Not a true nut: a legume seed that grows underground.;almond|NS|The seed inside a fruit related to peaches.;cashew|NS|A seed that grows below a fruit called a cashew apple.;walnut|NS|A nut-like seed inside a fruit.;coffee bean|NS|The seed of a cherry-like coffee fruit.;cacao bean|NS|The seed of the cacao fruit, used for chocolate.");
+QB.mix=[...QB.vert,...QB.invert];
+const QSET={vert:["M","B","R","A","F"],invert:["I","S","C","L","O"],mix:Object.keys(QLAB).slice(0,10),fv:["FR","VE","FU","NS"]};
+C.push({g:"ani",id:"quiz-vert",quiz:"vert",verb:"Classify",t:"10 tricky animals: mammal, bird, reptile, amphibian or fish?",n:10,ask:"What kind of animal is it?"});
+C.push({g:"ani",id:"quiz-invert",quiz:"invert",verb:"Classify",t:"10 tricky critters: insect, spider family, crustacean, mollusc or something else?",n:10,ask:"What kind of animal is it?"});
+C.push({g:"ani",id:"quiz-mix",quiz:"mix",verb:"Classify",t:"15 tricky animals of every kind",n:15,ask:"What kind of animal is it?"});
+C.push({g:"fv",id:"quiz-fv",quiz:"fv",verb:"Sort",t:"10 foods: fruit, vegetable, fungus or nut?",n:10,ask:"Botanically, what is it?"});
 for(const c of C)if(["frutas","verduras","dias","meses"].includes(c.id))c.es=true;
-for(const c of C)if(!c.alpha){c.m=new Map(c.ans.map(a=>[a,a]));for(const a in c.alias||{})c.m.set(norm(a),norm(c.alias[a]))}else c.n=26-c.skip.length;
+for(const c of C)if(c.quiz){}else if(!c.alpha){c.m=new Map(c.ans.map(a=>[a,a]));for(const a in c.alias||{})c.m.set(norm(a),norm(c.alias[a]))}else c.n=c.pairs?c.keys.length:26-c.skip.length;
 
 /* ---------- pictures + fun facts ---------- */
 const CTRY="afghanistan|AF|Kabul|Lapis lazuli has been mined here for over 6,000 years.;albania|AL|Tirana|;algeria|DZ|Algiers|Africa's largest country by area.;andorra|AD|Andorra la Vella|A tiny country high in the Pyrenees.;angola|AO|Luanda|;antigua and barbuda|AG|Saint John's|Said to have 365 beaches, one for each day.;argentina|AR|Buenos Aires|Tango was born around Buenos Aires.;armenia|AM|Yerevan|;australia|AU|Canberra|Has more than 10,000 beaches.;austria|AT|Vienna|Mozart was born in Salzburg.;azerbaijan|AZ|Baku|;bahamas|BS|Nassau|Made up of about 700 islands.;bahrain|BH|Manama|;bangladesh|BD|Dhaka|;barbados|BB|Bridgetown|;belarus|BY|Minsk|;belgium|BE|Brussels|Famous for chocolate, waffles and fries.;belize|BZ|Belmopan|The only Central American country with English as its official language.;benin|BJ|Porto-Novo|;bhutan|BT|Thimphu|Measures success with “Gross National Happiness.”;bolivia|BO|Sucre (government in La Paz)|Salar de Uyuni is the world's largest salt flat.;bosnia and herzegovina|BA|Sarajevo|;botswana|BW|Gaborone|;brazil|BR|Brasília|The largest country in South America.;brunei|BN|Bandar Seri Begawan|;bulgaria|BG|Sofia|;burkina faso|BF|Ouagadougou|;burundi|BI|Gitega|;cabo verde|CV|Praia|;cambodia|KH|Phnom Penh|Angkor Wat is the largest religious monument in the world.;cameroon|CM|Yaoundé|;canada|CA|Ottawa|Has the longest coastline in the world.;central african republic|CF|Bangui|;chad|TD|N'Djamena|;chile|CL|Santiago|About 4,300 km long but only 177 km wide on average.;china|CN|Beijing|Giant pandas live in the wild only here.;colombia|CO|Bogotá|The world's top source of emeralds.;comoros|KM|Moroni|;congo|CD|Kinshasa|Two countries share this name: DR Congo and the Republic of the Congo.;costa rica|CR|San José|Abolished its army in 1948.;croatia|HR|Zagreb|The necktie comes from Croatian soldiers' scarves.;cuba|CU|Havana|The largest island in the Caribbean.;cyprus|CY|Nicosia|;czechia|CZ|Prague|Drinks the most beer per person in the world.;denmark|DK|Copenhagen|LEGO was invented here.;djibouti|DJ|Djibouti|;dominica|DM|Roseau|;dominican republic|DO|Santo Domingo|Santo Domingo is the oldest European-founded city in the Americas.;ecuador|EC|Quito|Named after the Equator, which crosses it.;egypt|EG|Cairo|The Pyramids of Giza are over 4,500 years old.;el salvador|SV|San Salvador|The smallest country in Central America.;england|🏴󠁧󠁢󠁥󠁮󠁧󠁿|London|Home of the world's oldest football association (1863).;equatorial guinea|GQ|Malabo|The only African country with Spanish as an official language.;eritrea|ER|Asmara|;estonia|EE|Tallinn|Skype was created here.;eswatini|SZ|Mbabane|Called Swaziland until 2018.;ethiopia|ET|Addis Ababa|Coffee is said to have been discovered here.;fiji|FJ|Suva|;finland|FI|Helsinki|About 3 million saunas for 5.5 million people.;france|FR|Paris|The most visited country in the world.;gabon|GA|Libreville|;gambia|GM|Banjul|Mainland Africa's smallest country.;georgia|GE|Tbilisi|One of the oldest wine-making places on Earth.;germany|DE|Berlin|Borders nine countries.;ghana|GH|Accra|;greece|GR|Athens|Birthplace of the Olympic Games.;grenada|GD|St. George's|Known as the “Spice Isle” for its nutmeg.;guatemala|GT|Guatemala City|Heart of the ancient Maya world, like Tikal.;guinea|GN|Conakry|Has some of the world's largest bauxite reserves (used for aluminum).;guinea bissau|GW|Bissau|Its Bijagós islands are a UNESCO biosphere reserve.;guyana|GY|Georgetown|The only South American country with English as its official language.;haiti|HT|Port-au-Prince|First country founded after a successful slave revolt (1804).;honduras|HN|Tegucigalpa|The Maya city of Copán is here.;hungary|HU|Budapest|The Rubik's Cube was invented here.;iceland|IS|Reykjavík|Has no mosquitoes.;india|IN|New Delhi|The most populous country in the world.;indonesia|ID|Jakarta|Made up of over 17,000 islands.;iran|IR|Tehran|;iraq|IQ|Baghdad|Ancient Mesopotamia, where writing began.;ireland|IE|Dublin|Halloween grew from the Celtic festival Samhain.;israel|IL||;italy|IT|Rome|Has more UNESCO World Heritage Sites than almost any country.;ivory coast|CI|Yamoussoukro|The world's top cocoa grower.;jamaica|JM|Kingston|Birthplace of reggae.;japan|JP|Tokyo|Made up of more than 14,000 islands.;jordan|JO|Amman|Home of the ancient city of Petra.;kazakhstan|KZ|Astana|The world's largest landlocked country.;kenya|KE|Nairobi|Famous for its long-distance runners.;kiribati|KI|Tarawa|;kosovo|T:XK|Pristina|;kuwait|KW|Kuwait City|;kyrgyzstan|KG|Bishkek|More than 90% of it is mountains.;laos|LA|Vientiane|;latvia|LV|Riga|;lebanon|LB|Beirut|;lesotho|LS|Maseru|Entirely surrounded by South Africa.;liberia|LR|Monrovia|;libya|LY|Tripoli|;liechtenstein|LI|Vaduz|;lithuania|LT|Vilnius|;luxembourg|LU|Luxembourg|Public transport is free nationwide.;madagascar|MG|Antananarivo|Most of its animals live nowhere else on Earth.;malawi|MW|Lilongwe|;malaysia|MY|Kuala Lumpur|;maldives|MV|Malé|The world's lowest-lying country.;mali|ML|Bamako|Timbuktu was a famous center of learning.;malta|MT|Valletta|;marshall islands|MH|Majuro|;mauritania|MR|Nouakchott|;mauritius|MU|Port Louis|The only home the dodo ever had.;mexico|MX|Mexico City|Gave the world chocolate, corn and chili peppers.;micronesia|FM|Palikir|;moldova|MD|Chișinău|;monaco|MC|Monaco|The second-smallest country in the world.;mongolia|MN|Ulaanbaatar|;montenegro|ME|Podgorica|;morocco|MA|Rabat|;mozambique|MZ|Maputo|;myanmar|MM|Naypyidaw|;namibia|NA|Windhoek|;nauru|NR|Yaren|;nepal|NP|Kathmandu|Mount Everest sits on its border.;netherlands|NL|Amsterdam|About a quarter of the country is below sea level.;new zealand|NZ|Wellington|The first country where women won the vote (1893).;nicaragua|NI|Managua|The largest country in Central America.;niger|NE|Niamey|;nigeria|NG|Abuja|Africa's most populous country.;north korea|KP|Pyongyang|;north macedonia|MK|Skopje|;northern ireland|GB|Belfast|The Giant's Causeway has about 40,000 stone columns.;norway|NO|Oslo|Gave the world the cheese slicer.;oman|OM|Muscat|;pakistan|PK|Islamabad|K2, the world's second-highest peak, is on its border.;palau|PW|Ngerulmud|;palestine|PS||;panama|PA|Panama City|The Panama Canal links the Atlantic and Pacific.;papua new guinea|PG|Port Moresby|Over 800 languages are spoken here.;paraguay|PY|Asunción|Most people speak Guaraní as well as Spanish.;peru|PE|Lima|Machu Picchu is a 15th-century Inca city.;philippines|PH|Manila|;poland|PL|Warsaw|Marie Curie was born in Warsaw.;portugal|PT|Lisbon|;qatar|QA|Doha|;romania|RO|Bucharest|;russia|RU|Moscow|The largest country, spanning 11 time zones.;rwanda|RW|Kigali|;saint kitts and nevis|KN|Basseterre|;saint lucia|LC|Castries|;saint vincent and the grenadines|VC|Kingstown|;samoa|WS|Apia|;san marino|SM|San Marino|;sao tome and principe|ST|São Tomé|;saudi arabia|SA|Riyadh|;scotland|🏴󠁧󠁢󠁳󠁣󠁴󠁿|Edinburgh|Its national animal is the unicorn.;senegal|SN|Dakar|;serbia|RS|Belgrade|;seychelles|SC|Victoria|;sierra leone|SL|Freetown|;singapore|SG|Singapore|A city that is also a country.;slovakia|SK|Bratislava|;slovenia|SI|Ljubljana|;solomon islands|SB|Honiara|;somalia|SO|Mogadishu|;south africa|ZA|Pretoria|Has three capital cities.;south korea|KR|Seoul|;south sudan|SS|Juba|The world's newest country (2011).;spain|ES|Madrid|La Tomatina is a giant tomato fight in Buñol.;sri lanka|LK|Sri Jayawardenepura Kotte|;sudan|SD|Khartoum|Has more pyramids than Egypt.;suriname|SR|Paramaribo|The smallest country in South America.;sweden|SE|Stockholm|;switzerland|CH|Bern|Has four official languages.;syria|SY|Damascus|;taiwan|TW|Taipei|;tajikistan|TJ|Dushanbe|Its Pamir mountains are called the “Roof of the World.”;tanzania|TZ|Dodoma|Kilimanjaro, Africa's highest peak, is here.;thailand|TH|Bangkok|Bangkok's full ceremonial name is one of the longest place names.;timor leste|TL|Dili|;togo|TG|Lomé|;tonga|TO|Nukuʻalofa|;trinidad and tobago|TT|Port of Spain|The steelpan drum was invented here.;tunisia|TN|Tunis|;turkey|TR|Ankara|Istanbul sits on two continents.;turkmenistan|TM|Ashgabat|Home of the burning “Door to Hell” gas crater.;tuvalu|TV|Funafuti|;uganda|UG|Kampala|;ukraine|UA|Kyiv|;united arab emirates|AE|Abu Dhabi|Dubai has the world's tallest building.;united kingdom|GB|London|;united states|US|Washington, D.C.|;uruguay|UY|Montevideo|Won the first FIFA World Cup in 1930.;uzbekistan|UZ|Tashkent|Samarkand was a great stop on the Silk Road.;vanuatu|VU|Port Vila|;vatican city|VA|Vatican City|The smallest country in the world.;venezuela|VE|Caracas|Angel Falls is the world's tallest waterfall.;vietnam|VN|Hanoi|;wales|🏴󠁧󠁢󠁷󠁬󠁳󠁿|Cardiff|Has a red dragon on its flag.;yemen|YE|Sanaa|;zambia|ZM|Lusaka|;zimbabwe|ZW|Harare|;greenland|GL|Nuuk|The world's largest island, mostly covered in ice.;swaziland|SZ|Mbabane|Now officially called Eswatini.;somaliland|T:SL|Hargeisa|Declared independence from Somalia in 1991.;puerto rico|PR|San Juan|A US territory; people there are US citizens.";
@@ -386,10 +444,15 @@ for(const r of CTRY.split(/;(?! )/)){const[a,iso,capi,f]=r.split("|");INFO.count
 INFO.capital=CAPOF;INFO.capital.kyiv=CAPOF.kyiv;
 const DISP={miercoles:"Miércoles",sabado:"Sábado",vicuna:"Vicuña",reykjavik:"Reykjavík",chisinau:"Chișinău",bogota:"Bogotá",platano:"Plátano",pina:"Piña",sandia:"Sandía",melocoton:"Melocotón",limon:"Limón",maracuya:"Maracuyá",arandano:"Arándano",pimenton:"Pimentón",maiz:"Maíz",brocoli:"Brócoli",rabano:"Rábano",champinon:"Champiñón",judia:"Judía",calabacin:"Calabacín",esparrago:"Espárrago",guanabana:"Guanábana",borojo:"Borojó","tomate de arbol":"Tomate de árbol",anon:"Anón",jalapeno:"Jalapeño"};
 const show=k=>DISP[k]||ESD[k]||cap(k);
+
+const CAPALT={"bolivia":"la paz","south africa":"cape town,bloemfontein","united states":"washington dc,washington,dc","sri lanka":"kotte,colombo","malaysia":"putrajaya","eswatini":"lobamba","myanmar":"nay pyi taw,naypyitaw","kiribati":"south tarawa","chad":"ndjamena","tonga":"nukualofa","grenada":"saint georges","antigua and barbuda":"saint johns","kosovo":"prishtina","guatemala":"guatemala,ciudad de guatemala","kuwait":"kuwait","mexico":"ciudad de mexico","panama":"panama,ciudad de panama","vatican city":"vatican","china":"peking,pekin","ukraine":"kiev","india":"delhi,nueva delhi","japan":"tokio","south korea":"seul","russia":"moscu","greece":"atenas","italy":"roma","portugal":"lisboa","poland":"varsovia","denmark":"copenhague","sweden":"estocolmo","belgium":"bruselas","austria":"viena","czechia":"praga","egypt":"el cairo","united kingdom":"londres","cuba":"la habana","haiti":"puerto principe","switzerland":"berna","iran":"teheran","iraq":"bagdad","saudi arabia":"riad","syria":"damasco","algeria":"argel","tunisia":"tunez","morocco":"rabat","netherlands":"amsterdam","germany":"berlin","france":"paris","spain":"madrid","norway":"oslo","finland":"helsinki","ireland":"dublin","hungary":"budapest","romania":"bucarest","bulgaria":"sofia","turkey":"ankara","thailand":"bangkok","philippines":"manila","indonesia":"yakarta","vietnam":"hanoi","singapore":"singapur","new zealand":"wellington","australia":"canberra","canada":"ottawa"};
+for(const r of CTRY.split(/;(?! )/)){const[a,,capi]=r.split("|");if(!capi)continue;const main=capi.split(" (")[0];
+  CAPS[a]=[...new Set([norm(main),...(CAPALT[a]?CAPALT[a].split(",").map(norm):[])])];DISP[norm(main)]??=main}
 const DOM={fruits:"fv",veg:"fv",red:"fv",yellow:"fv",green:"fv",orangefv:"fv",purple:"fv",tropical:"fv",berries:"fv",citrus:"fv",secret:"fv",roots:"fv",greens:"fv",stone:"fv",colfruits:"fv","fv-az":"fv",frutas:"es",verduras:"es",land:"country",stan:"country",ia:"country",guinea:"country",samerica:"country",camerica:"country",spanish:"country",colombia:"country",germany:"country",continents:"cont",oceans:"ocean",capitals:"capital",mstates:"state",newstates:"state",nsstates:"state",bigcats:"animal",flightless:"animal",marsupials:"animal",ocean:"animal",farm:"animal",insects:"animal",planets:"planet",rainbow:"colour",zodiac:"zodiac",noble:"gas",senses:"sense",fruits:"fruit",veg:"veg",sports:"sport",instruments:"inst",dogs:"dog",dias:"dia",meses:"mes",colours:"colour","az-countries":"country","az-animals":"animal"};
 const domOf=c=>DOM[c.id]||(c.id.startsWith("a-")?"animal":c.id.startsWith("f-")?"fv":"country");
 function info0(c,k){const d=domOf(c);if(d==="fv")return INFO.fruit[k]||INFO.veg[k]||INFO.fvx[k]||["",""];if(d==="es"){const e=ESMAP[k],r=e&&(INFO.fruit[e]||INFO.veg[e]||INFO.fvx[e]);return [r?r[0]:"",e?"English: "+e+(r&&r[1]?" · "+r[1]:""):""]}return INFO[d]?.[k]||(d==="dog"&&INFO.animal[k])||(d==="animal"&&INFO.dog[k])||["",""]}
-function info(c,k){if(c.map||c.pi)return infoEs(c,k);const d=domOf(c),r=info0(c,k)||["",""];let[p,f]=r;
+function qPic(c,k){const r=c.quiz==="fv"?(INFO.fruit[k]||INFO.veg[k]||INFO.fvx[k]):(INFO.animal[k]||INFO.dog[k]);return r?r[0]:""}
+function info(c,k){if(c.quiz){const q=G&&G.qs?G.qs.find(x=>x.k===k):null;return[qPic(c,k),q?`${q.a}. ${q.w}`:""]}if(c.flagmode){const ct=c.keys.find(x=>c.has(x,k))||(c.keys.includes(k)?k:null);const r=ct&&INFO.country[ct];return r?[r[0],[REG[ct],r[1]].filter(Boolean).join(" · ")]:["",""]}if(c.pairs){const ct=c.keys.find(x=>c.has(x,k));return ct?[(INFO.country[ct]||[""])[0],`Capital of ${show(ct)} · ${REG[ct]||""}`]:["",""]}if(c.map||c.pi)return infoEs(c,k);const d=domOf(c),r=info0(c,k)||["",""];let[p,f]=r;
   if(d==="animal"||d==="dog"){const kd=KND[k];if(kd)f=kd+"."+(f&&!/^(An? |Another name|Half )/.test(f)?" "+f:"")}
   if(d==="country"){const rg=REG[k]||REG[CALIAS[k]];if(rg)f=rg+(f?" · "+f:"")}
   return[p,f]}
@@ -407,8 +470,8 @@ save.adj=save.adj||{};save.hide=save.hide||{};save.pts=save.pts||0;save.played=s
 const store=()=>{try{localStorage.setItem("letterCards2",JSON.stringify(save))}catch(e){}};
 const $=id=>document.getElementById(id);
 const suitOf=g=>GROUPS.find(x=>x[0]===g)[2];
-const maxN=c=>c.alpha?c.n:new Set(c.ans).size;
-function applyN(c){if(c.alpha)return;c.n=Math.max(1,Math.min(maxN(c),c.base+(save.adj[c.id]||0)))}
+const maxN=c=>c.alpha||c.quiz?c.n:new Set(c.ans).size;
+function applyN(c){if(c.alpha||c.quiz)return;c.n=Math.max(1,Math.min(maxN(c),c.base+(save.adj[c.id]||0)))}
 for(const c of C){c.base=c.n;applyN(c)}
 function titleOf(c){const n=c.n,L=c.letter?c.letter.toUpperCase():"";
   if(c.g==="adeck")return `${n} animal${n>1?"s":""} that start with ${L}`;
@@ -417,7 +480,7 @@ function titleOf(c){const n=c.n,L=c.letter?c.letter.toUpperCase():"";
   if(c.es&&!/^\d/.test(c.t)&&c.n<c.base)return `${n} de ${c.t.replace(/^(Los|Las) /,m=>m.toLowerCase())}`;
   if(!/^\d/.test(c.t)&&c.n<c.base)return `${n} of ${c.t.replace(/^(All|The) /,"the ")}`;
   return c.t.replace(/^\d+/,n)}
-const nameOf=c=>{const t=titleOf(c);return (c.es?"Nombra ":"Name ")+t.charAt(0).toLowerCase()+t.slice(1)};
+const nameOf=c=>{const t=titleOf(c);return (c.verb?c.verb+" ":c.es?"Nombra ":"Name ")+t.charAt(0).toLowerCase()+t.slice(1)};
 const visible=()=>C.filter(c=>!save.hide[c.id]);
 const cleared=c=>save[c.id]>=c.n;
 const langOf=c=>c.es||c.id==="colfruits"?"es":"en";
@@ -522,7 +585,11 @@ function command(text){
   return false;
 }
 function micFocus(){return document.activeElement===$("in")&&!dict}
-function play(text){if(!G||G.out||G.won&&!G.c.alpha)return say(`<span class="m">This card is done. Say “next” for a new one.</span>`);G.c.alpha?fillAlpha(text):submitMany(text)}
+function quizHeard(text){const q=G.qs[G.qi];if(!q||G.ans!=null)return;const v=norm(text),w=v.split(" ");
+  let o=q.opts.find(x=>v.includes(norm(x)))||q.opts.find(x=>w.some(t=>QES[t]===x));
+  if(!o&&w.length===1&&/^[abcd]$/.test(v))o=q.opts["abcd".indexOf(v)];
+  if(o&&!G.rm.has(o))choose(o);else say(`<span class="m">Say one of the choices, like “${esc(q.opts[0].toLowerCase())}”.</span>`)}
+function play(text){if(G&&G.c.quiz)return quizHeard(text);if(!G||G.out||G.won&&!G.c.alpha)return say(`<span class="m">This card is done. Say “next” for a new one.</span>`);G.c.alpha?fillAlpha(text):submitMany(text)}
 function heard(text){if(!G)return;if(command(text))return;play(text)}
 
 /* ---------- play ---------- */
@@ -533,28 +600,43 @@ function runUI(){const r=$("runChip");r.hidden=!RUN;if(RUN)r.textContent=`Run: $
 function endRun(why){if(!RUN)return;const n=RUN.streak;save.bestRun=Math.max(save.bestRun||0,n);store();RUN=null;runUI();score();
   return `<div class="over"><b>Run over: ${esc(why)}</b>You cleared ${n} card${n===1?"":"s"} in a row. Best run: ${save.bestRun}.<button class="btn gold sm" id="newRun">Start a new run</button></div>`}
 function open(id){
-  const c=C.find(x=>x.id===id);G={c,found:[],yel:[],out:false,pend:null,vals:{},won:false,scored:new Set()};
+  const c=C.find(x=>x.id===id);G={c,found:[],yel:[],out:false,pend:null,vals:{},won:false,scored:new Set(),order:c.keys?c.keys.slice().sort(()=>Math.random()-.5):[],sel:null,hintK:null};
+  $("f").hidden=!!c.drag;$("micTip").hidden=!!c.drag;
+  if(c.quiz){const pool=QB[c.quiz].slice().sort(()=>Math.random()-.5).slice(0,c.n);
+    G.qs=pool.map(q=>{const set=QSET[c.quiz],wrong=set.map(x=>QLAB[x]).filter(x=>x!==q.a).sort(()=>Math.random()-.5).slice(0,3);return{...q,opts:[q.a,...wrong].sort(()=>Math.random()-.5)}});
+    G.qi=0;G.ans=null;G.rm=new Set();G.right=[]}
   clearTimeout(auto);save.played++;store();
   stopTimer();$("timer").textContent="";$("timerBtn").textContent="Start 2:00 timer";
   const s=suitOf(c.g),pip=`<b>${c.n}</b><svg><use href="#${s}"/></svg>`;
   $("face").innerHTML=`<span class="pip tl red">${pip}</span>${c.letter?`<span class="L red">${c.letter.toUpperCase()}</span>`:`<svg class="big red"><use href="#${s}"/></svg>`}<span class="pip br red">${pip}</span>`;
   $("pTitle").textContent=nameOf(c);clearTimeout(idle);{const i=$("in");if(document.activeElement===i)used=wc(i.value);else{i.value="";used=0}}
   $("notes").textContent="";$("learn").innerHTML="";$("msg").textContent="";render();score();$("sheet").hidden=false;
-  $("easyBtn").disabled=$("hardBtn").disabled=!!c.alpha;
+  $("easyBtn").disabled=$("hardBtn").disabled=!!(c.alpha||c.quiz);
   $("sheet").scrollTop=0;
   runUI();if(RUN)startTimer(runSecs(c));
-  if(save.auto)speak([{text:nameOf(c)+".",lang:c.es?"es":"en"}]);
+  if(save.auto)speak([{text:nameOf(c)+".",lang:c.es?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
   const f=$("board").querySelector("input");if(f&&matchMedia("(hover:hover)").matches)f.focus();
 }
-const letters=c=>L26.filter(l=>!c.skip.includes(l));
-function alphaState(l,v){const c=G.c,n=norm(v);if(!n)return "";if(n[0]!==l)return "r";if(c.has(l,n))return "f";return c.loose?"y":"r"}
+const letters=c=>c.pairs?c.keys:L26.filter(l=>!c.skip.includes(l));
+const keyOf=(c,x)=>c.pairs?(c.keys.find(k=>c.has(k,x))||null):(x[0]&&letters(c).includes(x[0])&&c.has(x[0],x)?x[0]:null);
+const flagOf=k=>(INFO.country[k]||[""])[0];
+const slotLabel=(c,l)=>c.flagmode?flagOf(l):c.pairs?`${(INFO.country[l]||[""])[0]} ${show(l)}`:l.toUpperCase();
+function alphaState(l,v){const c=G.c,n=norm(v);if(!n)return "";if(c.pairs)return c.has(l,n)?"f":"r";if(n[0]!==l)return "r";if(c.has(l,n))return "f";return c.loose?"y":"r"}
 const TIP=`<p class="free" id="micTip" style="margin:6px 0 0">On a phone: tap the microphone on your keyboard and say your answers. They’re added by themselves when you pause.</p>`;
 const MIC=`<button type="button" class="btn o" id="micBtn"><svg class="icon"><use href="#mic"/></svg> <span>Speak</span></button>`;
 function render(){
   const c=G.c,b=$("board");
-  if(c.alpha){
-    b.innerHTML=`<p class="free">${esc(c.note)}</p><div class="alpha">${letters(c).map(l=>{const v=G.vals[l]||"",st=alphaState(l,v);
-      return `<div class="cell"><label class="${st}"><b>${l.toUpperCase()}</b><input data-a="${l}" value="${esc(v)}" autocomplete="off" aria-label="Letter ${l.toUpperCase()}" ${G.out?"disabled":""}></label>${G.out&&st!=="f"&&st!=="y"?`<span class="ans">${esc(c.list(l).slice(0,3).map(show).join(", "))}</span>`:""}</div>`}).join("")}</div>`;
+  if(c.quiz){const q=G.qs[G.qi];
+    if(!q){b.innerHTML="";G.found=G.right}
+    else{b.innerHTML=`<div class="quiz"><div class="qq">${pic(qPic(c,q.k),q.k)}<div><span class="free">Question ${G.qi+1} of ${c.n}</span><b>${esc(show(q.k))}</b><span>${esc(c.ask)}</span></div></div><div class="opts">${q.opts.map((o,i)=>{const st=G.ans==null?(G.rm.has(o)?" gone":""):(o===q.a?" right":o===G.ans?" wrong":" gone");return `<button type="button" class="opt${st}" data-opt="${esc(o)}" ${G.ans!=null||G.rm.has(o)?"disabled":""}><b>${"ABCD"[i]}</b> ${esc(o)}</button>`}).join("")}</div>${G.ans!=null?`<p class="why"><b>${G.ans===q.a?"Right!":"It's "+(/^[AEIOU]/.test(q.a)?"an ":"a ")+q.a.toLowerCase()+"."}</b> ${esc(q.w)}</p><button type="button" class="btn gold sm" id="qnext">${G.qi+1<c.n?"Next question":"See results"}</button>`:""}</div>`;
+      G.found=G.right}
+  }else if(c.drag){
+    const tray=G.order.filter(k=>!G.vals[k]);
+    b.innerHTML=`<p class="free">${esc(c.note)}</p>${G.out?"":`<div class="tray">${tray.map(k=>`<button type="button" class="flagchip${G.sel===k?" sel":""}${G.hintK===k?" hint":""}" data-flag="${k}" aria-label="Flag">${flagOf(k)}</button>`).join("")||`<span class="free">All placed!</span>`}</div>`}<div class="drops">${c.keys.map(k=>`<div class="drop${G.vals[k]?" f":G.out?" r":""}" data-drop="${k}"><span class="df">${G.vals[k]||G.out?flagOf(k):""}</span><b>${esc(show(k))}</b></div>`).join("")}</div>`;
+    G.found=c.keys.filter(k=>G.vals[k]);
+  }else if(c.alpha){
+    b.innerHTML=`<p class="free">${esc(c.note)}</p><div class="alpha${c.pairs?" pair":""}${c.flagmode?" flag":""}">${letters(c).map(l=>{const v=G.vals[l]||"",st=alphaState(l,v);
+      return `<div class="cell"><label class="${st}"><b>${esc(slotLabel(c,l))}</b><input data-a="${l}" value="${esc(v)}" autocomplete="off" aria-label="${c.flagmode?"Country for this flag":c.pairs?"Capital of "+esc(show(l)):"Letter "+l.toUpperCase()}" ${G.out?"disabled":""}></label>${G.out&&st!=="f"&&st!=="y"?`<span class="ans">${esc(c.list(l).slice(0,c.pairs?1:3).map(show).join(", "))}</span>`:""}</div>`}).join("")}</div>`;
     G.found=letters(c).filter(l=>["f","y"].includes(alphaState(l,G.vals[l]||"")));
   }else{
     const sl=[];for(let i=0;i<c.n;i++){const f=G.found[i],k=i-G.found.length;
@@ -625,8 +707,8 @@ function alphaUpdate(){
 function fillAlpha(text){
   const c=G.c,added=[];
   const free=l=>!["f","y"].includes(alphaState(l,G.vals[l]||""));
-  const test=x=>{const l=x[0];return l&&letters(c).includes(l)&&c.has(l,x)?x:null};
-  const put=h=>{if(free(h[0])){G.vals[h[0]]=show(h);added.push(h)}};
+  const test=x=>{const k=keyOf(c,x);return k?[k,x]:null};
+  const put=([k,h])=>{if(free(k)){G.vals[k]=show(h);added.push(h)}};
   for(const p of splitAns(text)){const v=norm(p);if(!v)continue;const h=test(v);if(h)put(h);else greedy(p,test).hits.forEach(put)}
   render();alphaUpdate();
   if(!G.won)say(added.length?`<span class="e">Filled in: ${esc(added.map(show).join(", "))}</span>`:`<span class="h">I didn't catch an answer there. Try again or type it.</span>`);
@@ -635,6 +717,12 @@ function fillAlpha(text){
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function hint(){
   const c=G.c;
+  if(c.quiz){const q=G.qs[G.qi];if(!q||G.ans!=null)return;const w=q.opts.filter(o=>o!==q.a&&!G.rm.has(o));if(w.length>1){G.rm.add(pick(w));render();say("I took away one wrong choice.")}return}
+  if(c.drag){const left=c.keys.filter(k=>!G.vals[k]);if(!left.length)return;const k=pick(left);G.hintK=k;G.sel=k;render();return say(`The flag of <b>${esc(show(k))}</b> is highlighted. Now tap ${esc(show(k))}.`)}
+  if(c.flagmode){const left=letters(c).filter(l=>!G.found.includes(l));if(!left.length)return;const l=pick(left),a=show(l);
+    return say(`<span style="font-size:24px">${flagOf(l)}</span> starts with “${esc(a[0])}” and has ${a.replace(/[^A-Za-zÀ-ÿ]/g,"").length} letters.`)}
+  if(c.pairs){const left=letters(c).filter(l=>!G.found.includes(l));if(!left.length)return;const l=pick(left),a=show(c.list(l)[0]);
+    return say(`The capital of <b>${esc(show(l))}</b> starts with “${esc(a[0])}” and has ${a.replace(/[^A-Za-zÀ-ÿ]/g,"").length} letters.`)}
   if(c.alpha){const left=letters(c).filter(l=>!G.found.includes(l));if(!left.length)return;const l=pick(left),a=pick(c.list(l));
     return say(`For <b>${l.toUpperCase()}</b>: ${a.replace(/ /g,"").length} letters, ends in “${esc(a.slice(-2))}”.`)}
   const left=c.ans.filter(a=>!G.found.includes(a));if(!left.length)return;const a=pick(left);
@@ -642,15 +730,17 @@ function hint(){
 }
 function learn(c){
   let keys;
-  if(c.alpha)keys=letters(c).map(l=>{const v=norm(G.vals[l]||""),ok=["f","y"].includes(alphaState(l,G.vals[l]||""));return[ok?v:pick(c.list(l)),ok?"got":"miss",l]});
+  if(c.quiz)keys=G.qs.map(q=>[q.k,G.right.includes(q.k)?"got":"miss"]);else
+  if(c.alpha)keys=letters(c).map(l=>{const v=norm(G.vals[l]||""),ok=["f","y"].includes(alphaState(l,G.vals[l]||""));return[ok?v:(c.pairs?c.list(l)[0]:pick(c.list(l))),ok?"got":"miss",l]});
   else keys=[...G.found,...[...new Set(c.ans)].filter(a=>!G.found.includes(a))].map(k=>[k,G.found.includes(k)?"got":"miss"]);
   G.lk=keys.map(k=>k[0]);
-  const h=keys.map(([k,st,l])=>tile(c,k,st,l?`${l.toUpperCase()} · ${show(k)}`:"")).join("");
+  const h=keys.map(([k,st,l])=>tile(c,k,st,l?(c.flagmode?show(l):c.pairs?`${show(k)} · ${show(l)}`:`${l.toUpperCase()} · ${show(k)}`):"")).join("");
   $("learn").innerHTML=`<h3>Learn the answers</h3><p class="lk"><span class="got">✓ you got it</span> <span class="miss">to learn</span> <button class="btn o sm" id="readAns"><svg class="icon"><use href="#spk"/></svg> Read the answers aloud</button></p><div class="lg">${h}</div>`;
 }
 function readAnswers(){const c=G.c;speak(G.lk.map(k=>({text:show(k)+".",lang:langOf(c)})))}
 function reveal(why){
   const wasRun=RUN&&!G.won;record();G.out=true;stopTimer();const c=G.c;
+  if(c.quiz){clearTimeout(qTimer);G.qi=c.n;render();learn(c);say(wasRun?endRun(why||"you revealed the answers"):`You got ${G.right.length} of ${c.n} right. Here are all the answers.`);return}
   if(!c.alpha)G.miss=[...new Set(c.ans.filter(a=>!G.found.includes(a)))].slice(0,c.n-G.found.length);
   $("notes").textContent=c.alpha?"Red letters show a few answers you could have used.":(c.notes||"");
   render();learn(c);say(wasRun?endRun(why||"you revealed the answers"):`You found ${G.found.length} of ${c.n}. Scroll down to learn them all.`);
@@ -658,12 +748,13 @@ function reveal(why){
 function next(free){
   if(RUN&&G&&!G.won&&!G.out&&!free){if(RUN.skips<=0)return reveal("no skips left");RUN.skips--}
   if(G&&!G.out&&G.found.length)record();
-  const pool=visible().filter(c=>!G||c!==G.c);if(!pool.length)return;
+  const pool=visible().filter(c=>(!G||c!==G.c)&&!(RUN&&c.quiz));if(!pool.length)return;
   const fresh=pool.filter(c=>!cleared(c));open(pick(fresh.length?fresh:pool).id);
 }
 function rate(kind){
   const c=G.c;
   if(kind==="hide"){save.hide[c.id]=1;store();drawAll();const t=titleOf(c);next(true);say(`“${esc(t)}” is hidden and won't come up again. You can bring it back from the scoreboard.`);return}
+  if(c.quiz)return say("Quiz cards stay the same size. A new set of questions comes up every time you play.");
   if(c.alpha)return say("This card already asks for every letter. Try it with the timer for an extra challenge.");
   const step=Math.max(1,Math.round(c.n*.3));
   if(kind==="harder"){if(c.n>=maxN(c))return say("This card already asks for every answer. Try it with the timer!");c.n+=step}
@@ -688,6 +779,40 @@ document.addEventListener("click",e=>{
   if(b.id==="nx2")next();
   if(b.id==="newRun")startRun();
 });
+let qTimer=null;
+function choose(o){
+  const c=G.c,q=G.qs[G.qi];if(!q||G.ans!=null||G.out)return;G.ans=o;
+  if(o===q.a){G.right.push(q.k);gain(1)}
+  render();$("count").textContent=`${G.right.length} / ${c.n}`;
+  say(o===q.a?`<span class="e">Right! +1</span>`:`<span class="h">Not quite.</span>`);
+  if(save.auto)speak([{text:(o===q.a?"Right! ":"It's "+(/^[AEIOU]/.test(q.a)?"an ":"a ")+q.a+". ")}]);
+  clearTimeout(qTimer);qTimer=setTimeout(()=>{if(G&&G.c===c&&G.ans!=null)qNext()},3500);
+}
+function qNext(){
+  clearTimeout(qTimer);const c=G.c;if(!c.quiz)return;G.qi++;G.ans=null;G.rm=new Set();
+  if(G.qi>=c.n){G.out=true;record();render();learn(c);
+    if(G.right.length>=c.n){G.won=false;G.out=false;won();G.out=true}
+    else say(`You got ${G.right.length} of ${c.n} right. Scroll down to see every answer, or say “next” for a new card.`);
+    return}
+  render();say("");if(save.auto)speak([{text:show(G.qs[G.qi].k)+"."}]);
+}
+function place(k,d){
+  if(!G||!G.c.drag||G.out||G.vals[d])return;
+  if(k===d){G.vals[d]=d;G.sel=null;G.hintK=null;render();alphaUpdate();if(!G.won){const[p,f]=info(G.c,d);say(`<div style="display:flex;align-items:center">${pic(p,d)}<div><span class="e">Yes! ${esc(show(d))} · +1</span>${f?`<span class="fact">${esc(f)}</span>`:""}</div></div>`);if(save.auto)speak([{text:show(d)+"."}])}}
+  else{G.sel=null;render();const el=document.querySelector(`[data-drop="${d}"]`);if(el){el.classList.add("bad");setTimeout(()=>el.classList.remove("bad"),400)}say(`<span class="h">That's not the flag of ${esc(show(d))}. Try another one.</span>`)}
+}
+let drag=null;
+document.addEventListener("pointerdown",e=>{const ch=e.target.closest(".flagchip");if(!ch||!G||G.out)return;e.preventDefault();
+  drag={k:ch.dataset.flag,x:e.clientX,y:e.clientY,moved:false,ghost:null,over:null}});
+document.addEventListener("pointermove",e=>{if(!drag)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;const g=document.createElement("div");g.className="ghost";g.textContent=flagOf(drag.k);document.body.appendChild(g);drag.ghost=g}
+  if(drag.ghost){drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";
+    const t=document.elementFromPoint(e.clientX,e.clientY),d=t&&t.closest("[data-drop]");if(drag.over&&drag.over!==d)drag.over.classList.remove("over");if(d&&!d.classList.contains("f")){d.classList.add("over");drag.over=d}}});
+document.addEventListener("pointerup",e=>{if(!drag)return;const dr=drag;drag=null;if(dr.ghost)dr.ghost.remove();if(dr.over)dr.over.classList.remove("over");
+  if(dr.moved){const t=document.elementFromPoint(e.clientX,e.clientY),d=t&&t.closest("[data-drop]");if(d)place(dr.k,d.dataset.drop)}
+  else{G.sel=G.sel===dr.k?null:dr.k;render()}});
+document.addEventListener("pointercancel",()=>{if(drag&&drag.ghost)drag.ghost.remove();drag=null});
+document.addEventListener("click",e=>{const op=e.target.closest("[data-opt]");if(op&&G&&G.c.quiz)return choose(op.dataset.opt);if(e.target.closest("#qnext"))return qNext();const d=e.target.closest("[data-drop]");if(d&&G&&G.c.drag&&G.sel)place(G.sel,d.dataset.drop)});
 document.addEventListener("submit",e=>{if(e.target.id==="f"){e.preventDefault();const i=$("in");clearTimeout(idle);const v=fresh(i.value);i.value="";used=0;heard(v)}});
 let idle=null;
 let used=0;
