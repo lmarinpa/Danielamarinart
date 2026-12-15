@@ -222,6 +222,8 @@ html{scroll-padding-top:72px}
 .panel{background:var(--card);color:var(--cink);border-radius:20px;width:min(100%,880px);display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0 26px 26px;position:relative;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);animation:deal .28s ease-out}
 @keyframes deal{from{transform:translateY(24px) rotate(2deg);opacity:0}}
 .face[hidden]{display:none}
+.panel.dragmode .top{position:static}
+.drop.f{flex-direction:column;align-items:flex-start;gap:4px}
 .top{position:sticky;top:0;z-index:2;background:var(--card);padding:4px 0 2px;margin-bottom:10px;border-bottom:2px solid #e6ebf2}
 .top .msg{min-height:30px;margin:8px 0 6px}
 .face{aspect-ratio:5/7;border-radius:16px;border:2px solid var(--line);position:relative;display:grid;place-items:center;background:#fff}
@@ -287,7 +289,7 @@ html{scroll-padding-top:72px}
 .opt.wrong{border-color:var(--red);background:#fdecea;color:#8d1f1b}.opt.wrong b{background:var(--red)}
 .opt.gone{opacity:.35}
 .why{margin:12px 0 8px;color:#39414d}
-.tray{position:sticky;top:-16px;z-index:3;box-shadow:0 6px 12px rgba(15,26,43,.12);display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed #c5cfdb;border-radius:12px;margin-bottom:12px;background:#f3f6fa}
+.tray{position:sticky;top:0;z-index:3;box-shadow:0 6px 12px rgba(15,26,43,.12);display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed #c5cfdb;border-radius:12px;margin-bottom:12px;background:#f3f6fa}
 .flagchip{font-size:32px;line-height:1;width:58px;height:50px;border-radius:10px;border:2px solid #dfe5ee;background:#fff;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:0}
 .tray,.drops{user-select:none;-webkit-user-select:none}
 .flagchip.t{font-size:15px;font-weight:800;width:auto;height:44px;padding:0 12px;color:var(--cink)}
@@ -1130,7 +1132,7 @@ function open(id){
   stopTimer();$("timer").textContent="";
   const s=suitOf(c.g),pip=`<b>${c.n}</b><svg><use href="#${s}"/></svg>`;
   $("face").innerHTML=`<span class="pip tl red">${pip}</span>${c.letter?`<span class="L red">${c.letter.toUpperCase()}</span>`:`<svg class="big red"><use href="#${s}"/></svg>`}<span class="pip br red">${pip}</span>`;
-  $("pTitle").textContent=nameOf(c);{const b=$("enBtn");b.hidden=!c.es&&!SCIG.includes(c.g);const sp=SCIG.includes(c.g)?!save.chemEs:save.esEnglish;b.textContent=sp?"Español":"English";b.setAttribute("aria-label",sp?"Show this card in Spanish":"Show this card in English")}clearTimeout(idle);{const i=$("in");i.value="";used=0;showIn()}
+  $("pTitle").textContent=nameOf(c);{const pn=document.querySelector(".panel");if(pn)pn.classList.toggle("dragmode",!!c.drag)}{const b=$("enBtn");b.hidden=!c.es&&!SCIG.includes(c.g);const sp=SCIG.includes(c.g)?!save.chemEs:save.esEnglish;b.textContent=sp?"Español":"English";b.setAttribute("aria-label",sp?"Show this card in Spanish":"Show this card in English")}clearTimeout(idle);{const i=$("in");i.value="";used=0;showIn()}
   $("notes").textContent="";$("learn").innerHTML="";$("msg").textContent="";render();score();$("sheet").hidden=false;
   $("easyBtn").disabled=$("hardBtn").disabled=!!(c.quiz||(c.alpha&&!c.drag));
   $("sheet").scrollTop=0;
