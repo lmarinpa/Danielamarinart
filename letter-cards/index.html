@@ -60,6 +60,11 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .modes button{min-height:48px;border:0;border-radius:12px;padding:4px 8px;line-height:1.2;background:transparent;color:var(--ink);font-weight:800;font-size:15px}
 .modes button small{display:block;font-size:12px;font-weight:600;opacity:.8}
 .modes button.on{background:#fff;color:#14422f}
+.play{display:grid;grid-template-columns:1fr 1fr;width:min(100%,560px);gap:4px;background:rgba(0,0,0,.18);border-radius:16px;padding:4px;margin:0 0 10px}
+.play button{min-height:48px;border:0;border-radius:12px;padding:4px 8px;background:transparent;color:var(--ink);font-weight:800;font-size:15px;line-height:1.2}
+.play button small{display:block;font-size:12px;font-weight:600;opacity:.8}
+.play button.on{background:var(--gold);color:#2a1c00}
+.chip.prac{border-color:#cfc9bc;color:#6b675f}
 .teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
 .team{position:relative;text-align:left;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 14px;color:var(--ink);min-height:44px}
 .team>b{display:block;font:700 34px/1.05 Fredoka,sans-serif}
@@ -127,6 +132,7 @@ html{scroll-padding-top:72px}
   <div class="hb"><button class="draw" id="runBtn">Start a run</button><button class="pill" id="drawBtn">Draw a random card</button></div>
 </header>
 <div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="friends">With friends</button><button type="button" data-mode="couple">Head to head<small>Dani vs Steven</small></button><button type="button" data-mode="together">Together<small>Dani &amp; Steven</small></button></div>
+<div class="play" role="group" aria-label="Practice or timed"><button type="button" data-play="practice">Practice<small>no timer · not scored</small></button><button type="button" data-play="timed">Timed<small>counts for the score</small></button></div>
 <div class="teams" id="teams" aria-label="Team scores"></div>
 <section class="league" id="league">
   <div class="lhead"><h2>Couples league</h2><label class="lpick">We are <select id="myCouple" aria-label="Which couple is playing here"></select></label></div>
@@ -263,7 +269,7 @@ html{scroll-padding-top:72px}
       <div class="top">
       <div class="thead"><h2 id="pTitle" title="Tap to hear the question"></h2><div class="tact"><button type="button" class="ib gold" id="nextBtn" aria-label="Next card" title="Next card"><svg class="icon"><use href="#i-next"/></svg></button><button class="x" id="close" aria-label="Close">×</button></div></div>
       <div class="tstrip" id="tstrip"></div>
-      <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts" hidden></span><span class="chip run" id="runChip" hidden></span><span id="timer"></span></div>
+      <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts" hidden></span><span class="chip run" id="runChip" hidden></span><span class="chip" id="playChip"></span><span id="timer"></span></div>
       <p class="notes" id="ttsNote" hidden></p>
       <form class="row" id="f"><input id="in" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="Type or say answers…" aria-label="Your answers"><button type="button" class="btn o" id="micBtn" hidden><svg class="icon"><use href="#mic"/></svg> <span>Speak</span></button><button class="btn" id="addBtn">Add</button></form>
       <div class="msg" id="msg" aria-live="polite"></div>
@@ -614,7 +620,11 @@ function loadDB(){const cl=getCL();if(!cl)return;
       ()=>{clearTimeout(to);$("lnote").textContent="The league can't load right now."})}catch(e){clearTimeout(to);$("lnote").textContent="The league can't load right now."}
   }).catch(()=>{});
 }
+if(!save.play)save.play="timed";
+const scored=()=>!!RUN||save.play==="timed";
 function teamsUI(){
+  document.querySelectorAll("[data-play]").forEach(b=>{const on=b.dataset.play===save.play;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  const pc=$("playChip");if(pc){pc.textContent=RUN?"Run":scored()?"Timed · counts":"Practice";pc.classList.toggle("prac",!scored())}
   $("league").hidden=save.mode!=="together";leagueUI();
   if(save.modes.together.teams[0].name!==save.myCouple)save.modes.together.teams[0].name=save.myCouple;
   document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
@@ -629,7 +639,7 @@ function score(){teamsUI();
   const q=$("readQBtn");q.textContent=`Read questions: ${save.readQ?"on":"off"}`;q.setAttribute("aria-pressed",save.readQ);
   if(G)$("pts").textContent=`${save.pts} points`;
 }
-function gain(n){save.pts+=n;const t=team();t.pts+=n;if(G){const r=G.c.quiz?G.right.length:G.found.length;t.best=Math.max(t.best||0,r)}store();score();leagueSoon()}
+function gain(n){if(!scored())return;save.pts+=n;const t=team();t.pts+=n;if(G){const r=G.c.quiz?G.right.length:G.found.length;t.best=Math.max(t.best||0,r)}store();score();leagueSoon()}
 
 /* ---------- voice: read aloud + speak answers ---------- */
 let tts=null,dict=null,listening=false,ttsTried=false,ttsOK=false;
@@ -747,7 +757,7 @@ function open(id){
   $("notes").textContent="";$("learn").innerHTML="";$("msg").textContent="";render();score();$("sheet").hidden=false;
   $("easyBtn").disabled=$("hardBtn").disabled=!!(c.alpha||c.quiz);
   $("sheet").scrollTop=0;
-  runUI();if(RUN)startTimer(runSecs(c));
+  runUI();if(scored())startTimer(runSecs(c));
   pendingSpeech=null;ttsNote("");
   if(save.readQ)speak([...(M().teams.length>1?[{text:team().name.replace("&","and")+", your turn."}]:[]),{text:nameOf(c)+".",lang:c.es?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
   const f=$("board").querySelector("input");if(f&&matchMedia("(hover:hover)").matches)f.focus();
@@ -820,18 +830,18 @@ function submitMany(text){
 }
 function showHit(name){
   const[p,f]=info(G.c,name);
-  say(`<div style="display:flex;align-items:center">${pic(p,name)}<div><span class="e">Yes! ${esc(show(name))} · +1</span>${f?`<span class="fact">${esc(f)}</span>`:""}</div></div>`);
+  say(`<div style="display:flex;align-items:center">${pic(p,name)}<div><span class="e">Yes! ${esc(show(name))}${scored()?" · +1":""}</span>${f?`<span class="fact">${esc(f)}</span>`:""}</div></div>`);
   if(save.auto&&!micFocus())speak([{text:show(name)+".",lang:langOf(G.c)}]);
 }
 function accept(name,yel){
   G.found.push(name);if(yel)G.yel.push(name);G.pend=null;gain(1);render();showHit(name);won();
 
 }
-function wonTeam(){team().cards++;store();score();leagueSoon()}
+function wonTeam(){if(!scored())return;team().cards++;store();score();leagueSoon()}
 function won(){
   if(G.found.length<G.c.n||G.won)return;G.won=true;wonTeam();stopTimer();gain(5);record();
   if(RUN){RUN.streak++;runUI();say(`<span class="e">Card cleared! Streak: ${RUN.streak} · +5 bonus</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Next card in a few seconds…</span>`);auto=setTimeout(()=>{if(RUN&&G&&G.won)next()},4000)}
-  else say(`<span class="e">Card cleared! All ${G.c.n} found · +5 bonus</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Or just say “next.”</span>`);
+  else say(`<span class="e">Card cleared! All ${G.c.n} found${scored()?" · +5 bonus":""}</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Or just say “next.”</span>`);
   if(save.auto)speak([{text:RUN?`Card cleared! Streak ${RUN.streak}.`:"Card cleared! Five bonus points."}]);
 }
 function record(){const id=G.c.id;save[id]=Math.max(save[id]||0,G.found.length);store();drawAll()}
@@ -902,12 +912,13 @@ function rate(kind){
 let tLeft=0,paused=false;
 const ICON=n=>`<svg class="icon"><use href="#${n}"/></svg>`;
 function tShow(){$("timer").textContent=`${Math.floor(tLeft/60)}:${String(tLeft%60).padStart(2,"0")} left${paused?" · paused":""}`}
-function timerUI(){const on=!!tick||paused,b=$("timerBtn"),p=$("pauseBtn");
+function timerUI(){const on=!!tick||paused,b=$("timerBtn"),p=$("pauseBtn");b.hidden=scored();
   b.innerHTML=on?ICON("i-stop"):ICON("i-clock")+"<span>2:00</span>";b.classList.toggle("wide",!on);b.setAttribute("aria-label",on?"Stop timer":"Start 2 minute timer");
-  p.hidden=!on||!!RUN;p.innerHTML=paused?ICON("i-play"):ICON("i-pause");p.setAttribute("aria-label",paused?"Resume timer":"Pause timer");p.title=paused?"Resume":"Pause"}
+  p.hidden=!on||scored();p.innerHTML=paused?ICON("i-play"):ICON("i-pause");p.setAttribute("aria-label",paused?"Resume timer":"Pause timer");p.title=paused?"Resume":"Pause"}
 function stopTimer(){clearInterval(tick);tick=null;paused=false;timerUI()}
 function tStep(){tLeft--;tShow();if(tLeft<=0){stopTimer();if(!G||G.out||G.won)return;$("timer").textContent="Time's up!";reveal("time ran out")}}
 function startTimer(sec){
+  if((tick||paused)&&!sec&&scored())return say("In timed mode the clock keeps running. Switch to Practice to play without it.");
   if((tick||paused)&&!sec){stopTimer();$("timer").textContent="";return}
   stopTimer();tLeft=sec||120;tShow();tick=setInterval(tStep,1000);timerUI();
 }
@@ -927,7 +938,7 @@ function choose(o){
   const c=G.c,q=G.qs[G.qi];if(!q||G.ans!=null||G.out)return;G.ans=o;
   if(o===q.a){G.right.push(q.k);gain(1)}
   render();$("count").textContent=`${G.right.length} / ${c.n}`;
-  say(o===q.a?`<span class="e">Right! +1</span>`:`<span class="h">Not quite.</span>`);
+  say(o===q.a?`<span class="e">Right!${scored()?" +1":""}</span>`:`<span class="h">Not quite.</span>`);
   if(save.auto)speak([{text:(o===q.a?"Right! ":"It's "+(/^[AEIOU]/.test(q.a)?"an ":"a ")+q.a+". ")}]);
   clearTimeout(qTimer);qTimer=setTimeout(()=>{if(G&&G.c===c&&G.ans!=null)qNext()},3500);
 }
@@ -941,7 +952,7 @@ function qNext(){
 }
 function place(k,d){
   if(!G||!G.c.drag||G.out||G.vals[d])return;
-  if(k===d){G.vals[d]=d;G.sel=null;G.hintK=null;render();alphaUpdate();if(!G.won){const[p,f]=info(G.c,d);say(`<div style="display:flex;align-items:center">${pic(p,d)}<div><span class="e">Yes! ${esc(show(d))} · +1</span>${f?`<span class="fact">${esc(f)}</span>`:""}</div></div>`);if(save.auto)speak([{text:show(d)+"."}])}}
+  if(k===d){G.vals[d]=d;G.sel=null;G.hintK=null;render();alphaUpdate();if(!G.won){const[p,f]=info(G.c,d);say(`<div style="display:flex;align-items:center">${pic(p,d)}<div><span class="e">Yes! ${esc(show(d))}${scored()?" · +1":""}</span>${f?`<span class="fact">${esc(f)}</span>`:""}</div></div>`);if(save.auto)speak([{text:show(d)+"."}])}}
   else{G.sel=null;render();const el=document.querySelector(`[data-drop="${d}"]`);if(el){el.classList.add("bad");setTimeout(()=>el.classList.remove("bad"),400)}say(`<span class="h">That's not the flag of ${esc(show(d))}. Try another one.</span>`)}
 }
 let drag=null;
@@ -986,7 +997,7 @@ $("nextBtn").onclick=next;
 $("pTitle").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
-document.addEventListener("click",e=>{const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
+document.addEventListener("click",e=>{const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
 
 $("teamReset").onclick=()=>{for(const t of M().teams){t.pts=0;t.cards=0;t.best=0}M().turn=0;store();score();leagueSoon()};
 $("myCouple").onchange=e=>{save.myCouple=e.target.value;store();score();if(save.mode==="together")leaguePush()};
