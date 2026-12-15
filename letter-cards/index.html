@@ -42,6 +42,18 @@ button{cursor:pointer}
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3c4 0 6 10 10 10h4M3 17h3c1.6 0 2.8-1.5 3.9-3.4M13.6 9C14.6 7.9 15.6 7 17 7h3M18 4l3 3-3 3M18 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-vs" viewBox="0 0 24 24"><circle cx="7" cy="8" r="3" fill="currentColor"/><circle cx="17" cy="8" r="3" fill="currentColor"/><path d="M2 20c0-3 2.2-5 5-5s5 2 5 5M12 20c0-3 2.2-5 5-5s5 2 5 5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-group" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3" fill="currentColor"/><circle cx="5" cy="10" r="2.3" fill="currentColor"/><circle cx="19" cy="10" r="2.3" fill="currentColor"/><path d="M7 20c0-3 2.2-6 5-6s5 3 5 6M1 20c0-2.4 1.6-4.5 4-4.5M23 20c0-2.4-1.6-4.5-4-4.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5c3-1.5 5.5-1.5 8 0 2.5-1.5 5-1.5 8 0v14c-3-1.5-5.5-1.5-8 0-2.5-1.5-5-1.5-8 0zM12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-city" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13M13 10h3M13 14h3M7 12h1M7 16h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="7" y="3" width="12" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7v12a2 2 0 0 0 2 2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-8.5-5.3-8.5-11.2C3.5 6.5 6 4 9 4c1.4 0 2.4.6 3 1.6C12.6 4.6 13.6 4 15 4c3 0 5.5 2.5 5.5 5.8C20.5 15.7 12 21 12 21z"/></symbol>
 </svg>
 
@@ -102,6 +114,15 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .settings{margin:0 0 6px}.settings summary{cursor:pointer;font-weight:800;min-height:44px;display:inline-flex;align-items:center;color:var(--mut)}
 .setb{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
 .league[hidden]{display:none}
+.mi{width:20px;height:20px;fill:currentColor;flex:none;vertical-align:-4px;margin-right:6px}
+.mi.mtop{display:block;margin:0 auto 3px;width:22px;height:22px}
+.mi.big{width:24px;height:24px;margin-right:8px;color:#7fb2ff}
+.draw,.pill{display:inline-flex;align-items:center;gap:2px}
+nav a{display:inline-flex;align-items:center}
+.league h2{display:flex;align-items:center}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px}.st{display:inline-flex;align-items:center}.st b{margin:0 4px}.st .mi{width:18px;height:18px}
+.settings summary .mi{width:20px;height:20px}
+.pmode button .mi{vertical-align:-4px}
 .how{font-size:14px;color:var(--mut);margin:6px 0 4px;max-width:70ch}
 .draw{background:var(--gold);color:#ffffff;border:0;border-radius:999px;padding:12px 22px;font-weight:800;min-height:48px;box-shadow:0 4px 0 #1d4ed8}
 .draw:active{transform:translateY(2px);box-shadow:0 2px 0 #1d4ed8}
@@ -136,19 +157,19 @@ html{scroll-padding-top:72px}
     <h1>Winter Common Knowledge Olympics</h1>
     <p>Pick a card and beat the challenge. Answers stay hidden until you tap the eye.</p>
   </div>
-  <div class="hb"><button class="draw" id="runBtn">Start a run</button><button class="pill" id="drawBtn">Draw a random card</button></div>
+  <div class="hb"><button class="draw" id="runBtn"><svg class="mi"><use href="#i-bolt"/></svg>Start a run</button><button class="pill" id="drawBtn"><svg class="mi"><use href="#i-shuffle"/></svg>Draw a random card</button></div>
 </header>
-<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="together">Remote Olympics<small>each couple at home</small></button><button type="button" data-mode="couple">Head to head<small>everyone for themselves</small></button><button type="button" data-mode="friends">In-person Olympics<small>all together</small></button></div>
+<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="together"><svg class="mi mtop"><use href="#i-home"/></svg>Remote Olympics<small>each couple at home</small></button><button type="button" data-mode="couple"><svg class="mi mtop"><use href="#i-vs"/></svg>Head to head<small>everyone for themselves</small></button><button type="button" data-mode="friends"><svg class="mi mtop"><use href="#i-group"/></svg>In-person Olympics<small>all together</small></button></div>
 <div class="who" id="who" hidden></div>
-<div class="pmode" role="group" aria-label="Practice or timed"><button type="button" data-play="practice">Practice<small>no timer · not scored</small></button><button type="button" data-play="timed">Timed<small>counts for the score</small></button></div>
+<div class="pmode" role="group" aria-label="Practice or timed"><button type="button" data-play="practice"><svg class="mi"><use href="#i-book"/></svg>Practice<small>no timer · not scored</small></button><button type="button" data-play="timed"><svg class="mi"><use href="#i-clock"/></svg>Timed<small>counts for the score</small></button></div>
 <div class="teams" id="teams" aria-label="Team scores"></div>
 <section class="league" id="league">
-  <div class="lhead"><h2>Remote Olympics standings</h2><label class="lpick">We are <select id="myCouple" aria-label="Which couple is playing here"></select></label></div>
+  <div class="lhead"><h2><svg class="mi"><use href="#i-trophy"/></svg>Remote Olympics standings</h2><label class="lpick">We are <select id="myCouple" aria-label="Which couple is playing here"></select></label></div>
   <p class="lnote" id="lnote">Each couple plays <b>Remote Olympics</b> on their own phone. Your points show up here for everyone.</p>
   <ol class="lrows" id="lrows"></ol>
 </section>
-<p class="stats"><b id="sClr">0</b> cards cleared · best run <b id="sRun">0</b> · <b id="sPlay">0</b> played<span id="sPts" hidden></span></p>
-<details class="settings"><summary>Settings</summary>
+<p class="stats"><span class="st"><svg class="mi"><use href="#i-check"/></svg><b id="sClr">0</b> cleared</span><span class="st"><svg class="mi"><use href="#i-bolt"/></svg>best run <b id="sRun">0</b></span><span class="st"><svg class="mi"><use href="#i-cards"/></svg><b id="sPlay">0</b> played</span><span id="sPts" hidden></span></p>
+<details class="settings"><summary><svg class="mi"><use href="#i-gear"/></svg>Settings</summary>
   <div class="setb">
     <button class="pill" id="readQBtn" aria-pressed="true">Read questions: on</button>
     <button class="pill" id="autoBtn" aria-pressed="true">Read answers: on</button>
@@ -597,10 +618,11 @@ const cleared=c=>save[c.id]>=c.n;
 const langOf=c=>c.es||c.id==="colfruits"?"es":"en";
 
 function drawAll(){
-  $("nav").innerHTML=GROUPS.map(g=>`<a href="#${g[0]}">${g[1]}</a>`).join("");
+  const GICON={geo:"globe",ani:"paw",fv:"leaf",es:"i-chat",caps:"i-city",flags:"i-flag",sci:"star",day:"heart",adeck:"paw",cdeck:"globe",fdeck:"leaf"};
+  $("nav").innerHTML=GROUPS.map(g=>`<a href="#${g[0]}"><svg class="mi"><use href="#${GICON[g[0]]||g[2]}"/></svg>${g[1]}</a>`).join("");
   $("sections").innerHTML=GROUPS.map(([g,name,suit])=>{const cs=C.filter(c=>c.g===g&&!save.hide[c.id]),deck=g.endsWith("deck");
     const sub=g==="adeck"?"Easy letters ask for more animals, hard letters fewer.":g==="fdeck"?"Easy letters ask for more fruits and veggies, hard letters fewer.":g==="cdeck"?"Name countries that start with each letter. More countries means a bigger ask.":`${cs.length} cards`;
-    return `<section id="${g}"><div class="lbl">${name} <small>${sub}</small></div><div class="${deck?"deck":"chals"}">${cs.map((c,i)=>{
+    return `<section id="${g}"><div class="lbl"><svg class="mi big"><use href="#${GICON[g]||suit}"/></svg>${name} <small>${sub}</small></div><div class="${deck?"deck":"chals"}">${cs.map((c,i)=>{
       const red=i%2?"red":"",best=save[c.id],done=cleared(c)?"done":"";
       if(deck){const[d,k]=diff(c.n);return `<button class="card mini ${done}" data-id="${c.id}" aria-label="${esc(nameOf(c))}"><span class="pip tl ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span><span class="L ${red}">${c.letter.toUpperCase()}</span><span class="dif ${k}">${d}</span></button>`}
       return `<button class="card chal ${done}" data-id="${c.id}"><span class="pip tl ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span><h3>${esc(nameOf(c))}</h3>${best!=null?`<span class="best">Best: ${Math.min(best,c.n)}/${c.n}</span>`:""}<span class="pip br ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span></button>`}).join("")||`<p class="legend">All hidden.</p>`}</div></section>`}).join("");
