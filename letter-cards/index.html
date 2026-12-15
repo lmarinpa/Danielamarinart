@@ -332,7 +332,7 @@ html{scroll-padding-top:72px}
 .lt .pic{grid-row:span 2}
 .lt b{font-family:Fredoka,sans-serif;font-weight:600;font-size:16px;line-height:1.2}
 .lt span:not(.pic){font-size:13px;line-height:1.35;color:#5b6472;grid-column:2}
-@media(max-width:600px){.sheet{padding:0}.panel{grid-template-columns:1fr;padding:0 16px 24px;gap:0;border-radius:0;min-height:100%;box-shadow:none;animation:none}.top{padding-top:8px}.face{width:84px;justify-self:start}.face .L{font-size:46px}.face svg.big{width:42px;height:42px}.face .pip{display:none}.sheet{place-items:start center}}
+@media(max-width:600px){.sheet{padding:0}.panel{grid-template-columns:1fr;padding:0 16px 24px;gap:0;border-radius:0;min-height:100%;min-height:100dvh;align-content:start;box-shadow:none;animation:none}.top{padding-top:8px}.face{width:84px;justify-self:start}.face .L{font-size:46px}.face svg.big{width:42px;height:42px}.face .pip{display:none}.sheet{place-items:start center}}
 </style>
 <div class="sheet" id="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
@@ -1164,7 +1164,7 @@ function fitSheet(){const sh=$("sheet");if(!VV||sh.hidden)return;sh.style.top=VV
 if(VV){VV.addEventListener("resize",fitSheet);VV.addEventListener("scroll",fitSheet)}
 new MutationObserver(()=>{const open=!$("sheet").hidden;document.documentElement.style.overflow=open?"hidden":"";document.body.style.overflow=open?"hidden":"";if(open)fitSheet()}).observe($("sheet"),{attributes:true,attributeFilter:["hidden"]});
 $("close").onclick=()=>{if(RUN){endRun("closed");}clearTimeout(auto);if(G&&!G.out&&G.found.length)record();stopTimer();stopSpeak();if(listening&&dict)dict.stop().catch(()=>{});$("sheet").hidden=true};
-$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("close").click()});
+
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)$("close").click()});
 $("hintBtn").onclick=hint;$("revealBtn").onclick=()=>reveal();$("timerBtn").onclick=()=>startTimer();$("pauseBtn").onclick=pauseTimer;
 $("resetBtn").onclick=()=>{save.played--;open(G.c.id)};
