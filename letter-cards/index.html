@@ -136,7 +136,7 @@ html{scroll-padding-top:72px}
   </div>
   <div class="hb"><button class="draw" id="runBtn">Start a run</button><button class="pill" id="drawBtn">Draw a random card</button></div>
 </header>
-<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="friends">In-person Olympics<small>teams in the room</small></button><button type="button" data-mode="couple">Head to head<small>everyone for themselves</small></button><button type="button" data-mode="together">Remote Olympics<small>each couple at home</small></button></div>
+<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="together">Remote Olympics<small>each couple at home</small></button><button type="button" data-mode="couple">Head to head<small>everyone for themselves</small></button><button type="button" data-mode="friends">In-person Olympics<small>all together</small></button></div>
 <div class="who" id="who" hidden></div>
 <div class="pmode" role="group" aria-label="Practice or timed"><button type="button" data-play="practice">Practice<small>no timer · not scored</small></button><button type="button" data-play="timed">Timed<small>counts for the score</small></button></div>
 <div class="teams" id="teams" aria-label="Team scores"></div>
@@ -609,7 +609,7 @@ if(!save.modes)save.modes={friends:{teams:Array.isArray(save.teams)?save.teams:m
 {const PLAYERS=["Dani","Steven","Tony","Sonia","Katie","Dhruvish"],cm=save.modes.couple;
   for(const n of PLAYERS)if(!cm.teams.some(t=>t.name===n))cm.teams.push({name:n,pts:0,cards:0,best:0,out:true});}
 if(!save.modes.together)save.modes.together={teams:mk(["Dani & Steven"]),turn:0};
-if(!save.mode)save.mode="friends";
+if(!save.mode)save.mode="together";
 const M=()=>save.modes[save.mode];
 const inGame=()=>M().teams.map((t,i)=>[t,i]).filter(([t])=>!t.out);
 const team=()=>{const m=M();if(m.teams[m.turn]&&!m.teams[m.turn].out)return m.teams[m.turn];const a=inGame();if(a.length)m.turn=a[0][1];return m.teams[m.turn]};
