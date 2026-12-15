@@ -547,6 +547,12 @@ C.push({g:"ani",id:"quiz-vert",quiz:"vert",verb:"Classify",t:"10 tricky animals:
 C.push({g:"ani",id:"quiz-invert",quiz:"invert",verb:"Classify",t:"10 tricky critters: insect, spider family, crustacean, mollusc or something else?",n:10,ask:"What kind of animal is it?"});
 C.push({g:"ani",id:"quiz-mix",quiz:"mix",verb:"Classify",t:"15 tricky animals of every kind",n:15,ask:"What kind of animal is it?"});
 C.push({g:"fv",id:"quiz-fv",quiz:"fv",verb:"Sort",t:"10 foods: fruit, vegetable, fungus or nut?",n:10,ask:"Botanically, what is it?"});
+/* big matching cards are split into short rounds of 4-6 */
+for(let i=C.length-1;i>=0;i--){const c=C[i];if(!c.drag)continue;
+  if(c.id==="stdrag-all-50-states"){C.splice(i,1);continue}
+  const n=c.keys.length;if(n<=8)continue;
+  const p=Math.ceil(n/6),parts=[];let at=0;for(let k=0;k<p;k++){const sz=Math.floor(n/p)+(k<n%p?1:0);parts.push(c.keys.slice(at,at+sz));at+=sz}
+  C.splice(i,1,...parts.map((keys,k)=>({...c,id:c.id+"-"+(k+1),keys,t:c.t.replace(/\d+/,keys.length)+` (${k+1} of ${p})`})))}
 /* capitals are only played as drag-and-drop matches */
 for(let i=C.length-1;i>=0;i--)if(C[i].cap||C[i].st||["capitals","es-capitales"].includes(C[i].id))C.splice(i,1);
 for(const c of C)if(["frutas","verduras","dias","meses"].includes(c.id))c.es=true;
