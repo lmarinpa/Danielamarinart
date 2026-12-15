@@ -287,7 +287,7 @@ html{scroll-padding-top:72px}
 .opt.wrong{border-color:var(--red);background:#fdecea;color:#8d1f1b}.opt.wrong b{background:var(--red)}
 .opt.gone{opacity:.35}
 .why{margin:12px 0 8px;color:#39414d}
-.tray{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed #c5cfdb;border-radius:12px;margin-bottom:12px;background:#f3f6fa}
+.tray{position:sticky;top:-16px;z-index:3;box-shadow:0 6px 12px rgba(15,26,43,.12);display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed #c5cfdb;border-radius:12px;margin-bottom:12px;background:#f3f6fa}
 .flagchip{font-size:32px;line-height:1;width:58px;height:50px;border-radius:10px;border:2px solid #dfe5ee;background:#fff;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:0}
 .tray,.drops{user-select:none;-webkit-user-select:none}
 .flagchip.t{font-size:15px;font-weight:800;width:auto;height:44px;padding:0 12px;color:var(--cink)}
@@ -1343,12 +1343,14 @@ function place(k,d){
 }
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.grp")){save.open=save.open||{};save.open[d.id]=d.open;store()}},true);
 document.addEventListener("click",e=>{const a=e.target.closest("#nav a");if(!a)return;const d=document.getElementById(a.getAttribute("href").slice(1));if(d&&d.tagName==="DETAILS")d.open=true});
-let drag=null;
+let drag=null,scrollV=0,scrollRAF=null;
+function edgeScroll(y){const sh=$("sheet"),h=innerHeight,z=90;scrollV=y>h-z?Math.min(18,(y-(h-z))/4):y<z+60?-Math.min(18,(z+60-y)/4):0;
+  if(scrollV&&!scrollRAF){const step=()=>{if(!drag||!scrollV){scrollRAF=null;return}sh.scrollTop+=scrollV;scrollRAF=requestAnimationFrame(step)};scrollRAF=requestAnimationFrame(step)}}
 document.addEventListener("pointerdown",e=>{const ch=e.target.closest(".flagchip");if(!ch||!G||G.out)return;e.preventDefault();
   drag={k:ch.dataset.flag,x:e.clientX,y:e.clientY,moved:false,ghost:null,over:null}});
 document.addEventListener("pointermove",e=>{if(!drag)return;if(drag.moved)e.preventDefault();
   if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;const g=document.createElement("div");g.className="ghost"+(G.c.capdrag||G.c.textchip?" t":"");g.innerHTML=G.c.chip(drag.k);document.body.appendChild(g);drag.ghost=g}
-  if(drag.ghost){drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";
+  if(drag.ghost){drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";edgeScroll(e.clientY);
     const t=document.elementFromPoint(e.clientX,e.clientY);let d=t&&t.closest("[data-drop]");if(G.c.mapd)d=nearPin(e.clientX,e.clientY,28)||d||nearPin(e.clientX,e.clientY);if(drag.over&&drag.over!==d)drag.over.classList.remove("over");if(d&&!d.classList.contains("f")){d.classList.add("over");drag.over=d}}});
 document.addEventListener("pointerup",e=>{if(!drag)return;const dr=drag;drag=null;if(dr.ghost)dr.ghost.remove();if(dr.over)dr.over.classList.remove("over");
   if(dr.moved){const t=document.elementFromPoint(e.clientX,e.clientY);let d=t&&t.closest("[data-drop]");if(G.c.mapd)d=nearPin(e.clientX,e.clientY,28)||(d&&!d.classList.contains("f")?d:nearPin(e.clientX,e.clientY));if(d)place(dr.k,d.dataset.drop)}
