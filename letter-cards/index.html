@@ -658,9 +658,11 @@ function leagueUI(){
   $("lrows").innerHTML=leagueTotals().map((t,i)=>`<li class="${t.name===save.myCouple?"me":""}"><span class="rk">${i+1}</span><span class="nm">${flagBox(t.name)}${esc(t.name)}<small>${t.cards} cleared · best round ${t.best}</small></span><span class="pt">${t.pts}</span></li>`).join("");
 }
 function leaguePush(){
-  if(!ldb||!lready)return;if(lwriting){ldirty=true;return}
+  if((!ldb&&!fbOn)||!lready)return;if(lwriting){ldirty=true;return}
   const t=save.modes.together.teams[0];lwriting=true;
-  Promise.resolve(ldb.doc("league/"+save.dev).set({couple:save.myCouple,pts:t.pts|0,cards:t.cards|0,best:t.best|0,at:Date.now()}))
+  const row={couple:save.myCouple,pts:t.pts|0,cards:t.cards|0,best:t.best|0,at:Date.now()};
+  if(!ldb&&fbOn){lwriting=true;lrows[save.dev]=row;leagueUI();fetch(FB_URL+"/league/"+save.dev+".json",{method:"PUT",body:JSON.stringify(row)}).catch(()=>{}).finally(()=>{lwriting=false;if(ldirty){ldirty=false;leaguePush()}});return}
+  Promise.resolve(ldb.doc("league/"+save.dev).set(row))
     .catch(()=>{$("lnote").textContent="Couldn't save your score to the league. You may need edit access to this game: ask the person who shared it."})
     .finally(()=>{lwriting=false;if(ldirty){ldirty=false;leaguePush()}});
 }
@@ -673,6 +675,13 @@ function commentCard(){
   el.scrollIntoView({block:"center"});
   cmts.openComposer({element:el}).then(r=>{if(!r||!r.opened){const b=$("commentBtn");}}).catch(e=>{if(e&&e.code==="unavailable"){cmts=null;$("commentBtn").hidden=true}});
 }
+const FB_URL=""; // Firebase Realtime Database link, e.g. https://winter-olympics-xxxx-default-rtdb.firebaseio.com
+let fbOn=false;
+const LNOTE="Each couple plays <b>Remote Olympics</b> on their own phone. Everyone sees these scores live.";
+function fbPull(){return fetch(FB_URL+"/league.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
+  lrows=d&&typeof d==="object"?d:{};const first=!lready;lready=true;$("lnote").innerHTML=LNOTE;leagueUI();score();if(first&&save.mode==="together")leaguePush()})
+  .catch(()=>{$("lnote").textContent="Can't reach the online scoreboard right now. Your scores are kept and will sync when it's back."})}
+function fbStart(){if(fbOn||!FB_URL)return;fbOn=true;$("lnote").textContent="Loading the scoreboard…";fbPull();setInterval(()=>{if(!document.hidden)fbPull()},8000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)fbPull()})}
 function loadDB(){const cl=getCL();if(!cl)return;
   cl.use("db").then(d=>{ldb=d;if(!d){$("lnote").textContent="Sign in to Claude to see the couples league.";return}
     const to=setTimeout(()=>{if(!lready)$("lnote").textContent="The league is taking a while to load. Check your connection."},10000);
@@ -719,7 +728,7 @@ function loadDict(){const cl=getCL();if(!cl||dict)return;
     d.onPartial(({text})=>{if(text)heardAny=true;const i=$("in");if(i)i.placeholder=text||"Listening…"});
     d.onState(({state})=>{listening=state==="listening";micUI();if(!listening){const i=$("in");if(i)i.placeholder="Type or say an answer…"}})}).catch(()=>{})}
 // window.claude can arrive a moment after the page starts, so keep trying briefly
-let tries=0;(function boot(){if(getCL()){loadTTS();loadDict();loadDB();loadComments();return}if(++tries<40)setTimeout(boot,250);else{ttsTried=true;const n=$("lnote");if(n)n.innerHTML="The couples league works in the Claude version of this game, where scores can be shared between phones."}})();
+let tries=0;(function boot(){if(getCL()){loadTTS();loadDict();loadDB();loadComments();return}if(tries===6&&FB_URL)fbStart();if(++tries<40)setTimeout(boot,250);else{if(fbOn){ttsTried=true;return}ttsTried=true;const n=$("lnote");if(n)n.innerHTML="The couples league works in the Claude version of this game, where scores can be shared between phones."}})();
 let unlocked=false;
 function unlock(){if(pendingSpeech){const l=pendingSpeech;pendingSpeech=null;browserSpeak(l,true)}if(unlocked)return;unlocked=true;try{if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
 document.addEventListener("pointerdown",unlock,{capture:true});document.addEventListener("touchstart",unlock,{capture:true,passive:true});
