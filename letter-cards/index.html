@@ -440,7 +440,7 @@ const L=s=>s.split(",");
 const diff=(n,max)=>n>=7?["Easy","e"]:n>=4?["Medium","m"]:["Hard","h"];
 
 /* ---------- the cards ---------- */
-const GROUPS=[["geo","Geography","globe"],["ani","Animals","paw"],["fv","Fruits & veggies","leaf"],["es","En español","heart"],["caps","Capitals of the world","globe"],["flags","Flags of the world","globe"],["maps","Maps of the world","globe"],["food","Famous foods","leaf"],["sci","Science & space","star"],["chem","Basic chemistry","i-flask"],["math","Simple math","i-check"],["day","Everyday","heart"],["adeck","Animal deck","paw"],["cdeck","Country deck","globe"],["fdeck","Fruit & veggie deck","leaf"]];
+const GROUPS=[["geo","Geography","globe"],["ani","Animals","paw"],["fv","Fruits & veggies","leaf"],["es","En español","heart"],["caps","Capitals of the world","globe"],["flags","Flags of the world","globe"],["maps","Maps of the world","globe"],["food","Famous foods","leaf"],["sci","Science & space","star"],["chem","Basic chemistry","i-flask"],["math","Simple math","i-check"],["day","Everyday","heart"],["adeck","Animal deck","paw"],["cdeck","Country deck","globe"],["fdeck","Fruit & veggie deck","leaf"]].sort((a,b)=>a[1].localeCompare(b[1]));
 const C=[];
 const add=(g,id,t,n,ans,o={})=>C.push({g,id,t,n,ans:ans.map(norm),...o});
 // Geography
