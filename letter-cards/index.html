@@ -258,6 +258,8 @@ html{scroll-padding-top:72px}
 .flagchip.t{font-size:15px;font-weight:800;width:auto;height:44px;padding:0 12px;color:var(--cink)}
 .drop .df.t{width:auto;font-size:15px;font-weight:800;color:#145c39}
 .ghost.t{font-size:18px;font-weight:800;background:#fff;border:2px solid var(--gold);border-radius:10px;padding:6px 10px;color:#1d1d1f}
+.flagchip.missed{border-style:dashed;border-color:#d9a3a3;color:#8d1f1b}
+.drop .bigflag{font-size:34px;line-height:1}
 .flagchip.sel{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
 .flagchip.hint{animation:pulse .8s ease-in-out 4}
 @keyframes pulse{50%{transform:scale(1.2)}}
@@ -507,7 +509,7 @@ for(const[rg,list]of CAPREG){const keys=list.split(",");
   C.push({g:"caps",id:"capdrag-"+norm(rg).replace(/ /g,"-"),verb:"Match",t:`The ${keys.length} capitals of ${rg}`,alpha:true,pairs:true,drag:true,capdrag:true,keys,skip:[],
     has:(k,v)=>v===k,list:k=>[k],capName:k=>show((CAPS[k]||[k])[0]),
     chip:k=>esc(show((CAPS[k]||[k])[0])),drop:k=>`${(INFO.country[k]||[""])[0]} ${esc(show(k))}`,placed:k=>esc(show((CAPS[k]||[k])[0])),
-    note:"Drag each capital onto its country, or tap a capital and then tap the country."})}
+    note:"Drag each capital onto its country, or tap a capital and then tap the country. Only first-try matches score."})}
 
 /* ---------- US state capitals ---------- */
 const STATES="maine|ME|Augusta|;new hampshire|NH|Concord|;vermont|VT|Montpelier|The smallest state capital by population.;massachusetts|MA|Boston|;rhode island|RI|Providence|;connecticut|CT|Hartford|;new york|NY|Albany|Not New York City!;new jersey|NJ|Trenton|;pennsylvania|PA|Harrisburg|Not Philadelphia or Pittsburgh.;ohio|OH|Columbus|;michigan|MI|Lansing|Not Detroit.;indiana|IN|Indianapolis|;illinois|IL|Springfield|Not Chicago! Abraham Lincoln lived here.;wisconsin|WI|Madison|;minnesota|MN|Saint Paul|Twin city of Minneapolis.;iowa|IA|Des Moines|;missouri|MO|Jefferson City|Not St. Louis or Kansas City.;north dakota|ND|Bismarck|;south dakota|SD|Pierre|Locals say it like “peer.”;nebraska|NE|Lincoln|;kansas|KS|Topeka|;delaware|DE|Dover|;maryland|MD|Annapolis|Home of the US Naval Academy.;virginia|VA|Richmond|;west virginia|WV|Charleston|;kentucky|KY|Frankfort|Not Louisville.;tennessee|TN|Nashville|Nicknamed “Music City.”;north carolina|NC|Raleigh|;south carolina|SC|Columbia|;georgia|GA|Atlanta|;florida|FL|Tallahassee|Not Miami or Orlando.;alabama|AL|Montgomery|;mississippi|MS|Jackson|;arkansas|AR|Little Rock|;louisiana|LA|Baton Rouge|Not New Orleans.;oklahoma|OK|Oklahoma City|;texas|TX|Austin|Not Houston or Dallas.;montana|MT|Helena|;idaho|ID|Boise|;wyoming|WY|Cheyenne|;colorado|CO|Denver|The “Mile High City.”;utah|UT|Salt Lake City|;nevada|NV|Carson City|Not Las Vegas.;arizona|AZ|Phoenix|The most populous state capital.;new mexico|NM|Santa Fe|The oldest state capital, founded in 1610.;washington|WA|Olympia|Not Seattle.;oregon|OR|Salem|Not Portland.;california|CA|Sacramento|Not Los Angeles or San Francisco.;alaska|AK|Juneau|You can only get there by plane or boat.;hawaii|HI|Honolulu|";
@@ -521,14 +523,15 @@ for(const[rg,list]of SREG){const keys=list==="ALL"?Object.keys(SINFO):list.split
   C.push({g:"caps",id:"stdrag-"+norm(rg).replace(/ /g,"-"),verb:"Match",t:list==="ALL"?"The capitals of all 50 US states":`The ${keys.length} state capitals of ${rg} (US)`,alpha:true,pairs:true,drag:true,capdrag:true,sdrag:true,keys,skip:[],
     has:(k,v)=>v===k,list:k=>[k],capName:k=>SINFO[k][1],
     chip:k=>esc(SINFO[k][1]),drop:k=>esc(show(k)),placed:k=>esc(SINFO[k][1]),
-    note:"Drag each capital onto its state, or tap a capital and then tap the state."})}
+    note:"Drag each capital onto its state, or tap a capital and then tap the state. Only first-try matches score."})}
 /* ---------- Flags of the world ---------- */
 const flagHas=(k,v)=>v===k||CALIAS[v]===k||(typeof PES!=="undefined"&&PES[v]===k);
 for(const[rg,list]of CAPREG){const keys=list.split(","),slug=norm(rg).replace(/ /g,"-");
-  C.push({g:"flags",id:"flag-"+slug,t:`The ${keys.length} flags of ${rg}`,alpha:true,pairs:true,flagmode:true,keys,skip:[],
-    has:flagHas,list:k=>[k],note:"Type or say the country for each flag. It drops into the right flag."});
+  C.push({g:"flags",id:"flag-"+slug,verb:"Match",t:`Names to the ${keys.length} flags of ${rg}`,alpha:true,pairs:true,flagmode:true,drag:true,namedrag:true,textchip:true,keys,skip:[],
+    has:(k,v)=>v===k,list:k=>[k],chip:k=>esc(show(k)),drop:k=>`<span class="bigflag">${flagOf(k)}</span>`,placed:k=>esc(show(k)),
+    note:"Drag each name onto its flag, or tap a name and then tap the flag. Only first-try matches score."});
   C.push({g:"flags",id:"drag-"+slug,verb:"Match",chip:k=>flagOf(k),drop:k=>esc(show(k)),placed:k=>flagOf(k),t:`The ${keys.length} flags of ${rg}`,alpha:true,pairs:true,flagmode:true,drag:true,keys,skip:[],
-    has:(k,v)=>v===k,list:k=>[k],note:"Drag each flag onto its country, or tap a flag and then tap the country."})}
+    has:(k,v)=>v===k,list:k=>[k],note:"Drag each flag onto its country, or tap a flag and then tap the country. Only first-try matches score."})}
 
 /* ---------- Multiple-choice quizzes ---------- */
 const QLAB={M:"Mammal",B:"Bird",R:"Reptile",A:"Amphibian",F:"Fish",I:"Insect",S:"Spider family",C:"Crustacean",L:"Mollusc",O:"Something else",FR:"Fruit",VE:"Vegetable",FU:"Fungus",NS:"Nut or seed"};
@@ -714,7 +717,7 @@ function score(){teamsUI();
   const q=$("readQBtn");q.textContent=`Read questions: ${save.readQ?"on":"off"}`;q.setAttribute("aria-pressed",save.readQ);
   if(G)$("pts").textContent=`${save.pts} points`;
 }
-function gain(n){if(!scored())return;save.pts+=n;const t=team();t.pts+=n;if(G){const r=G.c.quiz?G.right.length:G.found.length;t.best=Math.max(t.best||0,r)}store();score();leagueSoon()}
+function gain(n){if(!scored())return;save.pts+=n;const t=team();t.pts+=n;if(G){const r=G.c.quiz?G.right.length:G.c.drag?(G.first||0):G.found.length;t.best=Math.max(t.best||0,r)}store();score();leagueSoon()}
 
 /* ---------- voice: read aloud + speak answers ---------- */
 let tts=null,dict=null,listening=false,ttsTried=false,ttsOK=false;
@@ -818,7 +821,7 @@ function endRun(why){if(!RUN)return;stopTimer();if(why!=="time ran out")$("timer
   const head=WHY[why]||"Run over",rec=n>0&&n>=save.bestRun;
   return `<div class="over"><div class="ot"><span class="ob">${n}</span><div><b>${esc(head)}</b><span>${n===1?"card":"cards"} cleared in a row${rec?" · new best!":` · best run ${save.bestRun}`}</span></div></div><button class="btn gold sm" id="newRun">Start a new run</button></div>`}
 function open(id){
-  const c=C.find(x=>x.id===id);G={c,found:[],yel:[],out:false,pend:null,vals:{},won:false,scored:new Set(),order:c.keys?c.keys.slice().sort(()=>Math.random()-.5):[],sel:null,hintK:null};
+  const c=C.find(x=>x.id===id);G={c,found:[],yel:[],out:false,pend:null,vals:{},won:false,scored:new Set(),order:c.keys?c.keys.slice().sort(()=>Math.random()-.5):[],dorder:c.keys?(c.namedrag?c.keys.slice().sort(()=>Math.random()-.5):c.keys):[],sel:null,hintK:null};
   document.querySelector(".more").open=false;
   $("f").hidden=!!c.drag;$("micTip").hidden=!!c.drag;
   if(c.quiz){const pool=QB[c.quiz].slice().sort(()=>Math.random()-.5).slice(0,c.n);
@@ -852,7 +855,7 @@ function render(){
       G.found=G.right}
   }else if(c.drag){
     const tray=G.order.filter(k=>!G.vals[k]);
-    b.innerHTML=`<p class="free">${esc(c.note)}</p>${G.out?"":`<div class="tray">${tray.map(k=>`<button type="button" class="flagchip${c.capdrag?" t":""}${G.sel===k?" sel":""}${G.hintK===k?" hint":""}" data-flag="${k}" aria-label="${c.capdrag?"Capital":"Flag"}">${c.chip(k)}</button>`).join("")||`<span class="free">All placed!</span>`}</div>`}<div class="drops">${c.keys.map(k=>`<div class="drop${G.vals[k]?" f":G.out?" r":""}" data-drop="${k}"><span class="df${c.capdrag?" t":""}">${G.vals[k]||G.out?c.placed(k):""}</span><b>${c.drop(k)}</b></div>`).join("")}</div>`;
+    b.innerHTML=`<p class="free">${esc(c.note)}</p>${G.out?"":`<div class="tray">${tray.map(k=>`<button type="button" class="flagchip${c.capdrag||c.textchip?" t":""}${G.tries&&G.tries.has(k)?" missed":""}${G.sel===k?" sel":""}${G.hintK===k?" hint":""}" data-flag="${k}" aria-label="${c.capdrag?"Capital":c.namedrag?"Country name":"Flag"}">${c.chip(k)}</button>`).join("")||`<span class="free">All placed!</span>`}</div>`}<div class="drops">${G.dorder.map(k=>`<div class="drop${G.vals[k]?" f":G.out?" r":""}" data-drop="${k}"><span class="df${c.capdrag||c.textchip?" t":""}">${G.vals[k]||G.out?c.placed(k):""}</span><b>${c.drop(k)}</b></div>`).join("")}</div>`;
     G.found=c.keys.filter(k=>G.vals[k]);
   }else if(c.alpha){
     b.innerHTML=`<p class="free">${esc(c.note)}</p><div class="alpha${c.pairs?" pair":""}${c.flagmode?" flag":""}">${letters(c).map(l=>{const v=G.vals[l]||"",st=alphaState(l,v);
@@ -914,7 +917,7 @@ function accept(name,yel){
 }
 function wonTeam(){if(!scored())return;team().cards++;store();score();leagueSoon()}
 function won(){
-  if(G.found.length<G.c.n||G.won)return;G.won=true;wonTeam();stopTimer();gain(5);record();
+  if(G.found.length<G.c.n||G.won)return;G.won=true;wonTeam();stopTimer();if(!(G.c.drag&&G.tries&&G.tries.size))gain(5);record();
   if(RUN){RUN.streak++;runUI();say(`<span class="e">Card cleared! Streak: ${RUN.streak} · +5 bonus</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Next card in a few seconds…</span>`);auto=setTimeout(()=>{if(RUN&&G&&G.won)next()},4000)}
   else say(`<span class="e">Card cleared! All ${G.c.n} found${scored()?" · +5 bonus":""}</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Or just say “next.”</span>`);
   if(save.auto)speak([{text:RUN?`Card cleared! Streak ${RUN.streak}.`:"Card cleared! Five bonus points."}]);
@@ -922,7 +925,7 @@ function won(){
 function record(){const id=G.c.id;save[id]=Math.max(save[id]||0,G.found.length);store();drawAll()}
 function alphaUpdate(){
   G.found=letters(G.c).filter(x=>["f","y"].includes(alphaState(x,G.vals[x]||"")));
-  const fresh=G.found.filter(l=>!G.scored.has(l));fresh.forEach(l=>G.scored.add(l));if(fresh.length)gain(fresh.length);
+  const fresh=G.found.filter(l=>!G.scored.has(l));fresh.forEach(l=>G.scored.add(l));if(fresh.length&&!G.c.drag)gain(fresh.length);
   $("count").textContent=`${G.found.length} / ${G.c.n}`;won();
 }
 function fillAlpha(text){
@@ -939,7 +942,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 function hint(){
   const c=G.c;
   if(c.quiz){const q=G.qs[G.qi];if(!q||G.ans!=null)return;const w=q.opts.filter(o=>o!==q.a&&!G.rm.has(o));if(w.length>1){G.rm.add(pick(w));render();say("I took away one wrong choice.")}return}
-  if(c.drag){const left=c.keys.filter(k=>!G.vals[k]);if(!left.length)return;const k=pick(left);G.hintK=k;G.sel=k;render();return say(`${G.c.capdrag?"The capital of":"The flag of"} <b>${esc(show(k))}</b> is highlighted. Now tap ${esc(show(k))}.`)}
+  if(c.drag){const left=c.keys.filter(k=>!G.vals[k]);if(!left.length)return;const k=pick(left);G.hintK=k;G.sel=k;render();return say(G.c.namedrag?`The name for <span style="font-size:22px">${flagOf(k)}</span> is highlighted. Now tap that flag.`:`${G.c.capdrag?"The capital of":"The flag of"} <b>${esc(show(k))}</b> is highlighted. Now tap ${esc(show(k))}.`)}
   if(c.flagmode){const left=letters(c).filter(l=>!G.found.includes(l));if(!left.length)return;const l=pick(left),a=show(l);
     return say(`<span style="font-size:24px">${flagOf(l)}</span> starts with “${esc(a[0])}” and has ${a.replace(/[^A-Za-zÀ-ÿ]/g,"").length} letters.`)}
   if(c.pairs){const left=letters(c).filter(l=>!G.found.includes(l));if(!left.length)return;const l=pick(left),a=show(c.list(l)[0]);
@@ -1027,14 +1030,16 @@ function qNext(){
 }
 function place(k,d){
   if(!G||!G.c.drag||G.out||G.vals[d])return;
-  if(k===d){G.vals[d]=d;G.sel=null;G.hintK=null;render();alphaUpdate();if(!G.won){const[p,f]=info(G.c,d);say(`<div style="display:flex;align-items:center">${pic(p,d)}<div><span class="e">Yes! ${esc(G.c.capdrag?G.c.capName(d)+" → "+show(d):show(d))}${scored()?" · +1":""}</span>${f?`<span class="fact">${esc(f)}</span>`:""}</div></div>`);if(save.auto)speak([{text:show(d)+"."}])}}
-  else{G.sel=null;render();const el=document.querySelector(`[data-drop="${d}"]`);if(el){el.classList.add("bad");setTimeout(()=>el.classList.remove("bad"),400)}say(`<span class="h">That's not the ${G.c.capdrag?"capital":"flag"} of ${esc(show(d))}. Try another one.</span>`)}
+  G.tries=G.tries||new Set();
+  if(k===d){const firstTry=!G.tries.has(k);G.vals[d]=d;G.sel=null;G.hintK=null;if(firstTry)G.first=(G.first||0)+1;render();alphaUpdate();if(firstTry)gain(1);if(!G.won){const[p,f]=info(G.c,d);say(`<div style="display:flex;align-items:center">${pic(p,d)}<div><span class="e">Yes! ${esc(G.c.capdrag?G.c.capName(d)+" → "+show(d):show(d))}${scored()?(firstTry?" · +1":" · no point (second try)"):""}</span>${f?`<span class="fact">${esc(f)}</span>`:""}</div></div>`);if(save.auto)speak([{text:show(d)+"."}])}}
+  else{G.tries.add(k);G.sel=null;render();const el=document.querySelector(`[data-drop="${d}"]`);if(el){el.classList.add("bad");setTimeout(()=>el.classList.remove("bad"),400)}
+    say(`<span class="h">${G.c.namedrag?`That's not the flag of ${esc(show(k))}.`:`That's not the ${G.c.capdrag?"capital":"flag"} of ${esc(show(d))}.`} Try again: this one won't score now.</span>`)}
 }
 let drag=null;
 document.addEventListener("pointerdown",e=>{const ch=e.target.closest(".flagchip");if(!ch||!G||G.out)return;e.preventDefault();
   drag={k:ch.dataset.flag,x:e.clientX,y:e.clientY,moved:false,ghost:null,over:null}});
 document.addEventListener("pointermove",e=>{if(!drag)return;if(drag.moved)e.preventDefault();
-  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;const g=document.createElement("div");g.className="ghost"+(G.c.capdrag?" t":"");g.innerHTML=G.c.chip(drag.k);document.body.appendChild(g);drag.ghost=g}
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;const g=document.createElement("div");g.className="ghost"+(G.c.capdrag||G.c.textchip?" t":"");g.innerHTML=G.c.chip(drag.k);document.body.appendChild(g);drag.ghost=g}
   if(drag.ghost){drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";
     const t=document.elementFromPoint(e.clientX,e.clientY),d=t&&t.closest("[data-drop]");if(drag.over&&drag.over!==d)drag.over.classList.remove("over");if(d&&!d.classList.contains("f")){d.classList.add("over");drag.over=d}}});
 document.addEventListener("pointerup",e=>{if(!drag)return;const dr=drag;drag=null;if(dr.ghost)dr.ghost.remove();if(dr.over)dr.over.classList.remove("over");
