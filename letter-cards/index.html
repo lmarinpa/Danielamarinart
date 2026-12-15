@@ -146,6 +146,13 @@ nav a{flex:none;color:var(--ink);text-decoration:none;border:2px solid rgba(255,
 nav a:hover{background:rgba(255,255,255,.12)}
 html{scroll-padding-top:72px}
 .lbl{font-family:Fredoka,sans-serif;font-size:22px;margin:30px 0 12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.grp{border-bottom:1px solid rgba(127,140,160,.25)}
+.grp>summary{list-style:none;cursor:pointer;margin:0;padding:16px 0;align-items:center;flex-wrap:nowrap;user-select:none;-webkit-user-select:none}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary small{flex:1;min-width:0;line-height:1.3}
+.grp .chev{flex:none;width:22px;height:22px;margin-left:auto;transition:transform .2s;color:var(--mut)}
+.grp[open] .chev{transform:rotate(180deg)}
+.grp>div{padding-bottom:18px}
 .lbl small{font-family:Nunito,sans-serif;color:var(--mut);font-size:14px}
 .card{position:relative;background:var(--card);color:var(--cink);border:0;border-radius:16px;text-align:left;box-shadow:0 2px 0 rgba(0,0,0,.12),0 12px 24px -10px rgba(0,0,0,.55);transition:transform .18s ease}
 .card:hover{transform:translateY(-4px) rotate(-.6deg)}
@@ -806,10 +813,10 @@ function drawAll(){
   $("nav").innerHTML=GROUPS.map(g=>`<a href="#${g[0]}"><svg class="mi"><use href="#${GICON[g[0]]||g[2]}"/></svg>${g[1]}</a>`).join("");
   $("sections").innerHTML=GROUPS.map(([g,name,suit])=>{const cs=C.filter(c=>c.g===g&&!save.hide[c.id]),deck=g.endsWith("deck");
     const sub=g==="adeck"?"Easy letters ask for more animals, hard letters fewer.":g==="fdeck"?"Easy letters ask for more fruits and veggies, hard letters fewer.":g==="cdeck"?"Name countries that start with each letter. More countries means a bigger ask.":`${cs.length} cards`;
-    return `<section id="${g}"><div class="lbl"><svg class="mi big"><use href="#${GICON[g]||suit}"/></svg>${name} <small>${sub}</small></div><div class="${deck?"deck":"chals"}">${cs.map((c,i)=>{
+    return `<details class="grp" id="${g}"${(save.open||{})[g]?" open":""}><summary class="lbl"><svg class="mi big"><use href="#${GICON[g]||suit}"/></svg>${name} <small>${sub}</small><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="${deck?"deck":"chals"}">${cs.map((c,i)=>{
       const red=i%2?"red":"",best=save[c.id],done=cleared(c)?"done":"";
       if(deck){const[d,k]=diff(c.n);return `<button class="card mini ${done}" data-id="${c.id}" aria-label="${esc(nameOf(c))}"><span class="pip tl ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span><span class="L ${red}">${c.letter.toUpperCase()}</span><span class="dif ${k}">${d}</span></button>`}
-      return `<button class="card chal ${done}" data-id="${c.id}"><span class="pip tl ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span><h3>${esc(nameOf(c))}</h3>${best!=null?`<span class="best">Best: ${Math.min(best,c.n)}/${c.n}</span>`:""}<span class="pip br ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span></button>`}).join("")||`<p class="legend">All hidden.</p>`}</div></section>`}).join("");
+      return `<button class="card chal ${done}" data-id="${c.id}"><span class="pip tl ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span><h3>${esc(nameOf(c))}</h3>${best!=null?`<span class="best">Best: ${Math.min(best,c.n)}/${c.n}</span>`:""}<span class="pip br ${red}"><b>${c.n}</b><svg><use href="#${suit}"/></svg></span></button>`}).join("")||`<p class="legend">All hidden.</p>`}</div></details>`}).join("");
   score();
 }
 const mk=names=>names.map(name=>({name,pts:0,cards:0}));
@@ -1248,7 +1255,7 @@ function mapSVG(c){const M=MAPS[c.mapd];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     s+=`<g class="mt${done?" f":rev?" r":""}${G.hintK===k?" hint":""}" data-drop="${k}">${t[0]?`<path d="${t[0]}"/>`:""}<circle class="hit" cx="${t[1]}" cy="${t[2]}" r="${f(17)}"/><circle class="pin" cx="${t[1]}" cy="${t[2]}" r="${f(done||rev?4:9)}"/>${done||rev?"":`<text x="${t[1]}" y="${(t[2]+3.6*u).toFixed(1)}" font-size="${f(11)}">?</text>`}</g>`}
   for(const k of c.keys){const t=M.t[k];if(G.vals[k]||G.out)s+=`<text class="lab${G.vals[k]?"":" r"}" x="${t[1]}" y="${(t[2]-7*u).toFixed(1)}" font-size="${f(11)}" stroke-width="${f(3)}">${esc(c.capdrag?c.capName(k):show(k))}</text>`}
   return s+"</svg>"}
-function nearPin(x,y){let best=null,bd=46;for(const g of document.querySelectorAll(".wmap .mt:not(.f)")){const r=g.querySelector(".pin").getBoundingClientRect(),dd=Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y);if(dd<bd){bd=dd;best=g}}return best}
+function nearPin(x,y,lim){let best=null,bd=lim||46;for(const g of document.querySelectorAll(".wmap .mt:not(.f)")){const r=g.querySelector(".pin").getBoundingClientRect(),dd=Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y);if(dd<bd){bd=dd;best=g}}return best}
 function place(k,d){
   if(!G||!G.c.drag||G.out||G.vals[d])return;
   G.tries=G.tries||new Set();
@@ -1256,15 +1263,17 @@ function place(k,d){
   else{G.tries.add(k);G.sel=null;render();const el=document.querySelector(`[data-drop="${d}"]`);if(el){el.classList.add("bad");setTimeout(()=>el.classList.remove("bad"),400)}
     say(`<span class="h">${G.c.wrongMsg?esc(G.c.wrongMsg(k,d)):G.c.mapd?(G.c.capdrag?`That's not where ${esc(G.c.capName(k))} is.`:`That spot isn't ${esc(show(k))}.`):G.c.food?`${esc(FOOD[k][0])} isn't from ${esc(show(d))}.`:G.c.ingr?`That's not what's in ${esc(FOOD[k][0])}.`:G.c.namedrag?`That's not the flag of ${esc(show(k))}.`:`That's not the ${G.c.capdrag?"capital":"flag"} of ${esc(show(d))}.`} Try again: this one won't score now.</span>`)}
 }
+document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.grp")){save.open=save.open||{};save.open[d.id]=d.open;store()}},true);
+document.addEventListener("click",e=>{const a=e.target.closest("#nav a");if(!a)return;const d=document.getElementById(a.getAttribute("href").slice(1));if(d&&d.tagName==="DETAILS")d.open=true});
 let drag=null;
 document.addEventListener("pointerdown",e=>{const ch=e.target.closest(".flagchip");if(!ch||!G||G.out)return;e.preventDefault();
   drag={k:ch.dataset.flag,x:e.clientX,y:e.clientY,moved:false,ghost:null,over:null}});
 document.addEventListener("pointermove",e=>{if(!drag)return;if(drag.moved)e.preventDefault();
   if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;const g=document.createElement("div");g.className="ghost"+(G.c.capdrag||G.c.textchip?" t":"");g.innerHTML=G.c.chip(drag.k);document.body.appendChild(g);drag.ghost=g}
   if(drag.ghost){drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";
-    const t=document.elementFromPoint(e.clientX,e.clientY);let d=t&&t.closest("[data-drop]");if(!d&&G.c.mapd)d=nearPin(e.clientX,e.clientY);if(drag.over&&drag.over!==d)drag.over.classList.remove("over");if(d&&!d.classList.contains("f")){d.classList.add("over");drag.over=d}}});
+    const t=document.elementFromPoint(e.clientX,e.clientY);let d=t&&t.closest("[data-drop]");if(G.c.mapd)d=nearPin(e.clientX,e.clientY,28)||d||nearPin(e.clientX,e.clientY);if(drag.over&&drag.over!==d)drag.over.classList.remove("over");if(d&&!d.classList.contains("f")){d.classList.add("over");drag.over=d}}});
 document.addEventListener("pointerup",e=>{if(!drag)return;const dr=drag;drag=null;if(dr.ghost)dr.ghost.remove();if(dr.over)dr.over.classList.remove("over");
-  if(dr.moved){const t=document.elementFromPoint(e.clientX,e.clientY);let d=t&&t.closest("[data-drop]");if((!d||d.classList.contains("f"))&&G.c.mapd)d=nearPin(e.clientX,e.clientY);if(d)place(dr.k,d.dataset.drop)}
+  if(dr.moved){const t=document.elementFromPoint(e.clientX,e.clientY);let d=t&&t.closest("[data-drop]");if(G.c.mapd)d=nearPin(e.clientX,e.clientY,28)||(d&&!d.classList.contains("f")?d:nearPin(e.clientX,e.clientY));if(d)place(dr.k,d.dataset.drop)}
   else{G.sel=G.sel===dr.k?null:dr.k;render()}});
 document.addEventListener("pointercancel",()=>{if(drag&&drag.ghost)drag.ghost.remove();drag=null});
 document.addEventListener("click",e=>{const op=e.target.closest("[data-opt]");if(op&&G&&G.c.quiz)return choose(op.dataset.opt);if(e.target.closest("#qnext"))return qNext();let d=e.target.closest("[data-drop]");if(!d&&G&&G.c.mapd&&G.sel&&e.target.closest(".wmap"))d=nearPin(e.clientX,e.clientY);if(d&&G&&G.c.drag&&G.sel)place(G.sel,d.dataset.drop)});
