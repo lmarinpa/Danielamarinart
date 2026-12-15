@@ -206,7 +206,8 @@ html{scroll-padding-top:72px}
 .more{position:relative}
 .more[open] .moreb{position:absolute;right:0;bottom:56px;background:#fff;border:2px solid #dfe5ee;border-radius:14px;padding:8px;box-shadow:0 10px 24px -8px rgba(0,0,0,.35);z-index:3}.more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}.more summary::-webkit-details-marker{display:none}
 .moreb{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:8px;min-width:240px}
-#addBtn{display:none}#micBtn[hidden]{display:none}
+#addBtn{display:none}
+.ib.mic{flex:none;height:auto;min-height:48px;border-radius:12px}.ib.mic.on{background:var(--red);border-color:var(--red);color:#fff}#micBtn[hidden]{display:none}
 .x{width:44px;height:44px;border-radius:50%;border:0;background:#e6ebf2;font-size:22px;color:var(--cink)}
 .play h2{font-size:clamp(22px,3.2vw,32px)}
 .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 14px;color:#5b6472;font-weight:600}
@@ -304,7 +305,7 @@ html{scroll-padding-top:72px}
       <div class="tstrip" id="tstrip"></div>
       <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts" hidden></span><span class="chip run" id="runChip" hidden></span><span class="chip" id="playChip"></span><span id="timer"></span></div>
       <p class="notes" id="ttsNote" hidden></p>
-      <form class="row" id="f"><input id="in" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="Type or say answers…" aria-label="Your answers"><button type="button" class="btn o" id="micBtn" hidden><svg class="icon"><use href="#mic"/></svg> <span>Speak</span></button><button class="btn" id="addBtn">Add</button></form>
+      <form class="row" id="f"><input id="in" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="Type or say answers…" aria-label="Your answers"><button type="button" class="ib mic" id="micBtn" aria-label="Speak your answers" title="Speak your answers"><svg class="icon"><use href="#mic"/></svg><span hidden></span></button><button class="btn" id="addBtn">Add</button></form>
       <div class="msg" id="msg" aria-live="polite"></div>
       </div>
       <div id="board"></div>
@@ -761,7 +762,7 @@ function speak(lines){
   browserSpeak(lines);
 }
 function stopSpeak(){try{if(tts)tts.stop();if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
-function micUI(){const b=$("micBtn");if(!b)return;b.hidden=!dict;b.classList.toggle("on",listening);b.querySelector("span").textContent=dict?(listening?"Stop":"Speak"):"Mic";
+function micUI(){const b=$("micBtn");if(!b)return;b.classList.toggle("on",listening);b.setAttribute("aria-label",listening?"Stop listening":"Speak your answers");
 }
 let heardAny=false,watch=null;
 function keyboardMic(note){
