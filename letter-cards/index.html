@@ -55,6 +55,7 @@ button{cursor:pointer}
   <symbol id="i-city" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13M13 10h3M13 14h3M7 12h1M7 16h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-cards" viewBox="0 0 24 24"><rect x="7" y="3" width="12" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7v12a2 2 0 0 0 2 2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
   <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-8.5-5.3-8.5-11.2C3.5 6.5 6 4 9 4c1.4 0 2.4.6 3 1.6C12.6 4.6 13.6 4 15 4c3 0 5.5 2.5 5.5 5.8C20.5 15.7 12 21 12 21z"/></symbol>
 </svg>
 
@@ -339,7 +340,7 @@ html{scroll-padding-top:72px}
     <div class="face" id="face" hidden></div>
     <div class="play">
       <div class="top">
-      <div class="thead"><h2 id="pTitle" title="Tap to hear the question"></h2><div class="tact"><button type="button" class="ib gold" id="nextBtn" aria-label="Next card" title="Next card"><svg class="icon"><use href="#i-next"/></svg></button><button class="x" id="close" aria-label="Close">×</button></div></div>
+      <div class="thead"><h2 id="pTitle" title="Tap to hear the question"></h2><div class="tact"><button type="button" class="ib" id="muteBtn" aria-label="Mute card readings" title="Mute"><svg class="icon"><use href="#spk"/></svg></button><button type="button" class="ib gold" id="nextBtn" aria-label="Next card" title="Next card"><svg class="icon"><use href="#i-next"/></svg></button><button class="x" id="close" aria-label="Close">×</button></div></div>
       <div class="tstrip" id="tstrip"></div>
       <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts" hidden></span><span class="chip run" id="runChip" hidden></span><span class="chip" id="playChip"></span><button type="button" class="chip enbtn" id="enBtn" hidden>English</button><span id="timer"></span></div>
       <p class="notes" id="ttsNote" hidden></p>
@@ -856,7 +857,8 @@ function claudeSpeak(t,lines){
     if(code==="rate_limited"){ttsNote("Reading too fast. Wait a moment and try again.");return}
     browserSpeak(lines)});
 }
-function speak(lines){
+function muteUI(){const b=$("muteBtn");if(!b)return;b.innerHTML=`<svg class="icon"><use href="#${save.muted?"i-mute":"spk"}"/></svg>`;b.classList.toggle("on",!!save.muted);b.setAttribute("aria-label",save.muted?"Unmute card readings":"Mute card readings");b.title=save.muted?"Unmute":"Mute"}
+function speak(lines){if(save.muted)return;
   lines=lines.filter(l=>l&&l.text);if(!lines.length)return;
   if(tts)return claudeSpeak(tts,lines);
   browserSpeak(lines);
@@ -1181,6 +1183,7 @@ $("swho").innerHTML=["Dani","Steven","Tony","Sonia","Katie","Dhruvish","Someone 
 $("sform").onsubmit=e=>{e.preventDefault();const t=$("stext").value.trim();if(!t)return;
   const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),card:"suggestion",title:"New subject idea",who:$("swho").value,text:t.slice(0,300),at:Date.now(),site:location.hostname||"claude"};
   save.fbq=save.fbq||[];save.fbq.push(item);store();flushFeedback();$("stext").value="";$("sdone").textContent="Thanks! Your idea was sent."};
+$("muteBtn").onclick=()=>{save.muted=!save.muted;store();muteUI();if(save.muted)stopSpeak();else if(G)speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}])};muteUI();
 $("teamReset").onclick=()=>{for(const t of M().teams){t.pts=0;t.cards=0;t.best=0}M().turn=0;store();score();leagueSoon()};
 $("myCouple").onchange=e=>{save.myCouple=e.target.value;store();score();if(save.mode==="together")leaguePush()};
 $("readQBtn").onclick=()=>{save.readQ=!save.readQ;store();score();if(!save.readQ)stopSpeak();else if(G&&!$("sheet").hidden)speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}])};
