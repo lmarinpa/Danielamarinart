@@ -66,6 +66,10 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .pmode button small{display:block;font-size:12px;font-weight:600;opacity:.8}
 .pmode button.on{background:var(--gold);color:#2a1c00}
 .chip.prac{border-color:#cfc9bc;color:#6b675f}
+.who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.who[hidden]{display:none}
+.who span{font-weight:800;font-size:14px;color:var(--mut);margin-right:4px}
+.who button{min-height:40px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:var(--ink);padding:0 14px;font-weight:800}
+.who button.on{background:#fff;color:#14422f;border-color:#fff}
 .teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
 .team{position:relative;text-align:left;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 14px;color:var(--ink);min-height:44px}
 .team>b{display:block;font:700 34px/1.05 Fredoka,sans-serif}
@@ -132,12 +136,13 @@ html{scroll-padding-top:72px}
   </div>
   <div class="hb"><button class="draw" id="runBtn">Start a run</button><button class="pill" id="drawBtn">Draw a random card</button></div>
 </header>
-<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="friends">With friends</button><button type="button" data-mode="couple">Head to head<small>Dani vs Steven</small></button><button type="button" data-mode="together">Together<small>Dani &amp; Steven</small></button></div>
+<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="friends">In-person Olympics<small>teams in the room</small></button><button type="button" data-mode="couple">Head to head<small>everyone for themselves</small></button><button type="button" data-mode="together">Remote Olympics<small>each couple at home</small></button></div>
+<div class="who" id="who" hidden></div>
 <div class="pmode" role="group" aria-label="Practice or timed"><button type="button" data-play="practice">Practice<small>no timer · not scored</small></button><button type="button" data-play="timed">Timed<small>counts for the score</small></button></div>
 <div class="teams" id="teams" aria-label="Team scores"></div>
 <section class="league" id="league">
-  <div class="lhead"><h2>Couples league</h2><label class="lpick">We are <select id="myCouple" aria-label="Which couple is playing here"></select></label></div>
-  <p class="lnote" id="lnote">Each couple plays in <b>Together</b> mode on their own phone. Your points show up here for everyone.</p>
+  <div class="lhead"><h2>Remote Olympics standings</h2><label class="lpick">We are <select id="myCouple" aria-label="Which couple is playing here"></select></label></div>
+  <p class="lnote" id="lnote">Each couple plays <b>Remote Olympics</b> on their own phone. Your points show up here for everyone.</p>
   <ol class="lrows" id="lrows"></ol>
 </section>
 <p class="stats"><b id="sClr">0</b> cards cleared · best run <b id="sRun">0</b> · <b id="sPlay">0</b> played<span id="sPts" hidden></span></p>
@@ -601,10 +606,13 @@ function drawAll(){
 }
 const mk=names=>names.map(name=>({name,pts:0,cards:0}));
 if(!save.modes)save.modes={friends:{teams:Array.isArray(save.teams)?save.teams:mk(["Dani & Steven","Tony & Sonia","Katie & Dhruvish"]),turn:save.turn||0},couple:{teams:mk(["Dani","Steven"]),turn:0}};
+{const PLAYERS=["Dani","Steven","Tony","Sonia","Katie","Dhruvish"],cm=save.modes.couple;
+  for(const n of PLAYERS)if(!cm.teams.some(t=>t.name===n))cm.teams.push({name:n,pts:0,cards:0,best:0,out:true});}
 if(!save.modes.together)save.modes.together={teams:mk(["Dani & Steven"]),turn:0};
 if(!save.mode)save.mode="friends";
 const M=()=>save.modes[save.mode];
-const team=()=>M().teams[M().turn%M().teams.length];
+const inGame=()=>M().teams.map((t,i)=>[t,i]).filter(([t])=>!t.out);
+const team=()=>{const m=M();if(m.teams[m.turn]&&!m.teams[m.turn].out)return m.teams[m.turn];const a=inGame();if(a.length)m.turn=a[0][1];return m.teams[m.turn]};
 const COUPLES=["Dani & Steven","Tony & Sonia","Katie & Dhruvish"];
 if(!save.myCouple)save.myCouple=COUPLES[0];
 if(!save.dev)save.dev=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
@@ -638,7 +646,7 @@ function loadDB(){const cl=getCL();if(!cl)return;
   cl.use("db").then(d=>{ldb=d;if(!d){$("lnote").textContent="Sign in to Claude to see the couples league.";return}
     const to=setTimeout(()=>{if(!lready)$("lnote").textContent="The league is taking a while to load. Check your connection."},10000);
     try{ldb.collection("league").onSnapshot(snap=>{clearTimeout(to);lrows={};for(const x of snap.docs)lrows[x.id]=x.data();
-        const first=!lready;lready=true;$("lnote").innerHTML="Each couple plays in <b>Together</b> mode on their own phone. Your points show up here for everyone.";leagueUI();score();if(first&&save.mode==="together")leaguePush()},
+        const first=!lready;lready=true;$("lnote").innerHTML="Each couple plays <b>Remote Olympics</b> on their own phone. Your points show up here for everyone.";leagueUI();score();if(first&&save.mode==="together")leaguePush()},
       ()=>{clearTimeout(to);$("lnote").textContent="The league can't load right now."})}catch(e){clearTimeout(to);$("lnote").textContent="The league can't load right now."}
   }).catch(()=>{});
 }
@@ -650,9 +658,11 @@ function teamsUI(){
   $("league").hidden=save.mode!=="together";leagueUI();
   if(save.modes.together.teams[0].name!==save.myCouple)save.modes.together.teams[0].name=save.myCouple;
   document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
-  $("teams").style.gridTemplateColumns=`repeat(${M().teams.length},minmax(0,1fr))`;
-  $("teams").innerHTML=M().teams.map((t,i)=>`<button type="button" class="team${i===M().turn?" on":""}" data-team="${i}">${i===M().turn&&M().teams.length>1?`<span class="now">Playing now</span>`:M().teams.length===1?`<span class="now">Playing together</span>`:""}<span class="tn">${esc(t.name)}</span><b>${t.pts}</b><span class="ts"><span>Cleared</span><b>${t.cards}</b></span><span class="ts"><span>Best round</span><b>${t.best||0}</b></span></button>`).join("");
-  $("tstrip").innerHTML=(save.mode==="together"&&lready?leagueTotals().map(t=>`<span class="tchip${t.name===save.myCouple?" on":""}">${esc(t.name)}: ${t.pts}</span>`):M().teams.map((t,i)=>`<span class="tchip${i===M().turn?" on":""}">${esc(t.name)}: ${t.pts}</span>`)).join("");
+  const act=inGame();team();
+  const w=$("who");w.hidden=save.mode!=="couple";if(save.mode==="couple")w.innerHTML=`<span>Who's playing?</span>`+M().teams.map((t,i)=>`<button type="button" data-who="${i}" class="${t.out?"":"on"}" aria-pressed="${!t.out}">${esc(t.name)}</button>`).join("");
+  $("teams").style.gridTemplateColumns=`repeat(${Math.min(act.length,3)},minmax(0,1fr))`;
+  $("teams").innerHTML=act.map(([t,i])=>`<button type="button" class="team${i===M().turn?" on":""}" data-team="${i}">${i===M().turn&&act.length>1?`<span class="now">Playing now</span>`:act.length===1?`<span class="now">Playing together</span>`:""}<span class="tn">${esc(t.name)}</span><b>${t.pts}</b><span class="ts"><span>Cleared</span><b>${t.cards}</b></span><span class="ts"><span>Best round</span><b>${t.best||0}</b></span></button>`).join("");
+  $("tstrip").innerHTML=(save.mode==="together"&&lready?leagueTotals().map(t=>`<span class="tchip${t.name===save.myCouple?" on":""}">${esc(t.name)}: ${t.pts}</span>`):act.map(([t,i])=>`<span class="tchip${i===M().turn?" on":""}">${esc(t.name)}: ${t.pts}</span>`)).join("");
 }
 function score(){teamsUI();
   const v=visible();$("sPts").textContent=save.pts;$("sClr").textContent=`${v.filter(cleared).length} / ${v.length}`;$("sPlay").textContent=save.played;$("sRun").textContent=save.bestRun||0;
@@ -913,7 +923,7 @@ function reveal(why){
   $("notes").textContent=c.alpha?"Red letters show a few answers you could have used.":(c.notes||"");
   render();learn(c);say(wasRun?endRun(why||"you revealed the answers"):`You found ${G.found.length} of ${c.n}. Scroll down to learn them all.`);
 }
-function nextTeam(){M().turn=(M().turn+1)%M().teams.length;store();score()}
+function nextTeam(){const m=M(),a=inGame();if(!a.length)return;const k=a.findIndex(([,i])=>i===m.turn);m.turn=a[(k+1)%a.length][1];store();score()}
 function next(free){
   if(RUN&&G&&!G.won&&!G.out&&!free){if(RUN.skips<=0)return reveal("no skips left");RUN.skips--}
   if(G&&!G.out&&G.found.length)record();
@@ -1019,7 +1029,7 @@ $("nextBtn").onclick=next;
 $("pTitle").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
-document.addEventListener("click",e=>{const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
+document.addEventListener("click",e=>{const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
 
 $("commentBtn").onclick=commentCard;
 $("teamReset").onclick=()=>{for(const t of M().teams){t.pts=0;t.cards=0;t.best=0}M().turn=0;store();score();leagueSoon()};
