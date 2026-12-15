@@ -121,6 +121,9 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .lrows .nm small{display:block;font-weight:600;font-size:12px;opacity:.8}
 .lrows .pt{font:700 24px Fredoka,sans-serif;white-space:nowrap}
 .stats{margin:0 0 6px;color:var(--mut);font-size:14px}.stats b{color:var(--ink)}
+.suggest summary{cursor:pointer;font-weight:800;min-height:44px;display:inline-flex;align-items:center;color:var(--mut)}
+.sform{display:grid;gap:8px;max-width:520px;margin:4px 0 10px}.sform p{margin:0;color:var(--mut);font-size:14px}.sform label{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.sform input,.sform select{font:inherit;font-size:16px;min-height:44px;border:0;border-radius:10px;padding:0 10px;background:#fff;color:#18202b}.sform .btn{justify-self:start;background:var(--gold);border-color:var(--gold)}.sdone{font-size:14px;color:#9fe0b8}
 .settings{margin:0 0 6px}.settings summary{cursor:pointer;font-weight:800;min-height:44px;display:inline-flex;align-items:center;color:var(--mut)}
 .setb{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
 .league[hidden]{display:none}
@@ -179,6 +182,15 @@ html{scroll-padding-top:72px}
   <ol class="lrows" id="lrows"></ol>
 </section>
 <p class="stats"><span class="st"><svg class="mi"><use href="#i-check"/></svg><b id="sClr">0</b> cleared</span><span class="st"><svg class="mi"><use href="#i-bolt"/></svg>best run <b id="sRun">0</b></span><span class="st"><svg class="mi"><use href="#i-cards"/></svg><b id="sPlay">0</b> played</span><span id="sPts" hidden></span></p>
+<details class="suggest"><summary><svg class="mi"><use href="#i-chat"/></svg>Suggest a subject</summary>
+  <form class="sform" id="sform">
+    <p>What should we add next? Movies, US presidents, dog breeds, Colombian cities…</p>
+    <label>From <select id="swho"></select></label>
+    <input id="stext" maxlength="300" placeholder="Your idea for new cards">
+    <button class="btn sm" id="ssend">Send idea</button>
+    <span class="sdone" id="sdone" aria-live="polite"></span>
+  </form>
+</details>
 <details class="settings"><summary><svg class="mi"><use href="#i-gear"/></svg>Settings</summary>
   <div class="setb">
     <button class="pill" id="readQBtn" aria-pressed="true">Read questions: on</button>
@@ -286,6 +298,12 @@ html{scroll-padding-top:72px}
 .ghost{position:fixed;z-index:20;font-size:44px;pointer-events:none;transform:translate(-50%,-60%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 .free{font-size:14px;color:#5b6472;margin:0 0 12px}
 .helpbtn{border:0;background:none;padding:6px 0;color:#2563eb;font-weight:800;font-size:14px;text-decoration:underline;cursor:pointer}.helptxt{display:block;font-size:14px;color:#5b6472}.helptxt[hidden]{display:none}
+.cform{display:grid;gap:8px;margin:14px 0;padding:12px;border:2px solid #bcd3ff;border-radius:14px;background:#eef4ff}.cform[hidden]{display:none}
+.cform label{font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
+.cform select,.cform textarea{font:inherit;font-size:16px;border:2px solid #c5cfdb;border-radius:10px;padding:8px;background:#fff;color:var(--cink)}
+.cbtns{display:flex;gap:8px}
+.enbtn{background:#fff;cursor:pointer;color:#1d4ed8;border-color:#1d4ed8}
+.slot .en{font-weight:600;opacity:.75}
 .notes{font-size:14px;color:#5b6472;margin-top:12px}
 .icon{width:18px;height:18px;vertical-align:-3px;fill:currentColor}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px}
@@ -323,7 +341,7 @@ html{scroll-padding-top:72px}
       <div class="top">
       <div class="thead"><h2 id="pTitle" title="Tap to hear the question"></h2><div class="tact"><button type="button" class="ib gold" id="nextBtn" aria-label="Next card" title="Next card"><svg class="icon"><use href="#i-next"/></svg></button><button class="x" id="close" aria-label="Close">×</button></div></div>
       <div class="tstrip" id="tstrip"></div>
-      <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts" hidden></span><span class="chip run" id="runChip" hidden></span><span class="chip" id="playChip"></span><span id="timer"></span></div>
+      <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts" hidden></span><span class="chip run" id="runChip" hidden></span><span class="chip" id="playChip"></span><button type="button" class="chip enbtn" id="enBtn" hidden>English</button><span id="timer"></span></div>
       <p class="notes" id="ttsNote" hidden></p>
       <form class="row" id="f"><div class="inwrap"><input id="in" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="Type or say answers…" aria-label="Your answers"><div class="inshow" id="inShow" aria-hidden="true"></div></div><button type="button" class="ib mic" id="micBtn" aria-label="Speak your answers" title="Speak your answers"><svg class="icon"><use href="#mic"/></svg><span hidden></span></button><button class="btn" id="addBtn">Add</button></form>
       <div class="msg" id="msg" aria-live="polite"></div>
@@ -336,16 +354,22 @@ html{scroll-padding-top:72px}
         <button class="ib wide" id="timerBtn" aria-label="Start 2 minute timer" title="Timer"><svg class="icon"><use href="#i-clock"/></svg><span>2:00</span></button>
         <button class="ib" id="pauseBtn" aria-label="Pause timer" title="Pause" hidden><svg class="icon"><use href="#i-pause"/></svg></button>
         <button class="ib" id="readBtn" aria-label="Read the question" title="Read the question"><svg class="icon"><use href="#spk"/></svg></button>
+        <button class="ib" id="commentBtn" aria-label="Comment on this card" title="Comment on this card"><svg class="icon"><use href="#i-chat"/></svg></button>
         <details class="more"><summary class="ib" aria-label="More" title="More"><svg class="icon"><use href="#i-more"/></svg></summary>
           <div class="moreb">
             <button class="btn o sm" id="resetBtn"><svg class="icon"><use href="#i-redo"/></svg> Start this card over</button>
             <button class="btn o sm" id="easyBtn">Too easy: make it harder</button>
             <button class="btn o sm" id="hardBtn">Too hard: make it easier</button>
             <button class="btn o sm" id="hideBtn">Don't show this card again</button>
-            <button class="btn o sm" id="commentBtn" hidden><svg class="icon"><use href="#i-chat"/></svg> Comment on this card</button>
           </div>
         </details>
       </div>
+      <form class="cform" id="cform" hidden>
+        <b>Comment on this card</b>
+        <label>From <select id="cwho"></select></label>
+        <textarea id="ctext" rows="3" maxlength="800" placeholder="What's wrong or what should change? e.g. “Peru's capital is missing” or “too easy”"></textarea>
+        <div class="cbtns"><button class="btn sm" id="csend">Send comment</button><button type="button" class="btn o sm" id="ccancel">Cancel</button></div>
+      </form>
       <div class="notes" id="notes"></div>
       <div class="learn" id="learn"></div>
     </div>
@@ -626,6 +650,28 @@ function pic(p,k){
 }
 function tile(c,k,state,label){const[p,f]=info(c,k);return `<div class="lt ${state}">${pic(p,k)}<b>${esc(label||show(k))}</b>${f?`<span>${esc(f)}</span>`:""}</div>`}
 
+
+/* ---------- English help for the Spanish cards ---------- */
+const kv=str=>Object.fromEntries(str.split(",").map(p=>{const[a,b]=p.split(":");return[norm(a),b]}));
+const ENT={frutas:"10 fruits",verduras:"8 vegetables",dias:"The 7 days of the week",meses:"The 12 months of the year","es-animales":"10 animals","es-az":"An animal for every letter (Spanish names)","es-colanimals":"6 animals from Colombia","es-paises":"10 Latin American countries","es-europa":"8 European countries","es-colores":"10 colors","es-arcoiris":"The 7 colors of the rainbow","es-cuerpo":"8 body parts","es-profesiones":"8 jobs","es-deportes":"6 sports","es-instrumentos":"8 musical instruments","es-cocina":"6 things in the kitchen","es-platos":"6 typical Colombian dishes","es-rimas":"6 Spanish words that rhyme with “corazón”","es-ch":"8 Spanish words that start with “ch”","es-amigo":"6 Latin American slang words for “friend”"};
+const ENW={};
+ENW.dias=kv("lunes:monday,martes:tuesday,miercoles:wednesday,jueves:thursday,viernes:friday,sabado:saturday,domingo:sunday");
+ENW.meses=kv("enero:january,febrero:february,marzo:march,abril:april,mayo:may,junio:june,julio:july,agosto:august,septiembre:september,octubre:october,noviembre:november,diciembre:december");
+ENW.col=kv("rojo:red,azul:blue,verde:green,amarillo:yellow,naranja:orange,anaranjado:orange,morado:purple,violeta:violet,rosado:pink,rosa:pink,negro:black,blanco:white,gris:gray,cafe:brown,marron:brown,celeste:light blue,beige:beige,dorado:gold,plateado:silver,turquesa:turquoise,lila:lilac,fucsia:fuchsia,vinotinto:burgundy,magenta:magenta,anil:indigo,indigo:indigo,crema:cream,ocre:ochre,azul marino:navy,coral:coral,salmon:salmon,mostaza:mustard,caqui:khaki,oliva:olive,granate:maroon,carmesi:crimson");
+ENW["es-cuerpo"]=kv("cabeza:head,ojo:eye,nariz:nose,boca:mouth,oreja:ear,mano:hand,pie:foot,pierna:leg,brazo:arm,diente:tooth,lengua:tongue,corazon:heart,cerebro:brain,pulmon:lung,hueso:bone,labio:lip,pelo:hair,cabello:hair,dedo:finger,una:nail,cuello:neck,espalda:back,pecho:chest,estomago:stomach,barriga:belly,rodilla:knee,codo:elbow,hombro:shoulder,tobillo:ankle,muneca:wrist,cadera:hip,frente:forehead,ceja:eyebrow,pestana:eyelash,mejilla:cheek,barbilla:chin,menton:chin,ombligo:belly button,talon:heel,cintura:waist,garganta:throat,piel:skin,higado:liver,rinon:kidney");
+ENW["es-profesiones"]=kv("medico:doctor,enfermero:nurse,maestro:teacher,profesor:professor,abogado:lawyer,juez:judge,ingeniero:engineer,bombero:firefighter,policia:police officer,cocinero:cook,chef:chef,panadero:baker,carpintero:carpenter,pintor:painter,artista:artist,musico:musician,piloto:pilot,veterinario:vet,dentista:dentist,arquitecto:architect,periodista:journalist,agricultor:farmer,campesino:farmer,mecanico:mechanic,electricista:electrician,plomero:plumber,fontanero:plumber,peluquero:hairdresser,cajero:cashier,contador:accountant,actor:actor,escritor:writer,cantante:singer,cientifico:scientist,astronauta:astronaut,programador:programmer,disenador:designer,fotografo:photographer,cartero:mail carrier,taxista:taxi driver,conductor:driver,secretario:secretary,farmaceuta:pharmacist,psicologo:psychologist,bailarin:dancer,sastre:tailor,costurera:seamstress,zapatero:shoemaker,jardinero:gardener,soldado:soldier,barbero:barber");
+ENW["es-deportes"]=kv("futbol:soccer,baloncesto:basketball,beisbol:baseball,voleibol:volleyball,tenis:tennis,natacion:swimming,ciclismo:cycling,atletismo:track and field,boxeo:boxing,golf:golf,rugby:rugby,hockey:hockey,tejo:tejo,patinaje:skating,gimnasia:gymnastics,esqui:skiing,surf:surfing,karate:karate,judo:judo,lucha:wrestling,esgrima:fencing,remo:rowing,bolos:bowling,tenis de mesa:table tennis,ping pong:ping pong,badminton:badminton,ajedrez:chess,escalada:climbing,equitacion:horseback riding,softbol:softball,criquet:cricket,microfutbol:futsal,ultimate:ultimate frisbee");
+ENW["es-instrumentos"]=kv("guitarra:guitar,piano:piano,violin:violin,bateria:drums,tambor:drum,flauta:flute,trompeta:trumpet,saxofon:saxophone,arpa:harp,acordeon:accordion,maracas:maracas,cuatro:cuatro,tiple:tiple,bandola:bandola,gaita:gaita flute,marimba:marimba,charango:charango,quena:quena,violonchelo:cello,chelo:cello,clarinete:clarinet,bajo:bass,ukelele:ukulele,guacharaca:guacharaca,xilofono:xylophone,armonica:harmonica,trombon:trombone,tuba:tuba,timbales:timbales,bongo:bongos,guiro:guiro,cajon:cajon,caja vallenata:vallenato drum");
+ENW["es-cocina"]=kv("olla:pot,sarten:frying pan,cuchara:spoon,tenedor:fork,cuchillo:knife,plato:plate,vaso:glass,taza:cup,pocillo:cup,nevera:fridge,estufa:stove,horno:oven,licuadora:blender,microondas:microwave,tostadora:toaster,cafetera:coffee maker,colador:strainer,rallador:grater,tabla:cutting board,delantal:apron,servilleta:napkin,mantel:tablecloth,jarra:pitcher,cucharon:ladle,espatula:spatula,molinillo:whisk,olla a presion:pressure cooker,batidora:mixer,lavaplatos:dishwasher,grifo:faucet,budare:griddle");
+function enOf(c,k){const id=c.id;
+  if(id==="frutas"||id==="verduras")return ESMAP[k];
+  if(id==="es-animales"||id==="es-colanimals"||id==="es-az")return AES[k];
+  if(id==="es-paises"||id==="es-europa")return PES[k]&&cap(PES[k]);
+  if(id==="es-colores"||id==="es-arcoiris")return ENW.col[k];
+  return(ENW[id]||{})[k];}
+const enOn=c=>!!(c&&c.es&&save.esEnglish);
+const EN2={};
+function fromEnglish(c,v){if(!c.es||c.alpha)return null;if(!EN2[c.id]){const m={};for(const k of c.ans){const e=enOf(c,k);if(e)m[norm(e)]??=k}EN2[c.id]=m}return EN2[c.id][v]||null}
 /* ---------- saved progress ---------- */
 let save={};try{save=JSON.parse(localStorage.getItem("letterCards2")||"{}")}catch(e){}
 save.adj=save.adj||{};save.hide=save.hide||{};save.pts=save.pts||0;save.played=save.played||0;if(save.auto==null)save.auto=true;if(save.readQ==null)save.readQ=true;
@@ -636,13 +682,14 @@ const maxN=c=>c.alpha||c.quiz?c.n:new Set(c.ans).size;
 function applyN(c){if(c.alpha||c.quiz)return;c.n=Math.max(1,Math.min(maxN(c),c.base+(save.adj[c.id]||0)))}
 for(const c of C){c.base=c.n;applyN(c)}
 function titleOf(c){const n=c.n,L=c.letter?c.letter.toUpperCase():"";
+  if(enOn(c)&&ENT[c.id])return ENT[c.id].replace(/^\d+/,n);
   if(c.g==="adeck")return `${n} animal${n>1?"s":""} that start${n>1?"":"s"} with ${L}`;
   if(c.g==="cdeck")return `${n} countr${n>1?"ies":"y"} that start${n>1?"":"s"} with ${L}`;
   if(c.g==="fdeck")return `${n} fruit${n>1?"s or veggies":" or veggie"} that start${n>1?"":"s"} with ${L}`;
   if(c.es&&!/^\d/.test(c.t)&&c.n<c.base)return `${n} de ${c.t.replace(/^(Los|Las) /,m=>m.toLowerCase())}`;
   if(!/^\d/.test(c.t)&&c.n<c.base)return `${n} of ${c.t.replace(/^(All|The) /,"the ")}`;
   return c.t.replace(/^\d+/,n)}
-const nameOf=c=>{const t=titleOf(c);return (c.verb?c.verb+" ":c.es?"Nombra ":"Name ")+t.charAt(0).toLowerCase()+t.slice(1)};
+const nameOf=c=>{const t=titleOf(c);return (c.verb?c.verb+" ":c.es&&!enOn(c)?"Nombra ":"Name ")+t.charAt(0).toLowerCase()+t.slice(1)};
 const visible=()=>C.filter(c=>!save.hide[c.id]);
 const cleared=c=>save[c.id]>=c.n;
 const langOf=c=>c.es||c.id==="colfruits"?"es":"en";
@@ -665,6 +712,8 @@ if(!save.modes)save.modes={friends:{teams:Array.isArray(save.teams)?save.teams:m
 if(!save.modes.together)save.modes.together={teams:mk(["Dani & Steven"]),turn:0};
 if(!save.modes.practice)save.modes.practice={teams:mk(["Practice"]),turn:0};
 if(!save.mode)save.mode="together";
+/* one-time reset requested by Dani: clear Dani & Steven's scores */
+if(!save.resetDS1){for(const md of Object.values(save.modes))for(const t of md.teams)if(["Dani & Steven","Dani","Steven"].includes(t.name)){t.pts=0;t.cards=0;t.best=0}save.resetDS1=true;try{localStorage.setItem("letterCards2",JSON.stringify(save))}catch(e){}}
 const M=()=>save.modes[save.mode];
 const inGame=()=>M().teams.map((t,i)=>[t,i]).filter(([t])=>!t.out);
 const team=()=>{const m=M();if(m.teams[m.turn]&&!m.teams[m.turn].out)return m.teams[m.turn];const a=inGame();if(a.length)m.turn=a[0][1];return m.teams[m.turn]};
@@ -692,25 +741,37 @@ function leaguePush(){
 }
 function leagueSoon(){if(save.mode!=="together")return;clearTimeout(ltimer);ltimer=setTimeout(leaguePush,1200)}
 let cmts=null;
-function loadComments(){const cl=getCL();if(!cl)return;cl.use("comments").then(c=>{cmts=c;$("commentBtn").hidden=!c}).catch(()=>{})}
+function loadComments(){const cl=getCL();if(!cl)return;cl.use("comments").then(c=>{cmts=c}).catch(()=>{})}
 function commentCard(){
-  if(!cmts||!G)return;const id=G.c.id;$("close").click();
-  const el=document.querySelector(`[data-id="${id}"]`);if(!el)return;
-  el.scrollIntoView({block:"center"});
-  cmts.openComposer({element:el}).then(r=>{if(!r||!r.opened){const b=$("commentBtn");}}).catch(e=>{if(e&&e.code==="unavailable"){cmts=null;$("commentBtn").hidden=true}});
+  if(!G)return;document.querySelector(".more").open=false;const f=$("cform");
+  const names=["Dani","Steven","Tony","Sonia","Katie","Dhruvish","Someone else"];
+  $("cwho").innerHTML=names.map(n=>`<option${n===save.cwho?" selected":""}>${esc(n)}</option>`).join("");
+  f.hidden=false;$("ctext").value="";f.scrollIntoView({block:"center"});setTimeout(()=>$("ctext").focus(),50);
+}
+function fbSend(item){
+  if(ldb)return Promise.resolve(ldb.doc("feedback/"+item.id).set(item));
+  if(FB_URL&&location.protocol.startsWith("http"))return fetch(FB_URL+"/feedback/"+item.id+".json",{method:"PUT",body:JSON.stringify(item)}).then(r=>{if(!r.ok)throw r.status});
+  return Promise.reject("offline");
+}
+function flushFeedback(){const q=save.fbq||[];if(!q.length)return;const item=q[0];fbSend(item).then(()=>{save.fbq.shift();store();flushFeedback()}).catch(()=>{})}
+function sendComment(){
+  const text=$("ctext").value.trim();if(!text)return;save.cwho=$("cwho").value;
+  const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),card:G.c.id,title:nameOf(G.c),who:save.cwho,text:text.slice(0,800),at:Date.now(),site:location.hostname||"claude"};
+  save.fbq=save.fbq||[];save.fbq.push(item);store();$("cform").hidden=true;
+  say(`<span class="e">Thanks, ${esc(save.cwho)}! Your comment was saved.</span>`);flushFeedback();
 }
 const FB_URL=""; // Firebase Realtime Database link, e.g. https://winter-olympics-xxxx-default-rtdb.firebaseio.com
 let fbOn=false;
 const LNOTE="Each couple plays <b>Remote Olympics</b> on their own phone. Everyone sees these scores live.";
 function fbPull(){return fetch(FB_URL+"/league.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
-  lrows=d&&typeof d==="object"?d:{};const first=!lready;lready=true;$("lnote").innerHTML=LNOTE;leagueUI();score();if(first&&save.mode==="together")leaguePush()})
+  lrows=d&&typeof d==="object"?d:{};const first=!lready;lready=true;flushFeedback();$("lnote").innerHTML=LNOTE;leagueUI();score();if(first)leaguePush()})
   .catch(()=>{$("lnote").textContent="Can't reach the online scoreboard right now. Your scores are kept and will sync when it's back."})}
 function fbStart(){if(fbOn||!FB_URL)return;fbOn=true;$("lnote").textContent="Loading the scoreboard…";fbPull();setInterval(()=>{if(!document.hidden)fbPull()},8000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)fbPull()})}
 function loadDB(){const cl=getCL();if(!cl)return;
   cl.use("db").then(d=>{ldb=d;if(!d){$("lnote").textContent="Sign in to Claude to see the couples league.";return}
     const to=setTimeout(()=>{if(!lready)$("lnote").textContent="The league is taking a while to load. Check your connection."},10000);
     try{ldb.collection("league").onSnapshot(snap=>{clearTimeout(to);lrows={};for(const x of snap.docs)lrows[x.id]=x.data();
-        const first=!lready;lready=true;$("lnote").innerHTML="Each couple plays <b>Remote Olympics</b> on their own phone. Your points show up here for everyone.";leagueUI();score();if(first&&save.mode==="together")leaguePush()},
+        const first=!lready;lready=true;flushFeedback();$("lnote").innerHTML="Each couple plays <b>Remote Olympics</b> on their own phone. Your points show up here for everyone.";leagueUI();score();if(first)leaguePush()},
       ()=>{clearTimeout(to);$("lnote").textContent="The league can't load right now."})}catch(e){clearTimeout(to);$("lnote").textContent="The league can't load right now."}
   }).catch(()=>{});
 }
@@ -819,7 +880,7 @@ function micClick(){
   say("Listening… say your answers. You can say several at once.");
   watch=setTimeout(()=>{if(!heardAny&&listening)say("I'm not hearing anything yet. Speak a little louder, or tap Stop and use the microphone on your keyboard.")},7000);
 }
-const CMDS=[[/^(next card|next|new card|siguiente|otra carta|otra|skip|saltar)$/,()=>next()],[/^(hint|clue|pista|ayuda)$/,()=>hint()],[/^(give up|i give up|reveal|show answers|answers|me rindo|respuestas)$/,()=>{if(!G.out)reveal()}],[/^(repeat|read|read card|again|repite|repetir|lee)$/,()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}])],[/^(start over|restart|reset|empezar de nuevo)$/,()=>{save.played--;open(G.c.id)}]];
+const CMDS=[[/^(next card|next|new card|siguiente|otra carta|otra|skip|saltar)$/,()=>next()],[/^(hint|clue|pista|ayuda)$/,()=>hint()],[/^(give up|i give up|reveal|show answers|answers|me rindo|respuestas)$/,()=>{if(!G.out)reveal()}],[/^(repeat|read|read card|again|repite|repetir|lee)$/,()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}])],[/^(start over|restart|reset|empezar de nuevo)$/,()=>{save.played--;open(G.c.id)}]];
 function command(text){
   const v=norm(text);if(!v)return true;const w=v.split(" ");
   for(let k=Math.min(3,w.length);k>0;k--){const tail=w.slice(-k).join(" ");const hit=CMDS.find(([re])=>re.test(tail));
@@ -852,7 +913,7 @@ function endRun(why){if(!RUN)return;stopTimer();if(why!=="time ran out")$("timer
   return `<div class="over"><div class="ot"><span class="ob">${n}</span><div><b>${esc(head)}</b><span>${n===1?"card":"cards"} cleared in a row${rec?" · new best!":` · best run ${save.bestRun}`}</span></div></div><button class="btn gold sm" id="newRun">Start a new run</button></div>`}
 function open(id){
   const c=C.find(x=>x.id===id);G={c,found:[],yel:[],out:false,pend:null,vals:{},won:false,scored:new Set(),order:c.keys?c.keys.slice().sort(()=>Math.random()-.5):[],dorder:c.keys?(c.namedrag?c.keys.slice().sort(()=>Math.random()-.5):c.keys):[],sel:null,hintK:null};
-  document.querySelector(".more").open=false;
+  document.querySelector(".more").open=false;$("cform").hidden=true;
   $("f").hidden=false;$("micTip").hidden=false;
   if(c.quiz){const pool=QB[c.quiz].slice().sort(()=>Math.random()-.5).slice(0,c.n);
     G.qs=pool.map(q=>{const set=QSET[c.quiz],wrong=set.map(x=>QLAB[x]).filter(x=>x!==q.a).sort(()=>Math.random()-.5).slice(0,3);return{...q,opts:[q.a,...wrong].sort(()=>Math.random()-.5)}});
@@ -861,13 +922,13 @@ function open(id){
   stopTimer();$("timer").textContent="";
   const s=suitOf(c.g),pip=`<b>${c.n}</b><svg><use href="#${s}"/></svg>`;
   $("face").innerHTML=`<span class="pip tl red">${pip}</span>${c.letter?`<span class="L red">${c.letter.toUpperCase()}</span>`:`<svg class="big red"><use href="#${s}"/></svg>`}<span class="pip br red">${pip}</span>`;
-  $("pTitle").textContent=nameOf(c);clearTimeout(idle);{const i=$("in");i.value="";used=0;showIn()}
+  $("pTitle").textContent=nameOf(c);{const b=$("enBtn");b.hidden=!c.es;b.textContent=save.esEnglish?"Español":"English";b.setAttribute("aria-label",save.esEnglish?"Show this card in Spanish":"Show this card in English")}clearTimeout(idle);{const i=$("in");i.value="";used=0;showIn()}
   $("notes").textContent="";$("learn").innerHTML="";$("msg").textContent="";render();score();$("sheet").hidden=false;
   $("easyBtn").disabled=$("hardBtn").disabled=!!(c.alpha||c.quiz);
   $("sheet").scrollTop=0;
   runUI();if(scored())startTimer(runSecs(c));
   pendingSpeech=null;ttsNote("");
-  if(save.readQ)speak([...(M().teams.length>1&&save.mode!=="practice"?[{text:team().name.replace("&","and")+", your turn."}]:[]),{text:nameOf(c)+".",lang:c.es?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
+  if(save.readQ)speak([...(M().teams.length>1&&save.mode!=="practice"?[{text:team().name.replace("&","and")+", your turn."}]:[]),{text:nameOf(c)+".",lang:c.es&&!enOn(c)?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
   const f=$("board").querySelector("input");if(f&&matchMedia("(hover:hover)").matches)f.focus();
 }
 const letters=c=>c.pairs?c.keys:L26.filter(l=>!c.skip.includes(l));
@@ -893,7 +954,7 @@ function render(){
     G.found=letters(c).filter(l=>["f","y"].includes(alphaState(l,G.vals[l]||"")));
   }else{
     const sl=[];for(let i=0;i<c.n;i++){const f=G.found[i],k=i-G.found.length;
-      sl.push(f?`<div class="slot ${G.yel.includes(f)?"y":"f"}">${esc(show(f))}</div>`:G.out&&G.miss[k]?`<div class="slot r">${esc(show(G.miss[k]))}</div>`:`<div class="slot">${i+1}</div>`)}
+      sl.push(f?`<div class="slot ${G.yel.includes(f)?"y":"f"}">${esc(show(f))}${enOn(c)&&enOf(c,f)?`<small class="en"> · ${esc(enOf(c,f))}</small>`:""}</div>`:G.out&&G.miss[k]?`<div class="slot r">${esc(show(G.miss[k]))}${enOn(c)&&enOf(c,G.miss[k])?`<small class="en"> · ${esc(enOf(c,G.miss[k]))}</small>`:""}</div>`:`<div class="slot">${i+1}</div>`)}
     b.innerHTML=`<div class="slots">${sl.join("")}</div>`;
   }
   micUI();
@@ -902,7 +963,7 @@ function render(){
 }
 const say=h=>$("msg").innerHTML=h;
 function lookup(c,v){if(c.strip)v=v.replace(new RegExp(" "+c.strip+"$"),"");if(c.prefix&&v[0]!==c.prefix)return null;
-  return c.m.get(v)||(v.endsWith("s")&&c.m.get(v.slice(0,-1)))||(v.endsWith("es")&&c.m.get(v.slice(0,-2)))||(c.rule&&c.rule(v)?v:null)}
+  return c.m.get(v)||(v.endsWith("s")&&c.m.get(v.slice(0,-1)))||(v.endsWith("es")&&c.m.get(v.slice(0,-2)))||fromEnglish(c,v)||(v.endsWith("s")&&fromEnglish(c,v.slice(0,-1)))||(c.rule&&c.rule(v)?v:null)}
 function submit(raw){
   const c=G.c;let v=norm(raw);if(!v)return;
   if(c.strip)v=v.replace(new RegExp(" "+c.strip+"$"),"");
@@ -1108,16 +1169,21 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)
 $("hintBtn").onclick=hint;$("revealBtn").onclick=()=>reveal();$("timerBtn").onclick=()=>startTimer();$("pauseBtn").onclick=pauseTimer;
 $("resetBtn").onclick=()=>{save.played--;open(G.c.id)};
 $("nextBtn").onclick=next;
-$("pTitle").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
-$("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}]);
+$("pTitle").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
+$("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
 document.addEventListener("click",e=>{const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
 
-$("commentBtn").onclick=commentCard;
+$("commentBtn").onclick=commentCard;$("cform").onsubmit=e=>{e.preventDefault();sendComment()};$("ccancel").onclick=()=>{$("cform").hidden=true};
 document.addEventListener("click",e=>{if(e.target.closest("#sndHelp")){const t=document.querySelector("#ttsNote .helptxt");if(t)t.hidden=!t.hidden}});
+$("enBtn").onclick=()=>{save.esEnglish=!save.esEnglish;store();const c=G.c;$("pTitle").textContent=nameOf(c);const b=$("enBtn");b.textContent=save.esEnglish?"Español":"English";render();drawAll();if(save.esEnglish&&["es-rimas","es-ch","es-amigo","es-az"].includes(c.id))say(`<span class="m">This one is a Spanish word game, so the answers stay in Spanish.</span>`);else if(save.esEnglish)say(`<span class="e">English is on: you can answer in English too.</span>`)};
+$("swho").innerHTML=["Dani","Steven","Tony","Sonia","Katie","Dhruvish","Someone else"].map(n=>`<option>${n}</option>`).join("");
+$("sform").onsubmit=e=>{e.preventDefault();const t=$("stext").value.trim();if(!t)return;
+  const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),card:"suggestion",title:"New subject idea",who:$("swho").value,text:t.slice(0,300),at:Date.now(),site:location.hostname||"claude"};
+  save.fbq=save.fbq||[];save.fbq.push(item);store();flushFeedback();$("stext").value="";$("sdone").textContent="Thanks! Your idea was sent."};
 $("teamReset").onclick=()=>{for(const t of M().teams){t.pts=0;t.cards=0;t.best=0}M().turn=0;store();score();leagueSoon()};
 $("myCouple").onchange=e=>{save.myCouple=e.target.value;store();score();if(save.mode==="together")leaguePush()};
-$("readQBtn").onclick=()=>{save.readQ=!save.readQ;store();score();if(!save.readQ)stopSpeak();else if(G&&!$("sheet").hidden)speak([{text:nameOf(G.c)+".",lang:G.c.es?"es":"en"}])};
+$("readQBtn").onclick=()=>{save.readQ=!save.readQ;store();score();if(!save.readQ)stopSpeak();else if(G&&!$("sheet").hidden)speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}])};
 $("autoBtn").onclick=()=>{save.auto=!save.auto;store();score();if(!save.auto)stopSpeak()};
 $("voiceSel").onchange=e=>{save.voice=e.target.value;store();speak([{text:"Hi! This is how I sound. Name 8 animals that start with G."}])};
 $("unhide").onclick=()=>{save.hide={};store();drawAll()};
