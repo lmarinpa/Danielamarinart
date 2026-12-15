@@ -1006,7 +1006,7 @@ function sendComment(){
   save.fbq=save.fbq||[];save.fbq.push(item);store();$("cform").hidden=true;
   say(`<span class="e">Thanks, ${esc(save.cwho)}! Your comment was saved.</span>`);flushFeedback();
 }
-const FB_URL=""; // Firebase Realtime Database link, e.g. https://winter-olympics-xxxx-default-rtdb.firebaseio.com
+const FB_URL="https://olympics-512b6-default-rtdb.firebaseio.com";
 let fbOn=false;
 const LNOTE="Each couple plays <b>Remote Olympics</b> on their own phone. Everyone sees these scores live.";
 function fbPull(){return fetch(FB_URL+"/league.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
