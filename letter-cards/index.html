@@ -73,8 +73,9 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .score b{display:block;font:700 26px/1.1 Fredoka,sans-serif;white-space:nowrap}
 .score span{font-size:13px;color:var(--mut)}
 .vsel{display:inline-flex;align-items:center;gap:8px}.vsel[hidden]{display:none}.vsel select{font:inherit;font-size:16px;max-width:190px;min-height:36px;border-radius:10px;border:0;padding:0 8px;background:#fff;color:#1d1d1f}
-.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,560px);background:rgba(0,0,0,.18);border-radius:16px;padding:4px;gap:4px;margin:0 0 10px;max-width:100%}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,560px);background:rgba(0,0,0,.18);border-radius:16px;padding:4px;gap:4px;margin:0 0 10px;max-width:100%}
 .modes button{min-height:48px;border:0;border-radius:12px;padding:4px 8px;line-height:1.2;background:transparent;color:var(--ink);font-weight:800;font-size:15px}
+@media(max-width:600px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .modes button small{display:block;font-size:12px;font-weight:600;opacity:.8}
 .modes button.on{background:#fff;color:#1e3a5f}
 .pmode{display:grid;grid-template-columns:1fr 1fr;width:min(100%,560px);gap:4px;background:rgba(0,0,0,.18);border-radius:16px;padding:4px;margin:0 0 10px}
@@ -86,6 +87,7 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .who span{font-weight:800;font-size:14px;color:var(--mut);margin-right:4px}
 .who button{min-height:40px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:var(--ink);padding:0 14px;font-weight:800}
 .who button.on{background:#fff;color:#1e3a5f;border-color:#fff}
+.teams[hidden],.tstrip[hidden]{display:none}
 .teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
 .team{position:relative;overflow:hidden;padding-top:16px!important;text-align:left;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 14px;color:var(--ink);min-height:44px}
 .team>b{display:block;font:700 34px/1.05 Fredoka,sans-serif}
@@ -163,9 +165,9 @@ html{scroll-padding-top:72px}
   </div>
   <div class="hb"><button class="draw" id="runBtn"><svg class="mi"><use href="#i-bolt"/></svg>Start a run</button><button class="pill" id="drawBtn"><svg class="mi"><use href="#i-shuffle"/></svg>Draw a random card</button></div>
 </header>
-<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="together"><svg class="mi mtop"><use href="#i-home"/></svg>Remote Olympics<small>each couple at home</small></button><button type="button" data-mode="couple"><svg class="mi mtop"><use href="#i-vs"/></svg>Head to head<small>everyone for themselves</small></button><button type="button" data-mode="friends"><svg class="mi mtop"><use href="#i-group"/></svg>In-person Olympics<small>all together</small></button></div>
+<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="together"><svg class="mi mtop"><use href="#i-home"/></svg>Remote Olympics<small>each couple at home · timed</small></button><button type="button" data-mode="couple"><svg class="mi mtop"><use href="#i-vs"/></svg>Head to head<small>everyone for themselves · timed</small></button><button type="button" data-mode="friends"><svg class="mi mtop"><use href="#i-group"/></svg>In-person Olympics<small>all together · timed</small></button><button type="button" data-mode="practice"><svg class="mi mtop"><use href="#i-book"/></svg>Practice<small>no timer · not scored</small></button></div>
 <div class="who" id="who" hidden></div>
-<div class="pmode" role="group" aria-label="Practice or timed"><button type="button" data-play="practice"><svg class="mi"><use href="#i-book"/></svg>Practice<small>no timer · not scored</small></button><button type="button" data-play="timed"><svg class="mi"><use href="#i-clock"/></svg>Timed<small>counts for the score</small></button></div>
+
 <div class="teams" id="teams" aria-label="Team scores"></div>
 <section class="league" id="league">
   <div class="lhead"><h2><svg class="mi"><use href="#i-trophy"/></svg>Remote Olympics standings</h2><label class="lpick">We are <select id="myCouple" aria-label="Which couple is playing here"></select></label></div>
@@ -657,6 +659,7 @@ if(!save.modes)save.modes={friends:{teams:Array.isArray(save.teams)?save.teams:m
 {const PLAYERS=["Dani","Steven","Tony","Sonia","Katie","Dhruvish"],cm=save.modes.couple;
   for(const n of PLAYERS)if(!cm.teams.some(t=>t.name===n))cm.teams.push({name:n,pts:0,cards:0,best:0,out:true});}
 if(!save.modes.together)save.modes.together={teams:mk(["Dani & Steven"]),turn:0};
+if(!save.modes.practice)save.modes.practice={teams:mk(["Practice"]),turn:0};
 if(!save.mode)save.mode="together";
 const M=()=>save.modes[save.mode];
 const inGame=()=>M().teams.map((t,i)=>[t,i]).filter(([t])=>!t.out);
@@ -708,18 +711,18 @@ function loadDB(){const cl=getCL();if(!cl)return;
   }).catch(()=>{});
 }
 if(!save.play)save.play="timed";
-const scored=()=>!!RUN||save.play==="timed";
+const scored=()=>!!RUN||save.mode!=="practice";
 const PCOL={dani:"#ff6b9a",steven:"#3fa7ff",tony:"#ff9f1c",sonia:"#9b5de5",katie:"#2ec4b6",dhruvish:"#f9c80e"};
 const colorsOf=name=>String(name).split(/\s*&\s*/).map(n=>PCOL[norm(n)]||"#8a95a5");
 const flagBox=(name,cls="fl")=>{const c=colorsOf(name);return `<span class="${cls}" style="background:${c.length>1?`linear-gradient(90deg,${c[0]} 50%,${c[1]} 50%)`:c[0]}" aria-hidden="true"></span>`};
 function teamsUI(){
-  document.querySelectorAll("[data-play]").forEach(b=>{const on=b.dataset.play===save.play;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   const pc=$("playChip");if(pc){pc.textContent=RUN?"Run":scored()?"Timed · counts":"Practice";pc.classList.toggle("prac",!scored())}
   $("league").hidden=save.mode!=="together";leagueUI();
   if(save.modes.together.teams[0].name!==save.myCouple)save.modes.together.teams[0].name=save.myCouple;
   document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   const act=inGame();team();
   const w=$("who");w.hidden=save.mode!=="couple";if(save.mode==="couple")w.innerHTML=`<span>Who's playing?</span>`+M().teams.map((t,i)=>`<button type="button" data-who="${i}" class="${t.out?"":"on"}" aria-pressed="${!t.out}">${flagBox(t.name)}${esc(t.name)}</button>`).join("");
+  $("teams").hidden=save.mode==="practice";$("tstrip").hidden=save.mode==="practice";
   $("teams").style.gridTemplateColumns=`repeat(${Math.min(act.length,3)},minmax(0,1fr))`;
   $("teams").innerHTML=act.map(([t,i])=>`<button type="button" class="team${i===M().turn?" on":""}" data-team="${i}">${i===M().turn&&act.length>1?`<span class="now">Playing now</span>`:act.length===1?`<span class="now">Playing together</span>`:""}<span class="tband" style="background:${colorsOf(t.name).length>1?`linear-gradient(90deg,${colorsOf(t.name)[0]} 50%,${colorsOf(t.name)[1]} 50%)`:colorsOf(t.name)[0]}"></span><span class="tn">${flagBox(t.name)}${esc(t.name)}</span><b>${t.pts}</b><span class="ts"><span>Cleared</span><b>${t.cards}</b></span><span class="ts"><span>Best round</span><b>${t.best||0}</b></span></button>`).join("");
   $("tstrip").innerHTML=(save.mode==="together"&&lready?leagueTotals().map(t=>`<span class="tchip${t.name===save.myCouple?" on":""}">${flagBox(t.name)}${esc(t.name)}: ${t.pts}</span>`):act.map(([t,i])=>`<span class="tchip${i===M().turn?" on":""}">${flagBox(t.name)}${esc(t.name)}: ${t.pts}</span>`)).join("");
@@ -860,7 +863,7 @@ function open(id){
   $("sheet").scrollTop=0;
   runUI();if(scored())startTimer(runSecs(c));
   pendingSpeech=null;ttsNote("");
-  if(save.readQ)speak([...(M().teams.length>1?[{text:team().name.replace("&","and")+", your turn."}]:[]),{text:nameOf(c)+".",lang:c.es?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
+  if(save.readQ)speak([...(M().teams.length>1&&save.mode!=="practice"?[{text:team().name.replace("&","and")+", your turn."}]:[]),{text:nameOf(c)+".",lang:c.es?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
   const f=$("board").querySelector("input");if(f&&matchMedia("(hover:hover)").matches)f.focus();
 }
 const letters=c=>c.pairs?c.keys:L26.filter(l=>!c.skip.includes(l));
