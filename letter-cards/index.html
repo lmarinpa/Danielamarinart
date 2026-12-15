@@ -1004,8 +1004,15 @@ function showHit(name){
   say(`<div style="display:flex;align-items:center">${pic(p,name)}<div><span class="e">Yes! ${esc(show(name))}${scored()?" · +1":""}</span>${f?`<span class="fact">${esc(f)}</span>`:""}</div></div>`);
   if(save.auto&&!micFocus())speak([{text:show(name)+".",lang:langOf(G.c)}]);
 }
-function accept(name,yel){
+function accept(name,yel){const p0=save.pts,tk=!!tick;
   G.found.push(name);if(yel)G.yel.push(name);G.pend=null;gain(1);render();showHit(name);won();
+  if(yel){G.undo={name,pts:save.pts-p0,cleared:G.won,ticking:tk};$("msg").insertAdjacentHTML("beforeend",`<button class="btn o sm" id="undoKeep">↩ Undo</button>`)}
+}
+function undoKeep(){const u=G&&G.undo;if(!u)return;G.undo=null;const n=u.name;
+  G.found=G.found.filter(x=>x!==n);G.yel=G.yel.filter(x=>x!==n);
+  if(u.cleared){G.won=false;clearTimeout(auto);if(RUN){RUN.streak=Math.max(0,RUN.streak-1);runUI()}if(scored()){const t=team();t.cards=Math.max(0,(t.cards||0)-1)}if(u.ticking&&tLeft>0){tick=setInterval(tStep,1000);timerUI()}}
+  if(u.pts&&scored()){save.pts-=u.pts;team().pts-=u.pts}store();score();leagueSoon();
+  render();say(`<span class="m">Took back “${esc(cap(n))}.”</span>`)
 
 }
 function wonTeam(){if(!scored())return;team().cards++;store();score();leagueSoon()}
@@ -1099,6 +1106,7 @@ document.addEventListener("click",e=>{
   const c=e.target.closest("[data-id]");if(c)return open(c.dataset.id);
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="keep"&&G.pend)accept(G.pend,true);
+  if(b.id==="undoKeep")undoKeep();
   if(b.id==="micBtn")micClick();
   if(b.id==="readAns")readAnswers();
   if(b.id==="nx2")next();
