@@ -178,6 +178,7 @@ html{scroll-padding-top:72px}
 .cbar{display:flex;align-items:center;gap:8px;background:var(--felt);margin:0 -26px;padding:10px 14px;border-radius:20px 20px 0 0}
 .cbar .tchip{background:rgba(255,255,255,.14);border:0;color:#fff;padding:3px 9px}.cbar .tchip.on{background:#fff;color:#1d2533}
 .cbar #timer{flex:none;background:#facc15;color:#1d2533;border-radius:999px;padding:3px 10px;font-weight:800;font-size:14px;white-space:nowrap}.cbar #timer:empty{display:none}
+.cbar #timer.low{background:#ef4444;color:#fff}.cbar #timer.blink{animation:tblink 1s steps(1) infinite}@keyframes tblink{50%{opacity:.25}}
 .cbar #close{flex:none;width:38px;height:38px;background:rgba(255,255,255,.18);color:#fff}
 .sk{width:15px;height:15px;margin-right:4px;vertical-align:-2px}#nextBtn{background:var(--felt);border-color:var(--felt);color:#fff}
 .meta .chip.run{background:#e6ebf2;border-color:#e6ebf2;color:var(--cink)}
@@ -1769,7 +1770,7 @@ function dragHeard(text){const c=G.c;
   if(!todo.length)return say(`<span class="h">I didn't catch a ${c.capdrag?"capital":"country"} from this card. Try again.</span>`);
   G.tries=G.tries||new Set();for(const k of todo)place(k,k)
 }
-function play(text){if(G&&G.c.quiz)return quizHeard(text);if(G&&G.c.drag&&!G.out&&!G.won)return dragHeard(text);if(!G||G.out||G.won&&!G.c.alpha)return say(`<span class="m">This card is done. Say “next” for a new one.</span>`);G.c.alpha?fillAlpha(text):submitMany(text)}
+function play(text){if(G&&G.c.quiz)return quizHeard(text);if(G&&G.c.drag&&!G.out&&!G.won)return dragHeard(text);if(!G||G.out||G.won&&!G.c.alpha){if($("newRun")||$("nx2"))return;return say(`<span class="m">This card is done. Say “next” for a new one.</span>`)}G.c.alpha?fillAlpha(text):submitMany(text)}
 function heard(text){if(!G)return;if(command(text))return;play(text)}
 
 /* ---------- play ---------- */
@@ -1960,11 +1961,11 @@ function rate(kind){
 }
 let tLeft=0,paused=false;
 const ICON=n=>`<svg class="icon"><use href="#${n}"/></svg>`;
-function tShow(){$("timer").textContent=`${Math.floor(tLeft/60)}:${String(tLeft%60).padStart(2,"0")}${paused?" · paused":""}`}
+function tShow(){const t=$("timer");t.classList.toggle("low",tLeft<=20);t.classList.toggle("blink",tLeft<=5&&!paused);t.textContent=`${Math.floor(tLeft/60)}:${String(tLeft%60).padStart(2,"0")}${paused?" · paused":""}`}
 function timerUI(){const on=!!tick||paused,b=$("timerBtn"),p=$("pauseBtn");b.hidden=scored();
   b.innerHTML=on?ICON("i-stop"):ICON("i-clock")+"<span>2:00</span>";b.classList.toggle("wide",!on);b.setAttribute("aria-label",on?"Stop timer":"Start 2 minute timer");
   p.hidden=!on||scored();p.innerHTML=paused?ICON("i-play"):ICON("i-pause");p.setAttribute("aria-label",paused?"Resume timer":"Pause timer");p.title=paused?"Resume":"Pause"}
-function stopTimer(){clearInterval(tick);tick=null;paused=false;timerUI()}
+function stopTimer(){clearInterval(tick);tick=null;paused=false;$("timer").classList.remove("low","blink");timerUI()}
 function tStep(){tLeft--;tShow();if(tLeft<=0){stopTimer();if(!G||G.out||G.won)return;$("timer").textContent="Time's up!";reveal("time ran out")}}
 function startTimer(sec){
   if((tick||paused)&&!sec&&scored())return say("In timed mode the clock keeps running. Switch to Practice to play without it.");
