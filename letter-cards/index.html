@@ -1757,7 +1757,7 @@ function dragHeard(text){const c=G.c;
   const hits=[];for(const p of splitAns(text)){const v=norm(p);if(!v)continue;const h=test(v);if(h)hits.push(h);else hits.push(...greedy(p,test).hits)}
   const todo=[...new Set(hits)].filter(k=>!G.vals[k]);
   if(!todo.length)return say(`<span class="h">I didn't catch a ${c.capdrag?"capital":"country"} from this card. Try again.</span>`);
-  G.tries=G.tries||new Set();for(const k of todo){G.tries.add(k);place(k,k)}
+  G.tries=G.tries||new Set();for(const k of todo)place(k,k)
 }
 function play(text){if(G&&G.c.quiz)return quizHeard(text);if(G&&G.c.drag&&!G.out&&!G.won)return dragHeard(text);if(!G||G.out||G.won&&!G.c.alpha)return say(`<span class="m">This card is done. Say “next” for a new one.</span>`);G.c.alpha?fillAlpha(text):submitMany(text)}
 function heard(text){if(!G)return;if(command(text))return;play(text)}
