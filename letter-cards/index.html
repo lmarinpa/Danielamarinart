@@ -309,6 +309,7 @@ html{scroll-padding-top:72px}
 .wmap .mt.over .pin{fill:#fff}.wmap .mt.bad .pin{fill:#ff5a5a}.wmap .mt.f .pin{fill:#fff}
 .wmap .mt.hint .pin{animation:pulse .8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .wmap text{text-anchor:middle;font-weight:800;fill:#0f1a2b;pointer-events:none}
+#cpick{position:fixed;inset:0;background:rgba(15,26,43,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}#cpick .cpbox{background:#fff;color:#0f1a2b;border-radius:18px;padding:22px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:10px}#cpick h3{margin:0;font-size:20px}#cpick p{margin:0 0 6px;color:#475569}#cpick .btn{justify-content:flex-start;font-size:17px;padding:14px}
 .wmap .isl{fill:#6b7f99;stroke:#9fb3cc;stroke-width:1;vector-effect:non-scaling-stroke}
 .wmap .cname{fill:#bfdbfe;stroke:#0f1a2b;paint-order:stroke;stroke-linejoin:round;font-weight:700}
 .wmap .lab{fill:#fff;stroke:#0f1a2b;paint-order:stroke;stroke-linejoin:round}.wmap .lab.r{fill:#ffd0d0}
@@ -1537,7 +1538,7 @@ const M=()=>save.modes[save.mode];
 const inGame=()=>M().teams.map((t,i)=>[t,i]).filter(([t])=>!t.out);
 const team=()=>{const m=M();if(m.teams[m.turn]&&!m.teams[m.turn].out)return m.teams[m.turn];const a=inGame();if(a.length)m.turn=a[0][1];return m.teams[m.turn]};
 const COUPLES=["Dani & Steven","Tony & Sonia","Katie & Dhruvish"];
-if(!save.myCouple)save.myCouple=COUPLES[0];
+if(!save.myCouple)save.myCouple=COUPLES[0];setTimeout(ensureCouple,400);
 if(!save.dev)save.dev=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 let ldb=null,lrows={},lwriting=false,ldirty=false,ltimer=null,lready=false;
 const LRESET=1797386987389;/* Remote Olympics scores cleared Dec 15, 2026 */
@@ -1551,8 +1552,9 @@ function leagueUI(){
   if(!lready){$("lrows").innerHTML="";return}
   $("lrows").innerHTML=leagueTotals().map((t,i)=>`<li class="${t.name===save.myCouple?"me":""}"><span class="rk">${i+1}</span><span class="nm">${flagBox(t.name)}${esc(t.name)}<small>${t.cards} cleared · best round ${t.best}</small></span><span class="pt">${t.pts}</span></li>`).join("");
 }
+function ensureCouple(){if(save.mode!=="together"||save.coupleSet||$("cpick"))return;const d=document.createElement("div");d.id="cpick";d.innerHTML=`<div class="cpbox"><h3>Which couple is playing on this phone?</h3><p>Your Remote Olympics points will count for this couple.</p>${COUPLES.map(c=>`<button type="button" class="btn" data-couple="${esc(c)}">${flagBox(c)} ${esc(c)}</button>`).join("")}</div>`;document.body.appendChild(d)}
 function leaguePush(){
-  if((!ldb&&!fbOn)||!lready)return;if(lwriting){ldirty=true;return}
+  if((!ldb&&!fbOn)||!lready||!save.coupleSet)return;if(lwriting){ldirty=true;return}
   const t=save.modes.together.teams[0];lwriting=true;
   const row={couple:save.myCouple,pts:t.pts|0,cards:t.cards|0,best:t.best|0,at:Date.now()};
   if(!ldb&&fbOn){lwriting=true;lrows[save.dev]=row;leagueUI();fetch(FB_URL+"/league/"+save.dev+".json",{method:"PUT",body:JSON.stringify(row)}).catch(()=>{}).finally(()=>{lwriting=false;if(ldirty){ldirty=false;leaguePush()}});return}
@@ -1733,7 +1735,7 @@ function endRun(why){if(!RUN)return;stopTimer();if(why!=="time ran out")$("timer
   const WHY={"time ran out":"Time's up!","you revealed the answers":"You peeked at the answers","no skips left":"Out of skips","closed":"Run ended"};
   const head=WHY[why]||"Run over",rec=n>0&&n>=save.bestRun;
   return `<div class="over"><div class="ot"><span class="ob">${n}</span><div><b>${esc(head)}</b><span>${n===1?"card":"cards"} cleared in a row${rec?" · new best!":` · best run ${save.bestRun}`}</span></div></div><button class="btn gold sm" id="newRun">Start a new run</button></div>`}
-function open(id){
+function open(id){if(save.mode==="together"&&!save.coupleSet){ensureCouple();return}
   const c=C.find(x=>x.id===id);G={c,found:[],yel:[],out:false,pend:null,vals:{},won:false,scored:new Set(),order:c.keys?c.keys.slice().sort(()=>Math.random()-.5):[],dorder:c.keys?(c.namedrag?c.keys.slice().sort(()=>Math.random()-.5):c.keys):[],sel:null,hintK:null};
   document.querySelector(".more").open=false;$("cform").hidden=true;
   $("f").hidden=false;$("micTip").hidden=false;
@@ -2040,7 +2042,7 @@ $("nextBtn").onclick=next;
 $("pTitle").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
-document.addEventListener("click",e=>{const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
+document.addEventListener("click",e=>{const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();ensureCouple();return}const cp=e.target.closest("[data-couple]");if(cp){save.myCouple=cp.dataset.couple;save.coupleSet=true;store();$("cpick").remove();score();leagueUI();if(save.mode==="together")leaguePush();return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
 
 $("commentBtn").onclick=commentCard;$("cform").onsubmit=e=>{e.preventDefault();sendComment()};$("ccancel").onclick=()=>{$("cform").hidden=true};
 document.addEventListener("click",e=>{if(e.target.closest("#sndHelp")){const t=document.querySelector("#ttsNote .helptxt");if(t)t.hidden=!t.hidden}});
@@ -2051,7 +2053,7 @@ $("sform").onsubmit=e=>{e.preventDefault();const t=$("stext").value.trim();if(!t
   save.fbq=save.fbq||[];save.fbq.push(item);store();flushFeedback();$("stext").value="";$("sdone").textContent="Thanks! Your idea was sent."};
 $("muteBtn").onclick=()=>{save.muted=!save.muted;store();muteUI();if(save.muted)stopSpeak();else if(G)speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}])};muteUI();
 $("teamReset").onclick=()=>{for(const t of M().teams){t.pts=0;t.cards=0;t.best=0}M().turn=0;store();score();leagueSoon()};
-$("myCouple").onchange=e=>{save.myCouple=e.target.value;store();score();if(save.mode==="together")leaguePush()};
+$("myCouple").onchange=e=>{save.myCouple=e.target.value;save.coupleSet=true;store();score();if(save.mode==="together")leaguePush()};
 $("readQBtn").onclick=()=>{save.readQ=!save.readQ;store();score();if(!save.readQ)stopSpeak();else if(G&&!$("sheet").hidden)speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}])};
 $("autoBtn").onclick=()=>{save.auto=!save.auto;store();score();if(!save.auto)stopSpeak()};
 $("voiceSel").onchange=e=>{save.voice=e.target.value;store();speak([{text:"Hi! This is how I sound. Name 8 animals that start with G."}])};
