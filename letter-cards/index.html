@@ -183,6 +183,50 @@ html{scroll-padding-top:72px}
 .sk{width:15px;height:15px;margin-right:4px;vertical-align:-2px}#nextBtn{background:var(--felt);border-color:var(--felt);color:#fff}
 .meta .chip.run{background:#e6ebf2;border-color:#e6ebf2;color:var(--cink)}
 .top .thead{padding-top:12px}@media(max-width:600px){.cbar{margin:0 -16px;border-radius:0}.cbar{gap:6px;padding:8px 10px}.cbar .tstrip{gap:4px}.cbar .tchip{font-size:11px;padding:2px 6px}.cbar .tchip .fl{width:12px;height:9px;margin-right:3px}.cbar #timer{font-size:13px;padding:2px 8px}.cbar #close{width:34px;height:34px}.top .meta{gap:6px;font-size:14px}.top .meta .chip,.top .meta .count{font-size:13px;padding:2px 9px}}
+
+/* ---- home layout v2 ---- */
+header .brand{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:12px}
+header .logo{width:76px!important;flex:none}
+header h1{margin:0!important;text-align:left;font-size:clamp(25px,7vw,48px)!important;white-space:nowrap;line-height:1.05}
+.modes{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:14px!important}
+.modes button{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px!important;padding:8px 2px!important;line-height:1.1!important;text-align:center}
+.modes button .mtop{display:block;width:20px;height:20px;margin:0 auto 4px}
+.modes button small{display:none!important}
+.mdesc{text-align:center;font-size:13px;opacity:.75;margin:0 auto 10px;max-width:560px}
+#cwho{width:min(100%,560px);margin:0 auto}
+.cwl{display:flex!important;align-items:center;gap:10px;width:100%;background:rgba(0,0,0,.18);border-radius:16px;padding:10px 12px}
+.cwt{flex:none;font:600 15px Fredoka,sans-serif;opacity:.85}
+.cwbox{flex:1;position:relative;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:12px;min-height:50px}
+.cwbox #cwFlag{position:absolute;left:12px;display:inline-flex;transform:scale(1.3);margin:0!important;pointer-events:none}
+.cwbox select{width:100%;min-height:50px;border:0;background:transparent;text-align:center;text-align-last:center;font:700 18px Fredoka,sans-serif!important;color:#1d2533;padding:0 34px!important;-webkit-appearance:none;appearance:none}
+.cwar{position:absolute;right:12px;color:#64748b;font-size:14px;pointer-events:none}
+.hb{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,560px);margin:12px auto 0!important}
+.hb #runBtn{grid-column:1/-1;justify-content:center}
+.hb .pill{justify-content:center;min-height:52px;margin:0!important;width:100%;text-align:center;font-size:15px;line-height:1.15}
+.stand{width:min(100%,1100px);margin:16px auto 0;background:rgba(0,0,0,.18);border-radius:18px;padding:12px 12px 10px}
+.stand[hidden]{display:none}
+.stand .lhead{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 8px}
+.stand .lhead h2{margin:0;font-size:18px}
+.stand .live{font-style:normal;font-size:12px;opacity:.7}.stand .live[hidden]{display:none}
+.stand .teams{margin:0!important}
+.stand .league{background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+.how{margin-top:8px;text-align:center}.how>summary{list-style:none;cursor:pointer;font-size:13px;opacity:.7;padding:4px}.how>summary::-webkit-details-marker{display:none}.how .lnote{text-align:left;margin:6px 0 0}
+.pickh{font:600 18px Fredoka,sans-serif;margin:22px 0 8px}
+details.suggest{border:2px dashed rgba(255,255,255,.3);border-radius:14px;margin:0 0 10px;padding:0}
+details.suggest>summary{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;cursor:pointer;list-style:none}
+details.suggest>summary::-webkit-details-marker{display:none}
+details.suggest>summary .rq{font:700 15px Fredoka,sans-serif;display:inline-flex;align-items:center;gap:6px}
+details.suggest>summary small{font-size:12px;opacity:.7}
+details.suggest .sform{padding:0 12px 12px}
+#sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#sections>.grp{border:0!important;background:rgba(255,255,255,.06);border-radius:14px;padding:0 12px;min-width:0}
+#sections>.grp[open]{grid-column:1/-1}
+#sections>.grp>summary{padding:12px 26px 12px 0!important;margin:0!important;flex-wrap:wrap!important;gap:2px 8px;font-size:16px;line-height:1.15;align-items:center!important}#sections>.grp>summary .mi.big{width:20px;height:20px}
+#sections>.grp:not([open])>summary small{flex-basis:100%;font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#sections>.grp>summary .chev{position:absolute;right:10px;top:12px}
+#sections>.grp{position:relative}
+#sections .mi.big,#nav .mi{fill:currentColor}
+@media(min-width:900px){#sections{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <div class="wrap">
 <details class="settings"><summary aria-label="Settings" title="Settings"><svg class="mi"><use href="#i-gear"/></svg></summary>
@@ -200,22 +244,25 @@ html{scroll-padding-top:72px}
   <div>
     <div class="brand"><svg class="logo" viewBox="0 0 120 120" role="img" aria-label="711 Winter Olympics logo"><circle cx="60" cy="60" r="58" fill="#0f1a2b" stroke="#3b82f6" stroke-width="3"/><g fill="none" stroke-width="6" stroke-linecap="round"><g stroke="#ff6b9a"><path d="M60.0 46.0L60.0 10.0M60.0 26.0L51.6 18.9M60.0 26.0L68.4 18.9M60.0 36.0L53.9 30.9M60.0 36.0L66.1 30.9"/><circle cx="60.0" cy="10.0" r="4" fill="#ff6b9a" stroke="none"/></g><g stroke="#3fa7ff"><path d="M72.1 53.0L103.3 35.0M89.4 43.0L91.4 32.2M89.4 43.0L99.8 46.8M80.8 48.0L82.2 40.1M80.8 48.0L88.3 50.7"/><circle cx="103.3" cy="35.0" r="4" fill="#3fa7ff" stroke="none"/></g><g stroke="#ff9f1c"><path d="M72.1 67.0L103.3 85.0M89.4 77.0L99.8 73.2M89.4 77.0L91.4 87.8M80.8 72.0L88.3 69.3M80.8 72.0L82.2 79.9"/><circle cx="103.3" cy="85.0" r="4" fill="#ff9f1c" stroke="none"/></g><g stroke="#9b5de5"><path d="M60.0 74.0L60.0 110.0M60.0 94.0L68.4 101.1M60.0 94.0L51.6 101.1M60.0 84.0L66.1 89.1M60.0 84.0L53.9 89.1"/><circle cx="60.0" cy="110.0" r="4" fill="#9b5de5" stroke="none"/></g><g stroke="#2ec4b6"><path d="M47.9 67.0L16.7 85.0M30.6 77.0L28.6 87.8M30.6 77.0L20.2 73.2M39.2 72.0L37.8 79.9M39.2 72.0L31.7 69.3"/><circle cx="16.7" cy="85.0" r="4" fill="#2ec4b6" stroke="none"/></g><g stroke="#f9c80e"><path d="M47.9 53.0L16.7 35.0M30.6 43.0L20.2 46.8M30.6 43.0L28.6 32.2M39.2 48.0L31.7 50.7M39.2 48.0L37.8 40.1"/><circle cx="16.7" cy="35.0" r="4" fill="#f9c80e" stroke="none"/></g></g><circle cx="60" cy="60" r="15" fill="#3b82f6"/><text x="60" y="65" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="14" fill="#fff">711</text></svg><h1><span class="n711">711</span> Winter Olympics</h1></div>
     <label class="lpick ltop"><span class="ltl">Choose your team</span><span id="myFlag" class="myflag"></span><select id="myCouple" aria-label="Which couple is playing here"></select></label>
-    <p>Pick a card and beat the challenge. Answers stay hidden until you tap the eye.</p>
   </div>
-  <div class="hb"><button class="draw" id="runBtn"><svg class="mi"><use href="#i-bolt"/></svg>Start a run</button><button class="pill" id="drawBtn"><svg class="mi"><use href="#i-shuffle"/></svg>Draw a random card</button><button class="pill hfb" id="hfBtn"><span class="hfi">🎧</span><span class="hft"><span>Hands-free</span><small class="hfcap" id="hfCap">173 cards</small></span></button></div><p class="hfnote" id="hfNote" hidden></p>
 </header>
-<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="together"><svg class="mi mtop"><use href="#i-home"/></svg>Remote Olympics<small>each couple at home · timed</small></button><button type="button" data-mode="couple"><svg class="mi mtop"><use href="#i-vs"/></svg>Head to head or solo<small>each person keeps their own score</small></button><button type="button" data-mode="friends"><svg class="mi mtop"><use href="#i-group"/></svg>In-person Olympics<small>all together · timed</small></button><button type="button" data-mode="practice"><svg class="mi mtop"><use href="#i-book"/></svg>Practice<small>no timer · not scored</small></button></div>
+<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="together"><svg class="mi mtop"><use href="#i-home"/></svg><span class="ml">Remote</span><small>each couple at home · timed</small></button><button type="button" data-mode="couple"><svg class="mi mtop"><use href="#i-vs"/></svg><span class="ml">Head to head / solo</span><small>each person keeps their own score</small></button><button type="button" data-mode="friends"><svg class="mi mtop"><use href="#i-group"/></svg><span class="ml">In-person</span><small>all together · timed</small></button><button type="button" data-mode="practice"><svg class="mi mtop"><use href="#i-book"/></svg><span class="ml">Practice</span><small>no timer · not scored</small></button></div>
+<p class="mdesc" id="mdesc"></p>
 <div class="who" id="who" hidden></div>
 <div class="who" id="cwho" hidden></div>
-
+<div class="hb"><button class="draw" id="runBtn"><svg class="mi"><use href="#i-bolt"/></svg>Start a run</button><button class="pill" id="drawBtn"><svg class="mi"><use href="#i-shuffle"/></svg>Draw a random card</button><button class="pill hfb" id="hfBtn"><span class="hfi">🎧</span><span class="hft"><span>Hands-free</span><small class="hfcap" id="hfCap">173 cards</small></span></button></div><p class="hfnote" id="hfNote" hidden></p>
+<section class="stand" id="stand">
+  <div class="lhead"><h2><svg class="mi"><use href="#i-trophy"/></svg><span id="lttl">Standings</span></h2><em class="live" id="lliveTag">live for everyone</em></div>
 <div class="teams" id="teams" aria-label="Team scores"></div>
 <section class="league" id="league">
-  <div class="lhead"><h2><svg class="mi"><use href="#i-trophy"/></svg><span id="lttl">Remote Olympics standings</span></h2></div>
-  <p class="lnote" id="lnote">Each couple plays <b>Remote Olympics</b> on their own phone. Your points show up here for everyone.</p>
+  <details class="how"><summary>How scoring works ▾</summary><p class="lnote" id="lnote">Each couple plays <b>Remote Olympics</b> on their own phone. Your points show up here for everyone.</p></details>
   <ol class="lrows" id="lrows"></ol>
 </section>
+</section>
 <p class="stats" id="statsRow" hidden><span class="st"><svg class="mi"><use href="#i-check"/></svg><b id="sClr">0</b> cleared</span><span class="st"><svg class="mi"><use href="#i-bolt"/></svg>best run <b id="sRun">0</b></span><span class="st"><svg class="mi"><use href="#i-cards"/></svg><b id="sPlay">0</b> played</span><span id="sPts" hidden></span></p>
-<details class="suggest"><summary><svg class="mi"><use href="#i-chat"/></svg>Request a subject</summary>
+
+<h2 class="pickh">Or pick a subject</h2>
+<details class="suggest"><summary><span class="rq"><svg class="mi"><use href="#i-chat"/></svg>Request a subject</span><small>Don't see one you want? Ask for it</small></summary>
   <form class="sform" id="sform">
     <p>What should we add next? Movies, US presidents, dog breeds, Colombian cities…</p>
     <label>From <select id="swho"></select></label>
@@ -224,7 +271,6 @@ html{scroll-padding-top:72px}
     <span class="sdone" id="sdone" aria-live="polite"></span>
   </form>
 </details>
-
 <nav class="scroll" id="nav"></nav>
 <div id="sections"></div>
 <p class="legend"><span><b>Easy</b> letters ask for more answers</span><span><b>Hard</b> letters ask for fewer</span></p>
@@ -1580,7 +1626,7 @@ function leagueUI(){
   const sel=$("myCouple");if(!sel.options.length)sel.innerHTML=COUPLES.map(c=>`<option value="${esc(c)}">${esc(DN(c))}</option>`).join("");sel.value=save.myCouple;$("myFlag").innerHTML=flagBox(save.myCouple);
   if(!lready){$("lrows").innerHTML="";return}
   const so=save.lsort||"best",H=(k,l)=>`<button type="button" class="lsort${so===k?" on":""}" data-lsort="${k}">${l}${so===k?" ▼":""}</button>`;
-  $("lttl").textContent=save.mode==="couple"?"Everyone's scores":"Remote Olympics standings";
+  $("lttl").textContent=save.mode==="couple"?"Everyone's scores":save.mode==="together"?"Standings":"Scores";$("lliveTag").hidden=save.mode!=="together"&&save.mode!=="couple";
   if(save.mode==="couple"){const loc=n=>save.modes.couple.teams.find(x=>x.name===n)||{name:n};const L=PLAYERS.map(n=>soloTot(loc(n))).sort((a,b)=>b[so]-a[so]||b.pts-a.pts||b.cards-a.cards);
     $("lnote").innerHTML="Each person's own score from every phone. Solo or against someone, points go to the person who earned them. Tap a column to rank by it.";
     $("lrows").innerHTML=`<li class="lhdr"><span class="rk">#</span><span class="nm">Player</span>${H("pts","Points")}${H("best","Best round")}${H("cards","Cleared")}</li>`+L.map((t,i)=>`<li><span class="rk">${i+1}</span><span class="nm">${i===0&&t[so]>0?"👑 ":""}${flagBox(t.name)}${esc(DN(t.name))}</span><span class="pt${so==="pts"?" on":""}">${t.pts}</span><span class="pt${so==="best"?" on":""}">${t.best}</span><span class="pt${so==="cards"?" on":""}">${t.cards}</span></li>`).join("");return}
@@ -1652,11 +1698,11 @@ function teamsUI(){
   const pc=$("playChip");if(pc){pc.hidden=!!RUN;pc.textContent=scored()?"Timed · counts":"Practice";pc.classList.toggle("prac",!scored())}
   $("league").hidden=save.mode!=="together"&&save.mode!=="couple";leagueUI();
   if(save.modes.together.teams[0].name!==save.myCouple)save.modes.together.teams[0].name=save.myCouple;
-  document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);if(on){const sm=b.querySelector("small");$("mdesc").textContent=sm?sm.textContent:""}});
   const act=inGame();team();
-  const cw=$("cwho");cw.hidden=save.mode!=="together";if(!cw.hidden){if(!$("cwSel"))cw.innerHTML=`<label class="cwl"><span>Choose your team</span><span id="cwFlag"></span><select id="cwSel" aria-label="Choose your team">${COUPLES.map(c=>`<option value="${esc(c)}">${esc(DN(c))}</option>`).join("")}</select></label>`;$("cwSel").value=save.myCouple;$("cwFlag").innerHTML=flagBox(save.myCouple)}
+  const cw=$("cwho");cw.hidden=save.mode!=="together";if(!cw.hidden){if(!$("cwSel"))cw.innerHTML=`<label class="cwl"><span class="cwt">Your team</span><span class="cwbox"><span id="cwFlag"></span><select id="cwSel" aria-label="Your team">${COUPLES.map(c=>`<option value="${esc(c)}">${esc(DN(c))}</option>`).join("")}</select><b class="cwar">▾</b></span></label>`;$("cwSel").value=save.myCouple;$("cwFlag").innerHTML=flagBox(save.myCouple)}
   const w=$("who");w.hidden=save.mode!=="couple";if(save.mode==="couple")w.innerHTML=`<span>Who's playing?</span>`+M().teams.map((t,i)=>`<button type="button" data-who="${i}" class="${t.out?"":"on"}" aria-pressed="${!t.out}">${flagBox(t.name)}${esc(DN(t.name))}</button>`).join("");
-  $("teams").hidden=save.mode==="practice";$("tstrip").hidden=save.mode==="practice";
+  $("teams").hidden=save.mode==="practice";$("stand").hidden=save.mode==="practice";if(save.mode==="friends"){$("lttl").textContent="Scores";$("lliveTag").hidden=true}$("tstrip").hidden=save.mode==="practice";
   $("teams").style.gridTemplateColumns=`repeat(${Math.min(act.length,3)},minmax(0,1fr))`;
   const tcard=(t,mine)=>`<div class="team${mine?" on":""}">${mine?`<span class="now">You</span>`:""}<span class="tband" style="background:${colorsOf(t.name).length>1?`linear-gradient(90deg,${colorsOf(t.name)[0]} 50%,${colorsOf(t.name)[1]} 50%)`:colorsOf(t.name)[0]}"></span><span class="tn">${esc(DN(t.name))}</span><b class="bigbr">${t.best||0} <small class="pw">best round</small></b><span class="ts"><span><i class="mi st">⭐</i>Points</span><b>${t.pts}</b></span><span class="ts"><span><svg class="mi"><use href="#i-check"/></svg>Cleared</span><b>${t.cards} <small class="pw2">/ ${visible().length}</small></b></span><span class="ts"><span><svg class="mi"><use href="#i-cards"/></svg>Played</span><b>${Math.max(t.played||0,t.cards||0)}</b></span></div>`;
   if(save.mode==="together"&&lready){const tot=leagueTotals();$("teams").style.gridTemplateColumns=`repeat(${Math.min(COUPLES.length,3)},minmax(0,1fr))`;$("teams").innerHTML=COUPLES.map(c=>tcard(tot.find(x=>x.name===c)||{name:c,pts:0,cards:0,best:0},c===save.myCouple)).join("")}else
