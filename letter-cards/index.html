@@ -309,6 +309,7 @@ html{scroll-padding-top:72px}
 .wmap .mt.over .pin{fill:#fff}.wmap .mt.bad .pin{fill:#ff5a5a}.wmap .mt.f .pin{fill:#fff}
 .wmap .mt.hint .pin{animation:pulse .8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .wmap text{text-anchor:middle;font-weight:800;fill:#0f1a2b;pointer-events:none}
+.wmap .cname{fill:#bfdbfe;stroke:#0f1a2b;paint-order:stroke;stroke-linejoin:round;font-weight:700}
 .wmap .lab{fill:#fff;stroke:#0f1a2b;paint-order:stroke;stroke-linejoin:round}.wmap .lab.r{fill:#ffd0d0}
 .drop .ing{display:block;font-size:12px;font-weight:600;color:#4a5a6e;margin-top:2px}.drop .ingd{text-transform:none;font-size:14px;font-weight:600;color:#33475e}
 .mq{font-size:16px;line-height:1.3}.drops.gm{grid-template-columns:repeat(2,1fr)}.drops.gm .drop{flex-direction:column-reverse;justify-content:center;min-height:84px;text-align:center}.mq.big{font-size:24px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums}.qe{font-size:34px;line-height:1;flex:none}.qsvg{display:block;max-width:100%;height:auto}.drops.gp .drop{min-height:120px}
@@ -1958,6 +1959,7 @@ function mapSVG(c){const M=MAPS[c.mapd];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   let s=`<svg class="wmap" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" aria-label="${esc(c.aria||["Heart","Eye","Brain"].includes(c.mapd)?"Diagram of the "+c.mapd.toLowerCase():c.mapd.startsWith("Body")?"Human body":c.mapd==="Atom"?"Diagram of an atom":c.mapd==="Circle"?"Diagram of a circle":"Map of "+c.mapd)}"><rect class="sea" x="${x0-w}" y="${y0-h}" width="${3*w}" height="${3*h}"/>${M.art||`<path class="land" d="${M.bg}"/>${others?`<path class="land oth" d="${others}"/>`:""}`}`;
   for(const k of c.keys){const t=M.t[k],done=G.vals[k],rev=G.out&&!done;
     s+=`<g class="mt${done?" f":rev?" r":""}${G.hintK===k?" hint":""}" data-drop="${k}">${t[0]?`<path d="${t[0]}"/>`:""}<circle class="hit" cx="${t[1]}" cy="${t[2]}" r="${f(17)}"/><circle class="pin" cx="${t[1]}" cy="${t[2]}" r="${f(done||rev?4:9)}"/>${done||rev?"":`<text x="${t[1]}" y="${(t[2]+3.6*u).toFixed(1)}" font-size="${f(11)}">?</text>`}</g>`}
+  if(c.capdrag)for(const k of c.keys){const t=M.t[k];s+=`<text class="cname" x="${t[1]}" y="${(t[2]+16*u).toFixed(1)}" font-size="${f(9.5)}" stroke-width="${f(2.6)}">${esc(show(k))}</text>`}
   for(const k of c.keys){const t=M.t[k];if(G.vals[k]||G.out)s+=`<text class="lab${G.vals[k]?"":" r"}" x="${t[1]}" y="${(t[2]-7*u).toFixed(1)}" font-size="${f(11)}" stroke-width="${f(3)}">${esc(c.labelOf?c.labelOf(k):c.capdrag?c.capName(k):(c.mapd.startsWith("Body")||["Atom","Heart","Eye","Brain"].includes(c.mapd))?cn(k):show(k))}</text>`}
   return s+"</svg>"}
 function nearPin(x,y,lim){let best=null,bd=lim||46;for(const g of document.querySelectorAll(".wmap .mt:not(.f)")){const r=g.querySelector(".pin").getBoundingClientRect(),dd=Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y);if(dd<bd){bd=dd;best=g}}return best}
