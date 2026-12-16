@@ -137,7 +137,7 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .draw,.pill{display:inline-flex;align-items:center;gap:2px}
 nav a{display:inline-flex;align-items:center}
 .league h2{display:flex;align-items:center}
-.stats{display:flex;flex-wrap:wrap;gap:6px 16px}.st{display:inline-flex;align-items:center}.st b{margin:0 4px}.st .mi{width:18px;height:18px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px}.stats[hidden]{display:none}.st{display:inline-flex;align-items:center}.st b{margin:0 4px}.st .mi{width:18px;height:18px}
 .settings summary .mi{width:20px;height:20px}
 .pmode button .mi{vertical-align:-4px}
 .how{font-size:14px;color:var(--mut);margin:6px 0 4px;max-width:70ch}
@@ -192,6 +192,7 @@ html{scroll-padding-top:72px}
     <label class="pill vsel" hidden>Voice <select id="voiceSel" aria-label="Reading voice"></select></label>
     <button class="pill" id="teamReset">Reset scores</button>
     <button class="pill" id="unhide" hidden></button>
+    <button class="pill" id="reqBtn">Request a subject</button>
   </div>
   <p class="how">Run: cards come one after another with a timer. Clear as many as you can in a row; it ends if time runs out or you show the answers. You get 2 skips.</p>
 </details>
@@ -2135,7 +2136,7 @@ async function hfStart(){if(!SRx){$("hfNote").hidden=false;$("hfNote").textConte
   try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>{if(HF)HF.lock=l}).catch(()=>{})}catch(e){}}
 function hfStop(msg){if(!HF)return;const h=HF;clearInterval(h.timer);hfMicOff();try{h.lock&&h.lock.release()}catch(e){}HF=null;hfUI();
   if(msg){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.rate=.95;speechSynthesis.speak(u)}catch(e){}say(`<span class="m">${esc(msg)}</span>`)}}
-$("hfBtn").onclick=hfStart;$("hfCap").textContent=`${visible().filter(hfOK).length} cards`;$("hfChip").onclick=()=>hfStop("Hands-free is off.");
+$("hfBtn").onclick=hfStart;$("reqBtn").onclick=()=>{const st=document.querySelector(".settings");st.open=false;const d=document.querySelector("details.suggest");d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"});const t=d.querySelector("textarea,input");if(t)setTimeout(()=>t.focus(),400)};$("hfCap").textContent=`${visible().filter(hfOK).length} cards`;$("hfChip").onclick=()=>hfStop("Hands-free is off.");
 $("close").addEventListener("click",()=>{if(HF)hfStop("")});
 document.addEventListener("visibilitychange",()=>{if(HF&&document.visibilityState==="visible"&&!HF.talking)hfMicOn()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)$("close").click()});
