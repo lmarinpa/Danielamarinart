@@ -114,7 +114,7 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .league{background:rgba(0,0,0,.16);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;margin:0 0 12px}
 .lhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 .league h2{font-size:22px}
-.ts .mi{width:16px;height:16px;margin-right:6px;vertical-align:-3px}.pw{font-size:.5em;font-weight:700;opacity:.8}.ltl{flex-basis:100%;text-align:center;font-size:18px}.lpick.ltop[hidden]{display:none}.lpick.ltop{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px auto 4px;font-size:22px;gap:10px}.lpick.ltop select{font-size:20px;font-weight:800;min-height:52px;padding:0 14px;border-radius:14px;max-width:240px}.myflag{display:inline-flex;transform:scale(1.8);margin:0 8px}.lpick{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.ts .mi{width:16px;height:16px;margin-right:6px;vertical-align:-3px}.pw{font-size:.5em;font-weight:700;opacity:.8}.cwl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700}.cwl #cwFlag{display:inline-flex;transform:scale(1.4);margin:0 4px}.cwl select{font:inherit;font-size:17px;font-weight:800;min-height:46px;border-radius:12px;border:0;padding:0 12px;background:#fff;color:#1d1d1f}.ltl{flex-basis:100%;text-align:center;font-size:18px}.lpick.ltop[hidden]{display:none}.lpick.ltop{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px auto 4px;font-size:22px;gap:10px}.lpick.ltop select{font-size:20px;font-weight:800;min-height:52px;padding:0 14px;border-radius:14px;max-width:240px}.myflag{display:inline-flex;transform:scale(1.8);margin:0 8px}.lpick{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
 .lpick select{font:inherit;font-size:16px;min-height:38px;border-radius:10px;border:0;padding:0 8px;background:#fff;color:#1d1d1f;max-width:200px}
 .lnote{font-size:13px;color:var(--mut);margin:6px 0}
 .lrows{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
@@ -1629,7 +1629,7 @@ function teamsUI(){
   if(save.modes.together.teams[0].name!==save.myCouple)save.modes.together.teams[0].name=save.myCouple;
   document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   const act=inGame();team();
-  const cw=$("cwho");cw.hidden=save.mode!=="together";if(!cw.hidden)cw.innerHTML=`<span>Choose your team</span>`+COUPLES.map(c=>`<button type="button" data-cwho="${esc(c)}" class="${c===save.myCouple?"on":""}" aria-pressed="${c===save.myCouple}">${flagBox(c)}${esc(c)}</button>`).join("");
+  const cw=$("cwho");cw.hidden=save.mode!=="together";if(!cw.hidden){if(!$("cwSel"))cw.innerHTML=`<label class="cwl"><span>Choose your team</span><span id="cwFlag"></span><select id="cwSel" aria-label="Choose your team">${COUPLES.map(c=>`<option>${esc(c)}</option>`).join("")}</select></label>`;$("cwSel").value=save.myCouple;$("cwFlag").innerHTML=flagBox(save.myCouple)}
   const w=$("who");w.hidden=save.mode!=="couple";if(save.mode==="couple")w.innerHTML=`<span>Who's playing?</span>`+M().teams.map((t,i)=>`<button type="button" data-who="${i}" class="${t.out?"":"on"}" aria-pressed="${!t.out}">${flagBox(t.name)}${esc(t.name)}</button>`).join("");
   $("teams").hidden=save.mode==="practice";$("tstrip").hidden=save.mode==="practice";
   $("teams").style.gridTemplateColumns=`repeat(${Math.min(act.length,3)},minmax(0,1fr))`;
@@ -2065,7 +2065,7 @@ $("nextBtn").onclick=next;
 $("pTitle").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
-document.addEventListener("click",e=>{const st=document.querySelector(".settings");if(st&&st.open&&!e.target.closest(".settings"))st.open=false;const cw=e.target.closest("[data-cwho]");if(cw){setCouple(cw.dataset.cwho);score();return}const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();ensureCouple();return}const ls=e.target.closest("[data-lsort]");if(ls){save.lsort=ls.dataset.lsort;store();leagueUI();score();return}const cp=e.target.closest("[data-couple]");if(cp){$("cpick").remove();setCouple(cp.dataset.couple);return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
+document.addEventListener("click",e=>{const st=document.querySelector(".settings");if(st&&st.open&&!e.target.closest(".settings"))st.open=false;const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();ensureCouple();return}const ls=e.target.closest("[data-lsort]");if(ls){save.lsort=ls.dataset.lsort;store();leagueUI();score();return}const cp=e.target.closest("[data-couple]");if(cp){$("cpick").remove();setCouple(cp.dataset.couple);return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
 
 $("commentBtn").onclick=commentCard;$("cform").onsubmit=e=>{e.preventDefault();sendComment()};$("ccancel").onclick=()=>{$("cform").hidden=true};
 document.addEventListener("click",e=>{if(e.target.closest("#sndHelp")){const t=document.querySelector("#ttsNote .helptxt");if(t)t.hidden=!t.hidden}});
@@ -2077,6 +2077,7 @@ $("sform").onsubmit=e=>{e.preventDefault();const t=$("stext").value.trim();if(!t
 $("muteBtn").onclick=()=>{save.muted=!save.muted;store();muteUI();if(save.muted)stopSpeak();else if(G)speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}])};muteUI();
 $("teamReset").onclick=()=>{for(const t of M().teams){t.pts=0;t.cards=0;t.best=0}M().turn=0;store();score();leagueSoon()};
 $("myCouple").onchange=e=>setCouple(e.target.value);
+document.addEventListener("change",e=>{if(e.target.id==="cwSel"){setCouple(e.target.value);score()}});
 $("readQBtn").onclick=()=>{save.readQ=!save.readQ;store();score();if(!save.readQ)stopSpeak();else if(G&&!$("sheet").hidden)speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}])};
 $("autoBtn").onclick=()=>{save.auto=!save.auto;store();score();if(!save.auto)stopSpeak()};
 $("voiceSel").onchange=e=>{save.voice=e.target.value;store();speak([{text:"Hi! This is how I sound. Name 8 animals that start with G."}])};
