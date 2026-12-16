@@ -114,7 +114,7 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .league{background:rgba(0,0,0,.16);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;margin:0 0 12px}
 .lhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 .league h2{font-size:22px}
-.ts .mi{width:16px;height:16px;margin-right:6px;vertical-align:-3px}.pw{font-size:.5em;font-weight:700;opacity:.8}.cwl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700}.cwl #cwFlag{display:inline-flex;transform:scale(1.4);margin:0 4px}.cwl select{font:inherit;font-size:17px;font-weight:800;min-height:46px;border-radius:12px;border:0;padding:0 12px;background:#fff;color:#1d1d1f}#nextBtn{position:relative}.skipn{font-size:12px;font-weight:800;margin-left:4px;white-space:nowrap}.ltl{flex-basis:100%;text-align:center;font-size:18px}.lpick.ltop[hidden]{display:none}.lpick.ltop{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px auto 4px;font-size:22px;gap:10px}.lpick.ltop select{font-size:20px;font-weight:800;min-height:52px;padding:0 14px;border-radius:14px;max-width:240px}.myflag{display:inline-flex;transform:scale(1.8);margin:0 8px}.lpick{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.ts .mi{width:16px;height:16px;margin-right:6px;vertical-align:-3px}.pw{font-size:.5em;font-weight:700;opacity:.8}.cwl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700}.cwl #cwFlag{display:inline-flex;transform:scale(1.4);margin:0 4px}.cwl select{font:inherit;font-size:17px;font-weight:800;min-height:46px;border-radius:12px;border:0;padding:0 12px;background:#fff;color:#1d1d1f}#nextBtn{position:relative}.skipn{font-size:12px;font-weight:800;margin-left:4px;white-space:nowrap}.hfc{background:#16a34a;color:#fff;border-color:#16a34a;cursor:pointer}.hfnote{text-align:center;font-size:14px;opacity:.85;margin:8px auto 0;max-width:420px}.ltl{flex-basis:100%;text-align:center;font-size:18px}.lpick.ltop[hidden]{display:none}.lpick.ltop{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px auto 4px;font-size:22px;gap:10px}.lpick.ltop select{font-size:20px;font-weight:800;min-height:52px;padding:0 14px;border-radius:14px;max-width:240px}.myflag{display:inline-flex;transform:scale(1.8);margin:0 8px}.lpick{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
 .lpick select{font:inherit;font-size:16px;min-height:38px;border-radius:10px;border:0;padding:0 8px;background:#fff;color:#1d1d1f;max-width:200px}
 .lnote{font-size:13px;color:var(--mut);margin:6px 0}
 .lrows{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
@@ -201,7 +201,7 @@ html{scroll-padding-top:72px}
     <label class="lpick ltop"><span class="ltl">Choose your team</span><span id="myFlag" class="myflag"></span><select id="myCouple" aria-label="Which couple is playing here"></select></label>
     <p>Pick a card and beat the challenge. Answers stay hidden until you tap the eye.</p>
   </div>
-  <div class="hb"><button class="draw" id="runBtn"><svg class="mi"><use href="#i-bolt"/></svg>Start a run</button><button class="pill" id="drawBtn"><svg class="mi"><use href="#i-shuffle"/></svg>Draw a random card</button></div>
+  <div class="hb"><button class="draw" id="runBtn"><svg class="mi"><use href="#i-bolt"/></svg>Start a run</button><button class="pill" id="drawBtn"><svg class="mi"><use href="#i-shuffle"/></svg>Draw a random card</button><button class="pill" id="hfBtn">🎧 Hands-free</button></div><p class="hfnote" id="hfNote" hidden></p>
 </header>
 <div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="together"><svg class="mi mtop"><use href="#i-home"/></svg>Remote Olympics<small>each couple at home · timed</small></button><button type="button" data-mode="couple"><svg class="mi mtop"><use href="#i-vs"/></svg>Head to head or solo<small>each person keeps their own score</small></button><button type="button" data-mode="friends"><svg class="mi mtop"><use href="#i-group"/></svg>In-person Olympics<small>all together · timed</small></button><button type="button" data-mode="practice"><svg class="mi mtop"><use href="#i-book"/></svg>Practice<small>no timer · not scored</small></button></div>
 <div class="who" id="who" hidden></div>
@@ -383,7 +383,7 @@ html{scroll-padding-top:72px}
       <div class="top">
       <div class="cbar"><div class="tstrip" id="tstrip"></div><span id="timer"></span><button class="x" id="close" aria-label="Close">×</button></div>
       <div class="thead"><h2 id="pTitle" title="Tap to hear the question"></h2><div class="tact"><button type="button" class="ib" id="muteBtn" aria-label="Mute card readings" title="Mute"><svg class="icon"><use href="#spk"/></svg></button><button type="button" class="ib gold" id="nextBtn" aria-label="Next card" title="Next card"><svg class="icon"><use href="#i-skip"/></svg></button></div></div>
-      <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts" hidden></span><span class="chip run" id="runChip" hidden></span><span class="chip run" id="skipChip" hidden></span><span class="chip" id="playChip"></span><button type="button" class="chip enbtn" id="enBtn" hidden>English</button></div>
+      <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts" hidden></span><span class="chip run" id="runChip" hidden></span><span class="chip run" id="skipChip" hidden></span><button type="button" class="chip hfc" id="hfChip" hidden></button><span class="chip" id="playChip"></span><button type="button" class="chip enbtn" id="enBtn" hidden>English</button></div>
       <p class="notes" id="ttsNote" hidden></p>
       <form class="row" id="f"><div class="inwrap"><input id="in" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Type or say answers…" aria-label="Your answers"><div class="inshow" id="inShow" aria-hidden="true"></div></div><button type="button" class="ib mic" id="micBtn" aria-label="Speak your answers" title="Speak your answers"><svg class="icon"><use href="#mic"/></svg><span hidden></span></button><button class="btn" id="addBtn">Add</button></form>
       <div class="msg" id="msg" aria-live="polite"></div>
@@ -1727,7 +1727,7 @@ function claudeSpeak(t,lines){
     browserSpeak(lines)});
 }
 function muteUI(){const b=$("muteBtn");if(!b)return;b.innerHTML=`<svg class="icon"><use href="#${save.muted?"i-mute":"spk"}"/></svg>`;b.classList.toggle("on",!!save.muted);b.setAttribute("aria-label",save.muted?"Unmute card readings":"Mute card readings");b.title=save.muted?"Unmute":"Mute"}
-function speak(lines){if(save.muted)return;
+function speak(lines){if(save.muted||HF)return;
   lines=lines.filter(l=>l&&l.text);if(!lines.length)return;
   if(tts)return claudeSpeak(tts,lines);
   browserSpeak(lines);
@@ -1762,7 +1762,7 @@ function micFocus(){return document.activeElement===$("in")&&!dict}
 function quizHeard(text){const q=G.qs[G.qi];if(!q||G.ans!=null)return;const v=norm(text),w=v.split(" ");
   let o=q.opts.find(x=>v.includes(norm(x)))||q.opts.find(x=>w.some(t=>QES[t]===x));
   if(!o&&w.length===1&&/^[abcd]$/.test(v))o=q.opts["abcd".indexOf(v)];
-  if(o&&!G.rm.has(o))choose(o);else say(`<span class="m">Say one of the choices, like “${esc(q.opts[0].toLowerCase())}”.</span>`)}
+  if(o&&!G.rm.has(o))choose(o);else say(`<span class="m">Say one of the choices, like “${esc((q.opts.find(x=>!G.rm.has(x))||q.opts[0]).toLowerCase())}”.</span>`)}
 function dragHeard(text){const c=G.c;
   const test=c.voiceTest?c.voiceTest:c.ingr?(x=>c.keys.find(k=>norm(FOOD[k][0])===x)):c.food?(x=>c.keys.find(k=>norm(FOOD[k][0])===x||flagHas(k,x))):c.sdrag?(x=>c.keys.find(k=>(SCAP[k]||[]).includes(x))):c.capdrag?(x=>c.keys.find(k=>(CAPS[k]||[]).includes(x))):(x=>c.keys.find(k=>flagHas(k,x)));
   const hits=[];for(const p of splitAns(text)){const v=norm(p);if(!v)continue;const h=test(v);if(h)hits.push(h);else hits.push(...greedy(p,test).hits)}
@@ -1944,7 +1944,7 @@ function nextTeam(){const m=M(),a=inGame();if(!a.length)return;const k=a.findInd
 function next(free){
   if(RUN&&G&&!G.won&&!G.out&&!free){if(RUN.skips<=0)return reveal("no skips left");RUN.skips--}
   if(G&&!G.out&&G.found.length)record();
-  const pool=visible().filter(c=>(!G||c!==G.c)&&!(RUN&&c.quiz));if(!pool.length)return;
+  const pool=visible().filter(c=>(!G||c!==G.c)&&!(RUN&&c.quiz)&&(!HF||hfOK(c)));if(!pool.length)return;
   nextTeam();const fresh=pool.filter(c=>!cleared(c));open(pick(fresh.length?fresh:pool).id);
 }
 function rate(kind){
@@ -2083,6 +2083,60 @@ if(VV){VV.addEventListener("resize",fitSheet);VV.addEventListener("scroll",fitSh
 new MutationObserver(()=>{const open=!$("sheet").hidden;document.documentElement.style.overflow=open?"hidden":"";document.body.style.overflow=open?"hidden":"";if(open)fitSheet()}).observe($("sheet"),{attributes:true,attributeFilter:["hidden"]});
 $("close").onclick=()=>{if(RUN){endRun("closed");}clearTimeout(auto);if(G&&!G.out&&G.found.length)record();stopTimer();stopSpeak();if(listening&&dict)dict.stop().catch(()=>{});$("sheet").hidden=true};
 
+/* ---------- hands-free (voice only) ---------- */
+let HF=null;const SRx=window.SpeechRecognition||window.webkitSpeechRecognition;
+const hfOK=c=>!c.drag&&!c.alpha&&!c.mapd&&!c.pic&&!c.dropHTML&&!c.picOf;
+const hfLang=()=>G&&G.c&&G.c.es&&!enOn(G.c)?"es":"en";
+const hfList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+function hfSpeak(text,lang){return new Promise(res=>{if(!("speechSynthesis" in window))return res();
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;const bv=bestVoice(lang==="es"?"es":"en");if(bv){u.voice=bv;u.lang=bv.lang}else u.lang=lang==="es"?"es-CO":"en-US";
+    let d=false;const fin=()=>{if(!d){d=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,2500+text.length*95);speechSynthesis.speak(u)}catch(e){res()}})}
+async function hfTalk(t,lang,then){if(!HF)return;HF.talking=true;hfMicOff();hfUI();await hfSpeak(t,lang||hfLang());if(!HF)return;HF.talking=false;hfUI();if(then)then();else hfMicOn()}
+function hfMicOn(){if(!HF||HF.rec||HF.talking||!SRx)return;const r=new SRx();r.lang=hfLang()==="es"?"es-CO":"en-US";r.continuous=true;r.interimResults=false;r.maxAlternatives=1;
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)hfHeard(e.results[i][0].transcript)};
+  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")hfStop("I can't use the microphone here. Allow the microphone for this page in your browser settings, then try again.")};
+  r.onend=()=>{if(HF&&HF.rec===r){HF.rec=null;if(!HF.talking)setTimeout(hfMicOn,300)}hfUI()};
+  HF.rec=r;try{r.start()}catch(e){HF.rec=null}hfUI()}
+function hfMicOff(){if(HF&&HF.rec){const r=HF.rec;HF.rec=null;try{r.abort()}catch(e){}}}
+function hfUI(){const b=$("hfChip");if(!b)return;b.hidden=!HF;if(HF)b.textContent=HF.talking?"🎧 Talking…":HF.rec?"🎧 Listening · tap to stop":"🎧 Hands-free · tap to stop"}
+function hfOpts(q){return hfList(q.opts.filter(o=>!G.rm||!G.rm.has(o))).replace(/ and ([^,]*)$/," or $1")}
+function hfQ(){const q=G.qs&&G.qs[G.qi];return q?`${show(q.k)}. Is it ${hfOpts(q)}?`:""}
+function hfMsg(){const m=$("msg").cloneNode(true);m.querySelectorAll("button").forEach(b=>b.remove());let t=(m.textContent||"").replace(/\s+/g," ").trim();
+  t=t.replace(/looks like:\s*([^\s.]+(?:[ _]+[^\s.]*)*)/,(x,pat)=>{const L=pat.replace(/[^A-Za-zÀ-ÿ_]/g,"");const known=pat.replace(/_/g,"").replace(/\s/g,"");return `starts with ${known.split("").join(" ")} and has ${L.length} letters`});
+  return t.split(/(?<=[.!?])\s/)[0].slice(0,110)}
+function hfIntro(){if(!HF||!G)return;const c=G.c;HF.c=c;HF.n=c.quiz?-1:G.found.length;HF.qi=c.quiz?G.qi:-1;HF.ans=null;HF.end=false;let t="";
+  const a=typeof inGame==="function"?inGame():[];if(a.length>1)t+=team().name+", your turn. ";
+  t+=nameOf(c)+". ";if(c.quiz)t+=hfQ();
+  else if(tick&&tLeft)t+=tLeft>=60?`You have ${Math.round(tLeft/30)/2} minute${tLeft>=90?"s":""}.`:`You have ${tLeft} seconds.`;
+  hfTalk(t)}
+function hfHeard(text){if(!HF||HF.talking||!G)return;const v=norm(text);if(!v)return;const w=v.split(" ");
+  if(w.length<=3&&/\b(stop|quit|exit|end|parar)\b/.test(v))return hfStop("Hands-free is off. Good game!");
+  if(w.length<=3&&/^(repeat|again|say that again|repite)/.test(v))return hfIntro();
+  if(G.out||G.won){if(/\b(next|yes|go|ok|siguiente)\b/.test(v))hfNext();return}
+  const c=G.c,n0=G.found.length,q0=G.qi;heard(text);
+  setTimeout(()=>{if(!HF||G.c!==c||HF.talking)return;
+    if(c.quiz){if(G.ans==null&&!G.out&&G.qi===q0){const q=G.qs[G.qi];hfTalk(`${hfMsg()} ${q?"Is it "+hfOpts(q)+"?":""}`)}return}
+    if(G.won||G.out)return;
+    if(G.found.length>n0){const add=G.found.slice(n0).map(show),left=c.n-G.found.length;HF.n=G.found.length;hfTalk(`Yes! ${hfList(add)}.${left>0?` ${left} to go.`:""}`)}
+    else{const m=hfMsg();hfTalk(m&&!/Listening/.test(m)?m:"Not that one. Try again.")}},120)}
+function hfNext(){if(!HF)return;if(RUN&&!G.won)endRun("no skips left");next(true)}
+function hfWatch(){if(!HF||HF.talking||!G)return;const c=G.c;
+  if(HF.c!==c)return hfIntro();
+  if(c.quiz&&!HF.end){if(G.ans!=null&&HF.ans==null){HF.ans=G.ans;const q=G.qs[G.qi];clearTimeout(qTimer);hfTalk(G.ans===q.a?"Right!":`It's ${q.a}.`,null,()=>{if(G&&G.c===c){qNext();HF.ans=null;if(!G.out&&!G.won)hfTalk(hfQ())}})}return}
+  if((G.won||G.out)&&!HF.end){HF.end=true;clearTimeout(auto);
+    const t=G.won?`Card cleared!${scored()?" Plus five bonus.":""}`:c.quiz?`You got ${G.right.length} of ${c.n} right.`:`${tLeft<=0&&scored()?"Time's up. ":""}You found ${G.found.length} of ${c.n}.`;
+    hfTalk(t+" Next card.",null,()=>setTimeout(hfNext,600))}}
+async function hfStart(){if(!SRx){$("hfNote").hidden=false;$("hfNote").textContent="Hands-free needs a browser that can listen, like Safari or Chrome on your phone. It isn't available here.";return}
+  if(save.mode==="together"&&!save.coupleSet){ensureCouple();return}
+  HF={talking:false,rec:null,c:null,timer:setInterval(hfWatch,400)};$("hfNote").hidden=true;
+  try{if(navigator.wakeLock)HF.lock=await navigator.wakeLock.request("screen")}catch(e){}
+  G=null;next(true);hfUI();
+  hfTalk("Hands-free is on. Say your answers out loud. Say next to skip, hint for a clue, repeat to hear it again, or stop to finish.",null,()=>hfIntro())}
+function hfStop(msg){if(!HF)return;const h=HF;clearInterval(h.timer);hfMicOff();try{h.lock&&h.lock.release()}catch(e){}HF=null;hfUI();
+  if(msg){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.rate=.95;speechSynthesis.speak(u)}catch(e){}say(`<span class="m">${esc(msg)}</span>`)}}
+$("hfBtn").onclick=hfStart;$("hfChip").onclick=()=>hfStop("Hands-free is off.");
+$("close").addEventListener("click",()=>{if(HF)hfStop("")});
+document.addEventListener("visibilitychange",()=>{if(HF&&document.visibilityState==="visible"&&!HF.talking)hfMicOn()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)$("close").click()});
 $("hintBtn").onclick=hint;$("revealBtn").onclick=()=>reveal();$("timerBtn").onclick=()=>startTimer();$("pauseBtn").onclick=pauseTimer;
 $("resetBtn").onclick=()=>{save.played--;if(scored())team().played=Math.max(0,(team().played||0)-1);open(G.c.id)};
