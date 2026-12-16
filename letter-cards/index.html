@@ -2097,7 +2097,9 @@ $("enBtn").onclick=()=>{if(G&&SCIG.includes(G.c.g)){save.chemEs=!save.chemEs;sto
 $("swho").innerHTML=["Dani","Steven","Tony","Sonia","Katie","Dhruvish","Someone else"].map(n=>`<option>${n}</option>`).join("");
 $("sform").onsubmit=e=>{e.preventDefault();const t=$("stext").value.trim();if(!t)return;
   const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),card:"suggestion",title:"Subject request",who:$("swho").value,text:t.slice(0,300),at:Date.now(),site:location.hostname||"claude"};
-  save.fbq=save.fbq||[];save.fbq.push(item);store();flushFeedback();$("stext").value="";$("sdone").textContent="Thanks! Your request was sent."};
+  save.fbq=save.fbq||[];save.fbq.push(item);store();flushFeedback();
+  if(location.protocol.startsWith("http"))fetch("https://formsubmit.co/ajax/danielamarinpg@gmail.com",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({_subject:"711 Winter Olympics: new subject request",_template:"basic",_captcha:"false",who:item.who,request:item.text,game:"https://lmarinpa.github.io/Danielamarinart/letter-cards/"})}).catch(()=>{});
+  $("stext").value="";$("sdone").textContent="Thanks! Your request was sent."};
 $("muteBtn").onclick=()=>{save.muted=!save.muted;store();muteUI();if(save.muted)stopSpeak();else if(G)speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}])};muteUI();
 $("teamReset").onclick=()=>{for(const t of M().teams){t.pts=0;t.cards=0;t.best=0}M().turn=0;store();score();leagueSoon()};
 $("myCouple").onchange=e=>setCouple(e.target.value);
