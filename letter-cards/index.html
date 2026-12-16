@@ -2170,7 +2170,7 @@ function hfHeard(text){if(!HF||HF.talking||!G)return;const v=norm(text);if(!v)re
 function hfNext(){if(!HF)return;if(RUN&&!G.won)endRun("no skips left");next(true)}
 function hfWatch(){if(!HF||HF.talking||!G)return;const c=G.c;
   if(HF.c!==c)return hfIntro();
-  if(c.quiz&&!HF.end){if(G.ans!=null&&HF.ans==null){HF.ans=G.ans;const q=G.qs[G.qi];clearTimeout(qTimer);hfTalk(G.ans===q.a?"Right!":`It's ${q.a}.`,null,()=>{if(G&&G.c===c){qNext();HF.ans=null;if(!G.out&&!G.won)hfTalk(hfQ())}})}return}
+  if(c.quiz&&!HF.end&&!G.out&&!G.won){if(G.ans!=null&&HF.ans==null){HF.ans=G.ans;const q=G.qs[G.qi];clearTimeout(qTimer);hfTalk(G.ans===q.a?"Right!":`It's ${q.a}.`,null,()=>{if(G&&G.c===c){qNext();HF.ans=null;if(!G.out&&!G.won)hfTalk(hfQ())}})}return}
   if((G.won||G.out)&&!HF.end){HF.end=true;clearTimeout(auto);
     const t=G.won?"Card cleared!":c.quiz?`You got ${G.right.length} of ${c.n} right.`:`${tLeft<=0&&scored()?"Time's up. ":""}You found ${G.found.length} of ${c.n}.${G.miss&&G.miss.length?" You could have said "+hfList(G.miss.slice(0,3).map(show)).replace(/ and ([^,]*)$/," or $1")+".":""}`;
     hfTalk(t+" Next card.",null,()=>setTimeout(hfNext,600))}}
