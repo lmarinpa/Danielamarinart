@@ -309,6 +309,7 @@ html{scroll-padding-top:72px}
 .wmap .mt.over .pin{fill:#fff}.wmap .mt.bad .pin{fill:#ff5a5a}.wmap .mt.f .pin{fill:#fff}
 .wmap .mt.hint .pin{animation:pulse .8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .wmap text{text-anchor:middle;font-weight:800;fill:#0f1a2b;pointer-events:none}
+.wmap .isl{fill:#6b7f99;stroke:#9fb3cc;stroke-width:1;vector-effect:non-scaling-stroke}
 .wmap .cname{fill:#bfdbfe;stroke:#0f1a2b;paint-order:stroke;stroke-linejoin:round;font-weight:700}
 .wmap .lab{fill:#fff;stroke:#0f1a2b;paint-order:stroke;stroke-linejoin:round}.wmap .lab.r{fill:#ffd0d0}
 .drop .ing{display:block;font-size:12px;font-weight:600;color:#4a5a6e;margin-top:2px}.drop .ingd{text-transform:none;font-size:14px;font-weight:600;color:#33475e}
@@ -437,7 +438,7 @@ const COUNTRIES="afghanistan,albania,algeria,andorra,angola,antigua and barbuda,
 const CALIAS={"bosnia":"bosnia and herzegovina","cape verde":"cabo verde","czech republic":"czechia","cote divoire":"ivory coast","burma":"myanmar","holland":"netherlands","macedonia":"north macedonia","east timor":"timor leste","turkiye":"turkey","uae":"united arab emirates","uk":"united kingdom","great britain":"united kingdom","britain":"united kingdom","usa":"united states","us":"united states","america":"united states","united states of america":"united states","dr congo":"congo","drc":"congo","democratic republic of the congo":"congo","republic of the congo":"congo","vatican":"vatican city","swaziland":"eswatini","viet nam":"vietnam","guinea-bissau":"guinea bissau","trinidad":"trinidad and tobago","antigua":"antigua and barbuda","st lucia":"saint lucia"};
 
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/&/g," and ").replace(/\bst\.? /g,"saint ").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim().replace(/^the /,"");
-const cap=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
+const cap=s=>s.replace(/\b\w/g,c=>c.toUpperCase()).replace(/ (And|The|Of|De|Del|La) /g,m=>m.toLowerCase());
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const L26="abcdefghijklmnopqrstuvwxyz".split("");
 const AN={};for(const k in RAW)AN[k]=[...new Set(RAW[k].split(",").map(norm))];
@@ -1953,10 +1954,12 @@ function qNext(){
 function mapSVG(c){const M=MAPS[c.mapd];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(const k of c.keys){const t=M.t[k];x0=Math.min(x0,t[3]);y0=Math.min(y0,t[4]);x1=Math.max(x1,t[5]);y1=Math.max(y1,t[6])}
   let w=x1-x0,h=y1-y0;const pad=Math.max(w,h)*.1+12;x0-=pad;y0-=pad;w+=2*pad;h+=2*pad;
+  if(!M.art&&!c.mapd.startsWith("Body")){const mw=M.w*.55,mh=M.h*.4;if(w<mw){x0-=(mw-w)/2;w=mw}if(h<mh){y0-=(mh-h)/2;h=mh}x0=Math.max(0,Math.min(x0,M.w-w));y0=Math.max(0,Math.min(y0,M.h-h))}
   if(h>w*1.3){const nw=h/1.3;x0-=(nw-w)/2;w=nw}if(w>h*1.6){const nh=w/1.6;y0-=(nh-h)/2;h=nh}
   const u=w/340,f=n=>(n*u).toFixed(1);
   const others=Object.keys(M.t).filter(k=>!c.keys.includes(k)).map(k=>M.t[k][0]).join("");
   let s=`<svg class="wmap" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" aria-label="${esc(c.aria||["Heart","Eye","Brain"].includes(c.mapd)?"Diagram of the "+c.mapd.toLowerCase():c.mapd.startsWith("Body")?"Human body":c.mapd==="Atom"?"Diagram of an atom":c.mapd==="Circle"?"Diagram of a circle":"Map of "+c.mapd)}"><rect class="sea" x="${x0-w}" y="${y0-h}" width="${3*w}" height="${3*h}"/>${M.art||`<path class="land" d="${M.bg}"/>${others?`<path class="land oth" d="${others}"/>`:""}`}`;
+  if(!M.art&&!c.mapd.startsWith("Body"))for(const k of Object.keys(M.t))if(!M.t[k][0])s+=`<circle class="isl" cx="${M.t[k][1]}" cy="${M.t[k][2]}" r="${f(5.5)}"/>`;
   for(const k of c.keys){const t=M.t[k],done=G.vals[k],rev=G.out&&!done;
     s+=`<g class="mt${done?" f":rev?" r":""}${G.hintK===k?" hint":""}" data-drop="${k}">${t[0]?`<path d="${t[0]}"/>`:""}<circle class="hit" cx="${t[1]}" cy="${t[2]}" r="${f(17)}"/><circle class="pin" cx="${t[1]}" cy="${t[2]}" r="${f(done||rev?4:9)}"/>${done||rev?"":`<text x="${t[1]}" y="${(t[2]+3.6*u).toFixed(1)}" font-size="${f(11)}">?</text>`}</g>`}
   if(c.capdrag)for(const k of c.keys){const t=M.t[k];s+=`<text class="cname" x="${t[1]}" y="${(t[2]+16*u).toFixed(1)}" font-size="${f(9.5)}" stroke-width="${f(2.6)}">${esc(show(k))}</text>`}
