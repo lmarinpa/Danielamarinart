@@ -446,7 +446,6 @@ details.suggest .sform{padding:0 12px 12px}
         <button class="ib" id="commentBtn" aria-label="Comment on this card" title="Comment on this card"><svg class="icon"><use href="#i-chat"/></svg></button>
         <details class="more"><summary class="ib" aria-label="More" title="More"><svg class="icon"><use href="#i-more"/></svg></summary>
           <div class="moreb">
-            <button class="btn o sm" id="resetBtn"><svg class="icon"><use href="#i-redo"/></svg> Start this card over</button>
             <button class="btn o sm" id="easyBtn">Too easy: make it harder</button>
             <button class="btn o sm" id="hardBtn">Too hard: make it easier</button>
             <button class="btn o sm" id="hideBtn">Don't show this card again</button>
@@ -1798,7 +1797,7 @@ function micClick(){
   say("Listening… say your answers. You can say several at once.");
   watch=setTimeout(()=>{if(!heardAny&&listening)say("I'm not hearing anything yet. Speak a little louder, or tap Stop and use the microphone on your keyboard.")},7000);
 }
-const CMDS=[[/^(next card|next|new card|siguiente|otra carta|otra|skip|saltar)$/,()=>next()],[/^(hint|clue|pista|ayuda)$/,()=>hint()],[/^(give up|i give up|reveal|show answers|answers|me rindo|respuestas)$/,()=>{if(!G.out)reveal()}],[/^(repeat|read|read card|again|repite|repetir|lee)$/,()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}])],[/^(start over|restart|reset|empezar de nuevo)$/,()=>{save.played--;open(G.c.id)}]];
+const CMDS=[[/^(next card|next|new card|siguiente|otra carta|otra|skip|saltar)$/,()=>next()],[/^(hint|clue|pista|ayuda)$/,()=>hint()],[/^(give up|i give up|reveal|show answers|answers|me rindo|respuestas)$/,()=>{if(!G.out)reveal()}],[/^(repeat|read|read card|again|repite|repetir|lee)$/,()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}])]];
 function command(text){
   const v=norm(text);if(!v)return true;const w=v.split(" ");
   for(let k=Math.min(3,w.length);k>0;k--){const tail=w.slice(-k).join(" ");const hit=CMDS.find(([re])=>re.test(tail));
@@ -2187,7 +2186,7 @@ $("close").addEventListener("click",()=>{if(HF)hfStop("")});
 document.addEventListener("visibilitychange",()=>{if(HF&&document.visibilityState==="visible"&&!HF.talking)hfMicOn()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)$("close").click()});
 $("hintBtn").onclick=hint;$("revealBtn").onclick=()=>reveal();$("timerBtn").onclick=()=>startTimer();$("pauseBtn").onclick=pauseTimer;
-$("resetBtn").onclick=()=>{save.played--;if(scored())team().played=Math.max(0,(team().played||0)-1);open(G.c.id)};
+
 $("nextBtn").onclick=()=>next();
 $("pTitle").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
