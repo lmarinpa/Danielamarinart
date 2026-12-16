@@ -206,12 +206,12 @@ html{scroll-padding-top:72px}
   <ol class="lrows" id="lrows"></ol>
 </section>
 <p class="stats" id="statsRow" hidden><span class="st"><svg class="mi"><use href="#i-check"/></svg><b id="sClr">0</b> cleared</span><span class="st"><svg class="mi"><use href="#i-bolt"/></svg>best run <b id="sRun">0</b></span><span class="st"><svg class="mi"><use href="#i-cards"/></svg><b id="sPlay">0</b> played</span><span id="sPts" hidden></span></p>
-<details class="suggest"><summary><svg class="mi"><use href="#i-chat"/></svg>Suggest a subject</summary>
+<details class="suggest"><summary><svg class="mi"><use href="#i-chat"/></svg>Request a subject</summary>
   <form class="sform" id="sform">
     <p>What should we add next? Movies, US presidents, dog breeds, Colombian cities…</p>
     <label>From <select id="swho"></select></label>
-    <input id="stext" maxlength="300" placeholder="Your idea for new cards">
-    <button class="btn sm" id="ssend">Send idea</button>
+    <input id="stext" maxlength="300" placeholder="Subject you want cards for">
+    <button class="btn sm" id="ssend">Send request</button>
     <span class="sdone" id="sdone" aria-live="polite"></span>
   </form>
 </details>
@@ -2072,8 +2072,8 @@ document.addEventListener("click",e=>{if(e.target.closest("#sndHelp")){const t=d
 $("enBtn").onclick=()=>{if(G&&SCIG.includes(G.c.g)){save.chemEs=!save.chemEs;store();$("pTitle").textContent=nameOf(G.c);$("enBtn").textContent=save.chemEs?"English":"Español";render();drawAll();return}save.esEnglish=!save.esEnglish;store();const c=G.c;$("pTitle").textContent=nameOf(c);const b=$("enBtn");b.textContent=save.esEnglish?"Español":"English";render();drawAll();if(save.esEnglish&&["es-rimas","es-ch","es-amigo","es-az"].includes(c.id))say(`<span class="m">This one is a Spanish word game, so the answers stay in Spanish.</span>`);else if(save.esEnglish)say(`<span class="e">English is on: you can answer in English too.</span>`)};
 $("swho").innerHTML=["Dani","Steven","Tony","Sonia","Katie","Dhruvish","Someone else"].map(n=>`<option>${n}</option>`).join("");
 $("sform").onsubmit=e=>{e.preventDefault();const t=$("stext").value.trim();if(!t)return;
-  const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),card:"suggestion",title:"New subject idea",who:$("swho").value,text:t.slice(0,300),at:Date.now(),site:location.hostname||"claude"};
-  save.fbq=save.fbq||[];save.fbq.push(item);store();flushFeedback();$("stext").value="";$("sdone").textContent="Thanks! Your idea was sent."};
+  const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),card:"suggestion",title:"Subject request",who:$("swho").value,text:t.slice(0,300),at:Date.now(),site:location.hostname||"claude"};
+  save.fbq=save.fbq||[];save.fbq.push(item);store();flushFeedback();$("stext").value="";$("sdone").textContent="Thanks! Your request was sent."};
 $("muteBtn").onclick=()=>{save.muted=!save.muted;store();muteUI();if(save.muted)stopSpeak();else if(G)speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}])};muteUI();
 $("teamReset").onclick=()=>{for(const t of M().teams){t.pts=0;t.cards=0;t.best=0}M().turn=0;store();score();leagueSoon()};
 $("myCouple").onchange=e=>setCouple(e.target.value);
