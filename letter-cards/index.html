@@ -1936,10 +1936,10 @@ function undoKeep(){const u=G&&G.undo;if(!u)return;G.undo=null;const n=u.name;
 }
 function wonTeam(){if(!scored())return;const t=team();t.cards++;t.streak=(t.streak||0)+1;t.best=Math.max(t.best||0,t.streak);store();score();leagueSoon()}
 function won(){
-  if(G.found.length<G.c.n||G.won)return;G.won=true;wonTeam();stopTimer();if(!(G.c.drag&&G.tries&&G.tries.size))gain(5);record();
-  if(RUN){RUN.streak++;runUI();say(`<span class="e">Card cleared! Streak: ${RUN.streak} · +5 bonus</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Next card in a few seconds…</span>`);auto=setTimeout(()=>{if(RUN&&G&&G.won)next()},4000)}
-  else say(`<span class="e">Card cleared! All ${G.c.n} found${scored()?" · +5 bonus":""}</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Or just say “next.”</span>`);
-  if(save.auto)speak([{text:RUN?`Card cleared! Streak ${RUN.streak}.`:"Card cleared! Five bonus points."}]);
+  if(G.found.length<G.c.n||G.won)return;G.won=true;wonTeam();stopTimer();record();
+  if(RUN){RUN.streak++;runUI();say(`<span class="e">Card cleared! Streak: ${RUN.streak}</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Next card in a few seconds…</span>`);auto=setTimeout(()=>{if(RUN&&G&&G.won)next()},4000)}
+  else say(`<span class="e">Card cleared! All ${G.c.n} found</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Or just say “next.”</span>`);
+  if(save.auto)speak([{text:RUN?`Card cleared! Streak ${RUN.streak}.`:"Card cleared!"}]);
 }
 function record(){const id=G.c.id;save[id]=Math.max(save[id]||0,G.found.length);store();drawAll()}
 function alphaUpdate(){
@@ -2172,7 +2172,7 @@ function hfWatch(){if(!HF||HF.talking||!G)return;const c=G.c;
   if(HF.c!==c)return hfIntro();
   if(c.quiz&&!HF.end){if(G.ans!=null&&HF.ans==null){HF.ans=G.ans;const q=G.qs[G.qi];clearTimeout(qTimer);hfTalk(G.ans===q.a?"Right!":`It's ${q.a}.`,null,()=>{if(G&&G.c===c){qNext();HF.ans=null;if(!G.out&&!G.won)hfTalk(hfQ())}})}return}
   if((G.won||G.out)&&!HF.end){HF.end=true;clearTimeout(auto);
-    const t=G.won?`Card cleared!${scored()?" Plus five bonus.":""}`:c.quiz?`You got ${G.right.length} of ${c.n} right.`:`${tLeft<=0&&scored()?"Time's up. ":""}You found ${G.found.length} of ${c.n}.${G.miss&&G.miss.length?" You could have said "+hfList(G.miss.slice(0,3).map(show)).replace(/ and ([^,]*)$/," or $1")+".":""}`;
+    const t=G.won?"Card cleared!":c.quiz?`You got ${G.right.length} of ${c.n} right.`:`${tLeft<=0&&scored()?"Time's up. ":""}You found ${G.found.length} of ${c.n}.${G.miss&&G.miss.length?" You could have said "+hfList(G.miss.slice(0,3).map(show)).replace(/ and ([^,]*)$/," or $1")+".":""}`;
     hfTalk(t+" Next card.",null,()=>setTimeout(hfNext,600))}}
 async function hfStart(){if(!SRx){$("hfNote").hidden=false;$("hfNote").textContent="Hands-free needs a browser that can listen, like Safari or Chrome on your phone. It isn't available here.";return}
   if(save.mode==="together"&&!save.coupleSet){ensureCouple();return}
