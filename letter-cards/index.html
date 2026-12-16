@@ -1540,8 +1540,10 @@ const COUPLES=["Dani & Steven","Tony & Sonia","Katie & Dhruvish"];
 if(!save.myCouple)save.myCouple=COUPLES[0];
 if(!save.dev)save.dev=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 let ldb=null,lrows={},lwriting=false,ldirty=false,ltimer=null,lready=false;
+const LRESET=1797386987389;/* Remote Olympics scores cleared Dec 15, 2026 */
+if((save.lreset||0)<LRESET){for(const t of save.modes.together.teams){t.pts=0;t.cards=0;t.best=0}save.lreset=LRESET;try{localStorage.setItem("letterCards2",JSON.stringify(save))}catch(e){}}
 function leagueTotals(){const by={};for(const c of COUPLES)by[c]={name:c,pts:0,cards:0,best:0,at:0};
-  for(const id in lrows){const r=lrows[id];if(!r||typeof r.couple!=="string")continue;const k=r.couple.slice(0,60);const b=by[k]||(by[k]={name:k,pts:0,cards:0,best:0,at:0});
+  for(const id in lrows){const r=lrows[id];if(!r||typeof r.couple!=="string"||!(+r.at>=LRESET))continue;const k=r.couple.slice(0,60);const b=by[k]||(by[k]={name:k,pts:0,cards:0,best:0,at:0});
     b.pts+=+r.pts||0;b.cards+=+r.cards||0;b.best=Math.max(b.best,+r.best||0);b.at=Math.max(b.at,+r.at||0)}
   return Object.values(by).sort((a,b)=>b.pts-a.pts||b.cards-a.cards)}
 function leagueUI(){
