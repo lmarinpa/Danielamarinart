@@ -1948,7 +1948,7 @@ function next(free){
   nextTeam();const fresh=pool.filter(c=>!cleared(c));open(pick(fresh.length?fresh:pool).id);
 }
 function rate(kind){
-  const c=G.c;
+  const c=G.c,done=G.won||G.out,keep=done?$("msg").innerHTML:"",say=h=>$("msg").innerHTML=(kind==="hide"?h:`<div>${h}</div>`+keep);
   if(kind==="hide"){save.hide[c.id]=1;store();drawAll();const t=titleOf(c);next(true);say(`“${esc(t)}” is hidden and won't come up again. You can bring it back from the scoreboard.`);return}
   if(c.quiz)return say("Quiz cards stay the same size. A new set of questions comes up every time you play.");
   if(c.drag){const hard={"geo-shapes":"geo-hard","chem-sym-mid":"chem-sym-tricky","chem-sym-tricky":"chem-sym-more"}[c.id.replace(/-\d+$/,"")];if(kind==="harder"&&hard){const h=C.find(x=>x.id===hard||x.id===hard+"-1");return say(`Try the harder version: <button class="btn o sm" id="goHard" data-go="${h.id}">${esc(nameOf(h))}</button>`)}return say(kind==="harder"?"Matching cards stay the same size. Try them in a timed mode for an extra challenge.":"Use the 💡 hint: it highlights an answer and shows you where it goes.")}
@@ -1956,6 +1956,7 @@ function rate(kind){
   const step=Math.max(1,Math.round(c.n*.3));
   if(kind==="harder"){if(c.n>=maxN(c))return say("This card already asks for every answer. Try it with the timer!");c.n+=step}
   else{if(c.n<=1)return say("This is already the easiest version.");c.n-=step}
+  if(done){save.adj[c.id]=c.n-c.base;applyN(c);save.adj[c.id]=c.n-c.base;store();drawAll();return say(`<span class="e">Saved! Next time this card will be: ${esc(nameOf(c))}.</span>`)}
   save.adj[c.id]=c.n-c.base;applyN(c);save.adj[c.id]=c.n-c.base;store();drawAll();save.played--;if(scored())team().played=Math.max(0,(team().played||0)-1);open(c.id);
   say(`<span class="e">Updated! Now: ${esc(nameOf(c))}.</span>`);
 }
