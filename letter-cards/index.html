@@ -114,7 +114,7 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .league{background:rgba(0,0,0,.16);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;margin:0 0 12px}
 .lhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 .league h2{font-size:22px}
-.ts .mi{width:16px;height:16px;margin-right:6px;vertical-align:-3px}.pw{font-size:.5em;font-weight:700;opacity:.8}.cwl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700}.cwl #cwFlag{display:inline-flex;transform:scale(1.4);margin:0 4px}.cwl select{font:inherit;font-size:17px;font-weight:800;min-height:46px;border-radius:12px;border:0;padding:0 12px;background:#fff;color:#1d1d1f}#nextBtn{position:relative}.skipn{font-size:12px;font-weight:800;margin-left:4px;white-space:nowrap}.hfc{background:#16a34a;color:#fff;border-color:#16a34a;cursor:pointer}.hfnote{text-align:center;font-size:14px;opacity:.85;margin:8px auto 0;max-width:420px}.ltl{flex-basis:100%;text-align:center;font-size:18px}.lpick.ltop[hidden]{display:none}.lpick.ltop{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px auto 4px;font-size:22px;gap:10px}.lpick.ltop select{font-size:20px;font-weight:800;min-height:52px;padding:0 14px;border-radius:14px;max-width:240px}.myflag{display:inline-flex;transform:scale(1.8);margin:0 8px}.lpick{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.ts .mi{width:16px;height:16px;margin-right:6px;vertical-align:-3px}.pw{font-size:.5em;font-weight:700;opacity:.8}.cwl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700}.cwl #cwFlag{display:inline-flex;transform:scale(1.4);margin:0 4px}.cwl select{font:inherit;font-size:17px;font-weight:800;min-height:46px;border-radius:12px;border:0;padding:0 12px;background:#fff;color:#1d1d1f}#nextBtn{position:relative}.skipn{font-size:12px;font-weight:800;margin-left:4px;white-space:nowrap}.hfc{background:#16a34a;color:#fff;border-color:#16a34a;cursor:pointer}.hfnote{text-align:center;font-size:14px;opacity:.85;margin:8px auto 0;max-width:420px}.endb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ltl{flex-basis:100%;text-align:center;font-size:18px}.lpick.ltop[hidden]{display:none}.lpick.ltop{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px auto 4px;font-size:22px;gap:10px}.lpick.ltop select{font-size:20px;font-weight:800;min-height:52px;padding:0 14px;border-radius:14px;max-width:240px}.myflag{display:inline-flex;transform:scale(1.8);margin:0 8px}.lpick{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
 .lpick select{font:inherit;font-size:16px;min-height:38px;border-radius:10px;border:0;padding:0 8px;background:#fff;color:#1d1d1f;max-width:200px}
 .lnote{font-size:13px;color:var(--mut);margin:6px 0}
 .lrows{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
@@ -1935,10 +1935,10 @@ function learn(c){
 function readAnswers(){const c=G.c;speak(G.lk.map(k=>({text:show(k)+".",lang:langOf(c)})))}
 function reveal(why){
   const wasRun=RUN&&!G.won;if(!G.won&&scored())team().streak=0;record();G.out=true;stopTimer();const c=G.c;
-  if(c.quiz){clearTimeout(qTimer);G.qi=c.n;render();learn(c);say(wasRun?endRun(why||"you revealed the answers"):`You got ${G.right.length} of ${c.n} right. Here are all the answers.`);return}
+  if(c.quiz){clearTimeout(qTimer);G.qi=c.n;render();learn(c);say(wasRun?endRun(why||"you revealed the answers"):`You got ${G.right.length} of ${c.n} right. Here are all the answers.<div class="endb"><button class="btn gold sm" id="nx2">Next card</button><button class="btn o sm" id="again">Play again</button></div>`);return}
   if(!c.alpha)G.miss=[...new Set(c.ans.filter(a=>!G.found.includes(a)))].slice(0,c.n-G.found.length);
   $("notes").textContent=c.alpha?"Red letters show a few answers you could have used.":(c.notes||"");
-  render();learn(c);say(wasRun?endRun(why||"you revealed the answers"):`You found ${G.found.length} of ${c.n}. Scroll down to learn them all.`);
+  render();learn(c);say(wasRun?endRun(why||"you revealed the answers"):`You found ${G.found.length} of ${c.n}. Scroll down to learn them all.<div class="endb"><button class="btn gold sm" id="nx2">Next card</button><button class="btn o sm" id="again">Play again</button></div>`);
 }
 function nextTeam(){const m=M(),a=inGame();if(!a.length)return;const k=a.findIndex(([,i])=>i===m.turn);m.turn=a[(k+1)%a.length][1];store();score()}
 function next(free){
@@ -1948,7 +1948,7 @@ function next(free){
   nextTeam();const fresh=pool.filter(c=>!cleared(c));open(pick(fresh.length?fresh:pool).id);
 }
 function rate(kind){
-  const c=G.c,done=G.won||G.out,keep=done?$("msg").innerHTML:"",say=h=>$("msg").innerHTML=(kind==="hide"?h:`<div>${h}</div>`+keep);
+  const c=G.c,done=G.won||G.out,keep=done?(()=>{const m=$("msg").cloneNode(true);m.querySelectorAll(".saved").forEach(x=>x.remove());return m.innerHTML})():"",say=h=>$("msg").innerHTML=(kind==="hide"?h:`<div class="saved">${h}</div>`+keep);
   if(kind==="hide"){save.hide[c.id]=1;store();drawAll();const t=titleOf(c);next(true);say(`“${esc(t)}” is hidden and won't come up again. You can bring it back from the scoreboard.`);return}
   if(c.quiz)return say("Quiz cards stay the same size. A new set of questions comes up every time you play.");
   if(c.drag){const hard={"geo-shapes":"geo-hard","chem-sym-mid":"chem-sym-tricky","chem-sym-tricky":"chem-sym-more"}[c.id.replace(/-\d+$/,"")];if(kind==="harder"&&hard){const h=C.find(x=>x.id===hard||x.id===hard+"-1");return say(`Try the harder version: <button class="btn o sm" id="goHard" data-go="${h.id}">${esc(nameOf(h))}</button>`)}return say(kind==="harder"?"Matching cards stay the same size. Try them in a timed mode for an extra challenge.":"Use the 💡 hint: it highlights an answer and shows you where it goes.")}
@@ -1983,7 +1983,7 @@ document.addEventListener("click",e=>{
   if(b.id==="goHard")open(b.dataset.go);
   if(b.id==="micBtn")micClick();
   if(b.id==="readAns")readAnswers();
-  if(b.id==="nx2")next();
+  if(b.id==="nx2")next();if(b.id==="again"&&G){clearTimeout(auto);open(G.c.id)}
   if(b.id==="newRun")startRun();
 });
 let qTimer=null;
@@ -1999,7 +1999,7 @@ function qNext(){
   clearTimeout(qTimer);const c=G.c;if(!c.quiz)return;G.qi++;G.ans=null;G.rm=new Set();
   if(G.qi>=c.n){G.out=true;record();render();learn(c);
     if(G.right.length>=c.n){G.won=false;G.out=false;won();G.out=true}
-    else say(`You got ${G.right.length} of ${c.n} right. Scroll down to see every answer, or say “next” for a new card.`);
+    else say(`You got ${G.right.length} of ${c.n} right. Scroll down to see every answer, or say “next” for a new card.<div class="endb"><button class="btn gold sm" id="nx2">Next card</button><button class="btn o sm" id="again">Play again</button></div>`);
     return}
   render();say("");if(save.readQ)speak([{text:show(G.qs[G.qi].k)+"."}]);
 }
@@ -2089,9 +2089,9 @@ const hfOK=c=>!c.drag&&!c.alpha&&!c.mapd&&!c.pic&&!c.dropHTML&&!c.picOf;
 const hfLang=()=>G&&G.c&&G.c.es&&!enOn(G.c)?"es":"en";
 const hfList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 function hfSpeak(text,lang){return new Promise(res=>{if(!("speechSynthesis" in window))return res();
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;const bv=bestVoice(lang==="es"?"es":"en");if(bv){u.voice=bv;u.lang=bv.lang}else u.lang=lang==="es"?"es-CO":"en-US";
-    let d=false;const fin=()=>{if(!d){d=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,2500+text.length*95);speechSynthesis.speak(u)}catch(e){res()}})}
-async function hfTalk(t,lang,then){if(!HF)return;HF.talking=true;hfMicOff();hfUI();await hfSpeak(t,lang||hfLang());if(!HF)return;HF.talking=false;hfUI();if(then)then();else hfMicOn()}
+  try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;const bv=bestVoice(lang==="es"?"es":"en");if(bv){u.voice=bv;u.lang=bv.lang}else u.lang=lang==="es"?"es-CO":"en-US";
+    let d=false;const fin=()=>{if(!d){d=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,2500+text.length*95);speechSynthesis.speak(u);setTimeout(()=>{if(!d&&!speechSynthesis.speaking&&!speechSynthesis.pending){try{speechSynthesis.speak(u)}catch(e){}}},900)}catch(e){res()}})}
+async function hfTalk(t,lang,then,now){if(!HF)return;HF.talking=true;const hadMic=!!HF.rec;hfMicOff();hfUI();if(hadMic&&!now)await new Promise(r=>setTimeout(r,450));if(!HF)return;await hfSpeak(t,lang||hfLang());if(!HF)return;HF.talking=false;hfUI();if(then)then();else hfMicOn()}
 function hfMicOn(){if(!HF||HF.rec||HF.talking||!SRx)return;const r=new SRx();r.lang=hfLang()==="es"?"es-CO":"en-US";r.continuous=true;r.interimResults=false;r.maxAlternatives=1;
   r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)hfHeard(e.results[i][0].transcript)};
   r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")hfStop("I can't use the microphone here. Allow the microphone for this page in your browser settings, then try again.")};
@@ -2104,11 +2104,11 @@ function hfQ(){const q=G.qs&&G.qs[G.qi];return q?`${show(q.k)}. Is it ${hfOpts(q
 function hfMsg(){const m=$("msg").cloneNode(true);m.querySelectorAll("button").forEach(b=>b.remove());let t=(m.textContent||"").replace(/\s+/g," ").trim();
   t=t.replace(/looks like:\s*([^\s.]+(?:[ _]+[^\s.]*)*)/,(x,pat)=>{const L=pat.replace(/[^A-Za-zÀ-ÿ_]/g,"");const known=pat.replace(/_/g,"").replace(/\s/g,"");return `starts with ${known.split("").join(" ")} and has ${L.length} letters`});
   return t.split(/(?<=[.!?])\s/)[0].slice(0,110)}
-function hfIntro(){if(!HF||!G)return;const c=G.c;HF.c=c;HF.n=c.quiz?-1:G.found.length;HF.qi=c.quiz?G.qi:-1;HF.ans=null;HF.end=false;let t="";
+function hfIntro(pre,now){if(!HF||!G)return;const c=G.c;HF.c=c;HF.n=c.quiz?-1:G.found.length;HF.qi=c.quiz?G.qi:-1;HF.ans=null;HF.end=false;let t=pre||"";
   const a=typeof inGame==="function"?inGame():[];if(a.length>1)t+=team().name+", your turn. ";
   t+=nameOf(c)+". ";if(c.quiz)t+=hfQ();
   else if(tick&&tLeft)t+=tLeft>=60?`You have ${Math.round(tLeft/30)/2} minute${tLeft>=90?"s":""}.`:`You have ${tLeft} seconds.`;
-  hfTalk(t)}
+  hfTalk(t,null,null,now)}
 function hfHeard(text){if(!HF||HF.talking||!G)return;const v=norm(text);if(!v)return;const w=v.split(" ");
   if(w.length<=3&&/\b(stop|quit|exit|end|parar)\b/.test(v))return hfStop("Hands-free is off. Good game!");
   if(w.length<=3&&/^(repeat|again|say that again|repite)/.test(v))return hfIntro();
@@ -2124,14 +2124,14 @@ function hfWatch(){if(!HF||HF.talking||!G)return;const c=G.c;
   if(HF.c!==c)return hfIntro();
   if(c.quiz&&!HF.end){if(G.ans!=null&&HF.ans==null){HF.ans=G.ans;const q=G.qs[G.qi];clearTimeout(qTimer);hfTalk(G.ans===q.a?"Right!":`It's ${q.a}.`,null,()=>{if(G&&G.c===c){qNext();HF.ans=null;if(!G.out&&!G.won)hfTalk(hfQ())}})}return}
   if((G.won||G.out)&&!HF.end){HF.end=true;clearTimeout(auto);
-    const t=G.won?`Card cleared!${scored()?" Plus five bonus.":""}`:c.quiz?`You got ${G.right.length} of ${c.n} right.`:`${tLeft<=0&&scored()?"Time's up. ":""}You found ${G.found.length} of ${c.n}.`;
+    const t=G.won?`Card cleared!${scored()?" Plus five bonus.":""}`:c.quiz?`You got ${G.right.length} of ${c.n} right.`:`${tLeft<=0&&scored()?"Time's up. ":""}You found ${G.found.length} of ${c.n}.${G.miss&&G.miss.length?" You could have said "+hfList(G.miss.slice(0,3).map(show)).replace(/ and ([^,]*)$/," or $1")+".":""}`;
     hfTalk(t+" Next card.",null,()=>setTimeout(hfNext,600))}}
 async function hfStart(){if(!SRx){$("hfNote").hidden=false;$("hfNote").textContent="Hands-free needs a browser that can listen, like Safari or Chrome on your phone. It isn't available here.";return}
   if(save.mode==="together"&&!save.coupleSet){ensureCouple();return}
   HF={talking:false,rec:null,c:null,timer:setInterval(hfWatch,400)};$("hfNote").hidden=true;
-  try{if(navigator.wakeLock)HF.lock=await navigator.wakeLock.request("screen")}catch(e){}
   G=null;next(true);hfUI();
-  hfTalk("Hands-free is on. Say your answers out loud. Say next to skip, hint for a clue, repeat to hear it again, or stop to finish.",null,()=>hfIntro())}
+  hfIntro("Hands-free is on. Say next to skip, hint for a clue, repeat, or stop. ",true);
+  try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>{if(HF)HF.lock=l}).catch(()=>{})}catch(e){}}
 function hfStop(msg){if(!HF)return;const h=HF;clearInterval(h.timer);hfMicOff();try{h.lock&&h.lock.release()}catch(e){}HF=null;hfUI();
   if(msg){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.rate=.95;speechSynthesis.speak(u)}catch(e){}say(`<span class="m">${esc(msg)}</span>`)}}
 $("hfBtn").onclick=hfStart;$("hfChip").onclick=()=>hfStop("Hands-free is off.");
