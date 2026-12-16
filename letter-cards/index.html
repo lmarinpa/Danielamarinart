@@ -114,7 +114,7 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .league{background:rgba(0,0,0,.16);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;margin:0 0 12px}
 .lhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 .league h2{font-size:22px}
-.ltop{display:flex;justify-content:center;margin:10px auto 2px}.lpick{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.lpick.ltop{display:flex;justify-content:center;flex-wrap:wrap;margin:12px auto 4px;font-size:22px;gap:10px}.lpick.ltop select{font-size:20px;font-weight:800;min-height:52px;padding:0 14px;border-radius:14px;max-width:240px}.myflag{display:inline-flex;transform:scale(1.8);margin:0 8px}.lpick{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
 .lpick select{font:inherit;font-size:16px;min-height:38px;border-radius:10px;border:0;padding:0 8px;background:#fff;color:#1d1d1f;max-width:200px}
 .lnote{font-size:13px;color:var(--mut);margin:6px 0}
 .lrows{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
@@ -179,7 +179,7 @@ html{scroll-padding-top:72px}
 <header>
   <div>
     <div class="brand"><svg class="logo" viewBox="0 0 120 120" role="img" aria-label="711 Winter Olympics logo"><circle cx="60" cy="60" r="58" fill="#0f1a2b" stroke="#3b82f6" stroke-width="3"/><g fill="none" stroke-width="6" stroke-linecap="round"><g stroke="#ff6b9a"><path d="M60.0 46.0L60.0 10.0M60.0 26.0L51.6 18.9M60.0 26.0L68.4 18.9M60.0 36.0L53.9 30.9M60.0 36.0L66.1 30.9"/><circle cx="60.0" cy="10.0" r="4" fill="#ff6b9a" stroke="none"/></g><g stroke="#3fa7ff"><path d="M72.1 53.0L103.3 35.0M89.4 43.0L91.4 32.2M89.4 43.0L99.8 46.8M80.8 48.0L82.2 40.1M80.8 48.0L88.3 50.7"/><circle cx="103.3" cy="35.0" r="4" fill="#3fa7ff" stroke="none"/></g><g stroke="#ff9f1c"><path d="M72.1 67.0L103.3 85.0M89.4 77.0L99.8 73.2M89.4 77.0L91.4 87.8M80.8 72.0L88.3 69.3M80.8 72.0L82.2 79.9"/><circle cx="103.3" cy="85.0" r="4" fill="#ff9f1c" stroke="none"/></g><g stroke="#9b5de5"><path d="M60.0 74.0L60.0 110.0M60.0 94.0L68.4 101.1M60.0 94.0L51.6 101.1M60.0 84.0L66.1 89.1M60.0 84.0L53.9 89.1"/><circle cx="60.0" cy="110.0" r="4" fill="#9b5de5" stroke="none"/></g><g stroke="#2ec4b6"><path d="M47.9 67.0L16.7 85.0M30.6 77.0L28.6 87.8M30.6 77.0L20.2 73.2M39.2 72.0L37.8 79.9M39.2 72.0L31.7 69.3"/><circle cx="16.7" cy="85.0" r="4" fill="#2ec4b6" stroke="none"/></g><g stroke="#f9c80e"><path d="M47.9 53.0L16.7 35.0M30.6 43.0L20.2 46.8M30.6 43.0L28.6 32.2M39.2 48.0L31.7 50.7M39.2 48.0L37.8 40.1"/><circle cx="16.7" cy="35.0" r="4" fill="#f9c80e" stroke="none"/></g></g><circle cx="60" cy="60" r="15" fill="#3b82f6"/><text x="60" y="65" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="14" fill="#fff">711</text></svg><h1><span class="n711">711</span> Winter Olympics</h1></div>
-    <label class="lpick ltop">We are <select id="myCouple" aria-label="Which couple is playing here"></select></label>
+    <label class="lpick ltop"><span>We are</span><span id="myFlag" class="myflag"></span><select id="myCouple" aria-label="Which couple is playing here"></select></label>
     <p>Pick a card and beat the challenge. Answers stay hidden until you tap the eye.</p>
   </div>
   <div class="hb"><button class="draw" id="runBtn"><svg class="mi"><use href="#i-bolt"/></svg>Start a run</button><button class="pill" id="drawBtn"><svg class="mi"><use href="#i-shuffle"/></svg>Draw a random card</button></div>
@@ -1560,7 +1560,7 @@ function leagueTotals(){const by={};for(const c of COUPLES)by[c]={name:c,pts:0,c
   const k=save.lsort||"best",o={pts:["pts","best","cards"],best:["best","pts","cards"],cards:["cards","pts","best"]}[k];
   return Object.values(by).sort((a,b)=>b[o[0]]-a[o[0]]||b[o[1]]-a[o[1]]||b[o[2]]-a[o[2]])}
 function leagueUI(){
-  const sel=$("myCouple");if(!sel.options.length)sel.innerHTML=COUPLES.map(c=>`<option>${esc(c)}</option>`).join("");sel.value=save.myCouple;
+  const sel=$("myCouple");if(!sel.options.length)sel.innerHTML=COUPLES.map(c=>`<option>${esc(c)}</option>`).join("");sel.value=save.myCouple;$("myFlag").innerHTML=flagBox(save.myCouple);
   if(!lready){$("lrows").innerHTML="";return}
   const so=save.lsort||"best",H=(k,l)=>`<button type="button" class="lsort${so===k?" on":""}" data-lsort="${k}">${l}${so===k?" ▼":""}</button>`;
   if(save.mode==="together"){$("lrows").innerHTML="";return}
