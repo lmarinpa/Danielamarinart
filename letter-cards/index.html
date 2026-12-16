@@ -1552,11 +1552,13 @@ function setCouple(c){const t=save.modes.together.teams[0];save.cpts=save.cpts||
 const rowKey=c=>save.dev+"-"+norm(c).replace(/ /g,"");
 function dsCheck(){if(save.cpts&&save.cpts["Dani & Steven"]&&(save.dsreset||0)<DSRESET)save.cpts["Dani & Steven"]={pts:0,cards:0,best:0};if(save.coupleSet&&save.myCouple==="Dani & Steven"&&(save.dsreset||0)<DSRESET){for(const t of save.modes.together.teams){t.pts=0;t.cards=0;t.best=0}save.dsreset=DSRESET;try{localStorage.setItem("letterCards2",JSON.stringify(save))}catch(e){}}}
 dsCheck();
+if(!save.bestFix1){for(const md of Object.values(save.modes||{}))for(const t of md.teams||[])t.best=Math.min(t.best||0,t.cards||0);for(const t of Object.values(save.cpts||{}))t.best=Math.min(t.best||0,t.cards||0);save.bestFix1=true}
 const LRESTORE=[{couple:"Tony & Sonia",pts:29,cards:3,best:6}];/* their 8:33pm card, lost when the phone switched couples */
 function leagueTotals(){const by={};for(const c of COUPLES)by[c]={name:c,pts:0,cards:0,best:0,at:0};
   for(const id in lrows){const r=lrows[id];if(!r||typeof r.couple!=="string"||!(+r.at>=LRESET)||(r.couple==="Dani & Steven"&&!(+r.at>=DSRESET)))continue;const k=r.couple.slice(0,60);const b=by[k]||(by[k]={name:k,pts:0,cards:0,best:0,at:0});
     b.pts+=+r.pts||0;b.cards+=+r.cards||0;b.best=Math.max(b.best,+r.best||0);b.at=Math.max(b.at,+r.at||0)}
   for(const r of LRESTORE){const b=by[r.couple];if(b){b.pts+=r.pts;b.cards+=r.cards;b.best=Math.max(b.best,r.best)}}
+  for(const b of Object.values(by))b.best=Math.min(b.best,b.cards);
   const k=save.lsort||"best",o={pts:["pts","best","cards"],best:["best","pts","cards"],cards:["cards","pts","best"]}[k];
   return Object.values(by).sort((a,b)=>b[o[0]]-a[o[0]]||b[o[1]]-a[o[1]]||b[o[2]]-a[o[2]])}
 function leagueUI(){
@@ -1564,7 +1566,7 @@ function leagueUI(){
   if(!lready){$("lrows").innerHTML="";return}
   const so=save.lsort||"best",H=(k,l)=>`<button type="button" class="lsort${so===k?" on":""}" data-lsort="${k}">${l}${so===k?" ▼":""}</button>`;
   if(save.mode==="together"){$("lrows").innerHTML="";return}
-  $("lrows").innerHTML=`<li class="lhdr"><span class="rk">#</span><span class="nm">Couple</span>${H("pts","Points")}${H("best","Most right in 1 card")}${H("cards","Cards finished")}</li>`+leagueTotals().map((t,i)=>`<li class="${t.name===save.myCouple?"me":""}"><span class="rk">${i+1}</span><span class="nm">${i===0&&t[so]>0?"👑 ":""}${flagBox(t.name)}${esc(t.name)}</span><span class="pt${so==="pts"?" on":""}">${t.pts}</span><span class="pt${so==="best"?" on":""}">${t.best}</span><span class="pt${so==="cards"?" on":""}">${t.cards}</span></li>`).join("");
+  $("lrows").innerHTML=`<li class="lhdr"><span class="rk">#</span><span class="nm">Couple</span>${H("pts","Points")}${H("best","Best round")}${H("cards","Cleared")}</li>`+leagueTotals().map((t,i)=>`<li class="${t.name===save.myCouple?"me":""}"><span class="rk">${i+1}</span><span class="nm">${i===0&&t[so]>0?"👑 ":""}${flagBox(t.name)}${esc(t.name)}</span><span class="pt${so==="pts"?" on":""}">${t.pts}</span><span class="pt${so==="best"?" on":""}">${t.best}</span><span class="pt${so==="cards"?" on":""}">${t.cards}</span></li>`).join("");
 }
 function ensureCouple(){if(save.mode!=="together"||save.coupleSet||$("cpick"))return;const d=document.createElement("div");d.id="cpick";d.innerHTML=`<div class="cpbox"><h3>Which couple is playing on this phone?</h3><p>Your Remote Olympics points will count for this couple.</p>${COUPLES.map(c=>`<button type="button" class="btn" data-couple="${esc(c)}">${flagBox(c)} ${esc(c)}</button>`).join("")}</div>`;document.body.appendChild(d)}
 function leaguePush(){
@@ -1600,7 +1602,7 @@ function sendComment(){
 }
 const FB_URL="https://olympics-512b6-default-rtdb.firebaseio.com";
 let fbOn=false;
-const LNOTE="Each couple plays <b>Remote Olympics</b> on their own phone. Everyone sees these scores live.";
+const LNOTE="Each couple plays <b>Remote Olympics</b> on their own phone. <b>Cleared</b> = cards finished. <b>Best round</b> = most cards cleared in a row. Everyone sees these scores live.";
 function fbPull(){return fetch(FB_URL+"/league.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
   lrows=d&&typeof d==="object"?d:{};const first=!lready;lready=true;flushFeedback();$("lnote").innerHTML=LNOTE;leagueUI();score();if(first)leaguePush()})
   .catch(()=>{$("lnote").textContent="Can't reach the online scoreboard right now. Your scores are kept and will sync when it's back."})}
@@ -1609,7 +1611,7 @@ function loadDB(){const cl=getCL();if(!cl)return;
   cl.use("db").then(d=>{ldb=d;if(!d){$("lnote").textContent="Sign in to Claude to see the couples league.";return}
     const to=setTimeout(()=>{if(!lready)$("lnote").textContent="The league is taking a while to load. Check your connection."},10000);
     try{ldb.collection("league").onSnapshot(snap=>{clearTimeout(to);lrows={};for(const x of snap.docs)lrows[x.id]=x.data();
-        const first=!lready;lready=true;flushFeedback();$("lnote").innerHTML="Each couple plays <b>Remote Olympics</b> on their own phone. Your points show up here for everyone.";leagueUI();score();if(first)leaguePush()},
+        const first=!lready;lready=true;flushFeedback();$("lnote").innerHTML=LNOTE;leagueUI();score();if(first)leaguePush()},
       ()=>{clearTimeout(to);$("lnote").textContent="The league can't load right now."})}catch(e){clearTimeout(to);$("lnote").textContent="The league can't load right now."}
   }).catch(()=>{});
 }
@@ -1627,9 +1629,9 @@ function teamsUI(){
   const w=$("who");w.hidden=save.mode!=="couple";if(save.mode==="couple")w.innerHTML=`<span>Who's playing?</span>`+M().teams.map((t,i)=>`<button type="button" data-who="${i}" class="${t.out?"":"on"}" aria-pressed="${!t.out}">${flagBox(t.name)}${esc(t.name)}</button>`).join("");
   $("teams").hidden=save.mode==="practice";$("tstrip").hidden=save.mode==="practice";
   $("teams").style.gridTemplateColumns=`repeat(${Math.min(act.length,3)},minmax(0,1fr))`;
-  const tcard=(t,mine)=>`<div class="team${mine?" on":""}">${mine?`<span class="now">This phone</span>`:""}<span class="tband" style="background:${colorsOf(t.name).length>1?`linear-gradient(90deg,${colorsOf(t.name)[0]} 50%,${colorsOf(t.name)[1]} 50%)`:colorsOf(t.name)[0]}"></span><span class="tn">${flagBox(t.name)}${esc(t.name)}</span><b>${t.pts}</b><span class="ts"><span>Cards finished</span><b>${t.cards}</b></span><span class="ts"><span>Most right in one card</span><b>${t.best||0}</b></span></div>`;
+  const tcard=(t,mine)=>`<div class="team${mine?" on":""}">${mine?`<span class="now">This phone</span>`:""}<span class="tband" style="background:${colorsOf(t.name).length>1?`linear-gradient(90deg,${colorsOf(t.name)[0]} 50%,${colorsOf(t.name)[1]} 50%)`:colorsOf(t.name)[0]}"></span><span class="tn">${flagBox(t.name)}${esc(t.name)}</span><b>${t.pts}</b><span class="ts"><span>Cleared</span><b>${t.cards}</b></span><span class="ts"><span>Best round</span><b>${t.best||0}</b></span></div>`;
   if(save.mode==="together"&&lready){const tot=leagueTotals();$("teams").innerHTML=COUPLES.map(c=>tcard(tot.find(x=>x.name===c)||{name:c,pts:0,cards:0,best:0},c===save.myCouple)).join("")}else
-  $("teams").innerHTML=act.map(([t,i])=>`<button type="button" class="team${i===M().turn?" on":""}" data-team="${i}">${i===M().turn&&act.length>1?`<span class="now">Playing now</span>`:act.length===1?`<span class="now">Playing together</span>`:""}<span class="tband" style="background:${colorsOf(t.name).length>1?`linear-gradient(90deg,${colorsOf(t.name)[0]} 50%,${colorsOf(t.name)[1]} 50%)`:colorsOf(t.name)[0]}"></span><span class="tn">${flagBox(t.name)}${esc(t.name)}</span><b>${t.pts}</b><span class="ts"><span>Cards finished</span><b>${t.cards}</b></span><span class="ts"><span>Most right in one card</span><b>${t.best||0}</b></span></button>`).join("");
+  $("teams").innerHTML=act.map(([t,i])=>`<button type="button" class="team${i===M().turn?" on":""}" data-team="${i}">${i===M().turn&&act.length>1?`<span class="now">Playing now</span>`:act.length===1?`<span class="now">Playing together</span>`:""}<span class="tband" style="background:${colorsOf(t.name).length>1?`linear-gradient(90deg,${colorsOf(t.name)[0]} 50%,${colorsOf(t.name)[1]} 50%)`:colorsOf(t.name)[0]}"></span><span class="tn">${flagBox(t.name)}${esc(t.name)}</span><b>${t.pts}</b><span class="ts"><span>Cleared</span><b>${t.cards}</b></span><span class="ts"><span>Best round</span><b>${t.best||0}</b></span></button>`).join("");
   $("tstrip").innerHTML=(save.mode==="together"&&lready?leagueTotals().map(t=>`<span class="tchip${t.name===save.myCouple?" on":""}">${flagBox(t.name)}${esc(t.name)}: best ${t.best}</span>`):act.map(([t,i])=>`<span class="tchip${i===M().turn?" on":""}">${flagBox(t.name)}${esc(t.name)}: ${t.pts}</span>`)).join("");
 }
 function score(){teamsUI();
@@ -1639,7 +1641,7 @@ function score(){teamsUI();
   const q=$("readQBtn");q.textContent=`Read questions: ${save.readQ?"on":"off"}`;q.setAttribute("aria-pressed",save.readQ);
   if(G)$("pts").textContent=`${save.pts} points`;
 }
-function gain(n){if(!scored())return;save.pts+=n;const t=team();t.pts+=n;if(G){const r=G.c.quiz?G.right.length:G.c.drag?(G.first||0):G.found.length;t.best=Math.max(t.best||0,r)}store();score();leagueSoon()}
+function gain(n){if(!scored())return;save.pts+=n;const t=team();t.pts+=n;store();score();leagueSoon()}
 
 /* ---------- voice: read aloud + speak answers ---------- */
 let tts=null,dict=null,listening=false,ttsTried=false,ttsOK=false;
@@ -1851,12 +1853,12 @@ function accept(name,yel){const p0=save.pts,tk=!!tick;
 }
 function undoKeep(){const u=G&&G.undo;if(!u)return;G.undo=null;const n=u.name;
   G.found=G.found.filter(x=>x!==n);G.yel=G.yel.filter(x=>x!==n);
-  if(u.cleared){G.won=false;clearTimeout(auto);if(RUN){RUN.streak=Math.max(0,RUN.streak-1);runUI()}if(scored()){const t=team();t.cards=Math.max(0,(t.cards||0)-1)}if(u.ticking&&tLeft>0){tick=setInterval(tStep,1000);timerUI()}}
+  if(u.cleared){G.won=false;clearTimeout(auto);if(RUN){RUN.streak=Math.max(0,RUN.streak-1);runUI()}if(scored()){const t=team();t.cards=Math.max(0,(t.cards||0)-1);t.streak=Math.max(0,(t.streak||0)-1)}if(u.ticking&&tLeft>0){tick=setInterval(tStep,1000);timerUI()}}
   if(u.pts&&scored()){save.pts-=u.pts;team().pts-=u.pts}store();score();leagueSoon();
   render();say(`<span class="m">Took back “${esc(cap(n))}.”</span>`)
 
 }
-function wonTeam(){if(!scored())return;team().cards++;store();score();leagueSoon()}
+function wonTeam(){if(!scored())return;const t=team();t.cards++;t.streak=(t.streak||0)+1;t.best=Math.max(t.best||0,t.streak);store();score();leagueSoon()}
 function won(){
   if(G.found.length<G.c.n||G.won)return;G.won=true;wonTeam();stopTimer();if(!(G.c.drag&&G.tries&&G.tries.size))gain(5);record();
   if(RUN){RUN.streak++;runUI();say(`<span class="e">Card cleared! Streak: ${RUN.streak} · +5 bonus</span><button class="btn gold sm" id="nx2">Next card</button><span class="fact">Next card in a few seconds…</span>`);auto=setTimeout(()=>{if(RUN&&G&&G.won)next()},4000)}
@@ -1904,7 +1906,7 @@ function learn(c){
 }
 function readAnswers(){const c=G.c;speak(G.lk.map(k=>({text:show(k)+".",lang:langOf(c)})))}
 function reveal(why){
-  const wasRun=RUN&&!G.won;record();G.out=true;stopTimer();const c=G.c;
+  const wasRun=RUN&&!G.won;if(!G.won&&scored())team().streak=0;record();G.out=true;stopTimer();const c=G.c;
   if(c.quiz){clearTimeout(qTimer);G.qi=c.n;render();learn(c);say(wasRun?endRun(why||"you revealed the answers"):`You got ${G.right.length} of ${c.n} right. Here are all the answers.`);return}
   if(!c.alpha)G.miss=[...new Set(c.ans.filter(a=>!G.found.includes(a)))].slice(0,c.n-G.found.length);
   $("notes").textContent=c.alpha?"Red letters show a few answers you could have used.":(c.notes||"");
