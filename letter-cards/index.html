@@ -2136,15 +2136,16 @@ const hfOK=c=>!c.drag&&!c.alpha&&!c.mapd&&!c.pic&&!c.dropHTML&&!c.picOf;
 const hfLang=()=>G&&G.c&&G.c.es&&!enOn(G.c)?"es":"en";
 const hfList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 function hfSpeak(text,lang){return new Promise(res=>{if(!("speechSynthesis" in window))return res();
-  try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;const bv=bestVoice(lang==="es"?"es":"en");if(bv){u.voice=bv;u.lang=bv.lang}else u.lang=lang==="es"?"es-CO":"en-US";
+  try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;u.volume=1;const bv=bestVoice(lang==="es"?"es":"en");if(bv){u.voice=bv;u.lang=bv.lang}else u.lang=lang==="es"?"es-CO":"en-US";
     let d=false;const fin=()=>{if(!d){d=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,2500+text.length*95);speechSynthesis.speak(u);setTimeout(()=>{if(!d&&!speechSynthesis.speaking&&!speechSynthesis.pending){try{speechSynthesis.speak(u)}catch(e){}}},900)}catch(e){res()}})}
-async function hfTalk(t,lang,then,now){if(!HF)return;HF.talking=true;const hadMic=!!HF.rec;hfMicOff();hfUI();if(hadMic&&!now)await new Promise(r=>setTimeout(r,450));if(!HF)return;await hfSpeak(t,lang||hfLang());if(!HF)return;HF.talking=false;hfUI();if(then)then();else hfMicOn()}
-function hfMicOn(){if(!HF||HF.rec||HF.talking||!SRx)return;const r=new SRx();r.lang=hfLang()==="es"?"es-CO":"en-US";r.continuous=true;r.interimResults=false;r.maxAlternatives=1;
+const hfAS=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
+async function hfTalk(t,lang,then,now){if(!HF)return;HF.talking=true;const hadMic=!!HF.rec;hfMicOff();hfUI();if(hadMic&&!now)await new Promise(r=>setTimeout(r,800));hfAS("playback");if(!HF)return;await hfSpeak(t,lang||hfLang());if(!HF)return;HF.talking=false;hfUI();if(then)then();else hfMicOn()}
+function hfMicOn(){if(!HF||HF.rec||HF.talking||!SRx)return;hfAS("play-and-record");const r=new SRx();r.lang=hfLang()==="es"?"es-CO":"en-US";r.continuous=true;r.interimResults=false;r.maxAlternatives=1;
   r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)hfHeard(e.results[i][0].transcript)};
   r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")hfStop("I can't use the microphone here. Allow the microphone for this page in your browser settings, then try again.")};
   r.onend=()=>{if(HF&&HF.rec===r){HF.rec=null;if(!HF.talking)setTimeout(hfMicOn,300)}hfUI()};
   HF.rec=r;try{r.start()}catch(e){HF.rec=null}hfUI()}
-function hfMicOff(){if(HF&&HF.rec){const r=HF.rec;HF.rec=null;try{r.abort()}catch(e){}}}
+function hfMicOff(){if(HF&&HF.rec){const r=HF.rec;HF.rec=null;try{r.stop()}catch(e){}setTimeout(()=>{try{r.abort()}catch(e){}},300)}}
 function hfUI(){const b=$("hfChip");if(!b)return;b.hidden=!HF;if(HF)b.textContent=HF.talking?"🎧 Talking…":HF.rec?"🎧 Listening · tap to stop":"🎧 Hands-free · tap to stop"}
 function hfOpts(q){return hfList(q.opts.filter(o=>!G.rm||!G.rm.has(o))).replace(/ and ([^,]*)$/," or $1")}
 function hfQ(){const q=G.qs&&G.qs[G.qi];return q?`${show(q.k)}. Is it ${hfOpts(q)}?`:""}
@@ -2153,7 +2154,7 @@ function hfMsg(){const m=$("msg").cloneNode(true);m.querySelectorAll("button").f
   return t.split(/(?<=[.!?])\s/)[0].slice(0,110)}
 function hfIntro(pre,now){if(!HF||!G)return;const c=G.c;HF.c=c;HF.n=c.quiz?-1:G.found.length;HF.qi=c.quiz?G.qi:-1;HF.ans=null;HF.end=false;let t=pre||"";
   const a=typeof inGame==="function"?inGame():[];if(a.length>1)t+=team().name+", your turn. ";
-  t+=nameOf(c)+". ";if(c.quiz)t+=hfQ();
+  {const nm=nameOf(c);t+=/[.?!]$/.test(nm)?nm+" ":nm+". "}if(c.quiz)t+=hfQ();
   else if(tick&&tLeft)t+=tLeft>=60?`You have ${Math.round(tLeft/30)/2} minute${tLeft>=90?"s":""}.`:`You have ${tLeft} seconds.`;
   hfTalk(t,null,null,now)}
 function hfHeard(text){if(!HF||HF.talking||!G)return;const v=norm(text);if(!v)return;const w=v.split(" ");
@@ -2179,7 +2180,7 @@ async function hfStart(){if(!SRx){$("hfNote").hidden=false;$("hfNote").textConte
   G=null;next(true);hfUI();
   hfIntro("Hands-free is on. Say next to skip, hint for a clue, repeat, or stop. ",true);
   try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>{if(HF)HF.lock=l}).catch(()=>{})}catch(e){}}
-function hfStop(msg){if(!HF)return;const h=HF;clearInterval(h.timer);hfMicOff();try{h.lock&&h.lock.release()}catch(e){}HF=null;hfUI();
+function hfStop(msg){if(!HF)return;const h=HF;clearInterval(h.timer);hfMicOff();setTimeout(()=>hfAS("auto"),400);try{h.lock&&h.lock.release()}catch(e){}HF=null;hfUI();
   if(msg){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.rate=.95;speechSynthesis.speak(u)}catch(e){}say(`<span class="m">${esc(msg)}</span>`)}}
 $("hfBtn").onclick=hfStart;$("reqBtn").onclick=()=>{const st=document.querySelector(".settings");st.open=false;const d=document.querySelector("details.suggest");d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"});const t=d.querySelector("textarea,input");if(t)setTimeout(()=>t.focus(),400)};$("hfCap").textContent=`${visible().filter(hfOK).length} cards`;$("hfChip").onclick=()=>hfStop("Hands-free is off.");
 $("close").addEventListener("click",()=>{if(HF)hfStop("")});
