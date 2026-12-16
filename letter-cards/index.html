@@ -107,7 +107,7 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .team.on{background:#26364b;border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;color:var(--ink)}.team.on small{color:rgba(255,255,255,.85)}
 .team .now{display:block;font-size:11px;font-weight:800;text-transform:none;margin-bottom:2px}
 .tbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}
-.tstrip{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px 0 8px 0}.tstrip::-webkit-scrollbar{display:none}
+.tstrip{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px auto 0;width:fit-content;max-width:100%}.tstrip::-webkit-scrollbar{display:none}
 .tchip{flex:none;white-space:nowrap;border:2px solid #dfe5ee;border-radius:999px;padding:1px 8px;font-weight:800;font-size:12px;background:#fff;color:var(--cink)}
 .tchip.on{background:var(--gold);border-color:var(--gold);color:#ffffff}
 @media(max-width:600px){.teams{gap:6px}.team{padding:8px 10px}.team>b{font-size:26px}.team .tn{font-size:13px}}
@@ -373,8 +373,8 @@ html{scroll-padding-top:72px}
     <div class="face" id="face" hidden></div>
     <div class="play">
       <div class="top">
-      <div class="thead"><h2 id="pTitle" title="Tap to hear the question"></h2><div class="tact"><button type="button" class="ib" id="muteBtn" aria-label="Mute card readings" title="Mute"><svg class="icon"><use href="#spk"/></svg></button><button type="button" class="ib gold" id="nextBtn" aria-label="Next card" title="Next card"><svg class="icon"><use href="#i-next"/></svg><span class="skipn" id="skipN" hidden></span></button><button class="x" id="close" aria-label="Close">×</button></div></div>
       <div class="tstrip" id="tstrip"></div>
+      <div class="thead"><h2 id="pTitle" title="Tap to hear the question"></h2><div class="tact"><button type="button" class="ib" id="muteBtn" aria-label="Mute card readings" title="Mute"><svg class="icon"><use href="#spk"/></svg></button><button type="button" class="ib gold" id="nextBtn" aria-label="Next card" title="Next card"><svg class="icon"><use href="#i-next"/></svg><span class="skipn" id="skipN" hidden></span></button><button class="x" id="close" aria-label="Close">×</button></div></div>
       <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts" hidden></span><span class="chip run" id="runChip" hidden></span><span class="chip" id="playChip"></span><button type="button" class="chip enbtn" id="enBtn" hidden>English</button><span id="timer"></span></div>
       <p class="notes" id="ttsNote" hidden></p>
       <form class="row" id="f"><div class="inwrap"><input id="in" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Type or say answers…" aria-label="Your answers"><div class="inshow" id="inShow" aria-hidden="true"></div></div><button type="button" class="ib mic" id="micBtn" aria-label="Speak your answers" title="Speak your answers"><svg class="icon"><use href="#mic"/></svg><span hidden></span></button><button class="btn" id="addBtn">Add</button></form>
