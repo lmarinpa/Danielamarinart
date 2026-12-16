@@ -174,8 +174,19 @@ html{scroll-padding-top:72px}
 .e{color:var(--ok)}.m{color:#b7791f}.h{color:var(--red)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
 .legend b{color:var(--ink)}
+.wrap{position:relative}.settings [hidden]{display:none!important}.settings{position:absolute;top:14px;right:max(4vw,16px);z-index:4;margin:0;display:flex;flex-direction:column;align-items:flex-end}.settings summary{list-style:none;width:48px;height:48px;min-height:48px;justify-content:center;border-radius:50%;background:rgba(255,255,255,.1);color:#fff}.settings summary::-webkit-details-marker{display:none}.settings summary .mi{width:26px;height:26px}.settings[open] summary{background:#fff;color:#1d1d1f}.settings .setb,.settings .how{background:#1b2333;border:1px solid rgba(255,255,255,.15);padding:12px;border-radius:14px;max-width:min(320px,90vw);margin:8px 0 0;box-shadow:0 12px 30px rgba(0,0,0,.4)}.settings .setb{flex-direction:column;align-items:stretch}.settings .how{margin-top:6px}
 </style>
 <div class="wrap">
+<details class="settings"><summary aria-label="Settings" title="Settings"><svg class="mi"><use href="#i-gear"/></svg></summary>
+  <div class="setb">
+    <button class="pill" id="readQBtn" aria-pressed="true">Read questions: on</button>
+    <button class="pill" id="autoBtn" aria-pressed="true">Read answers: on</button>
+    <label class="pill vsel" hidden>Voice <select id="voiceSel" aria-label="Reading voice"></select></label>
+    <button class="pill" id="teamReset">Reset scores</button>
+    <button class="pill" id="unhide" hidden></button>
+  </div>
+  <p class="how">Run: cards come one after another with a timer. Clear as many as you can in a row; it ends if time runs out or you show the answers. You get 2 skips.</p>
+</details>
 <header>
   <div>
     <div class="brand"><svg class="logo" viewBox="0 0 120 120" role="img" aria-label="711 Winter Olympics logo"><circle cx="60" cy="60" r="58" fill="#0f1a2b" stroke="#3b82f6" stroke-width="3"/><g fill="none" stroke-width="6" stroke-linecap="round"><g stroke="#ff6b9a"><path d="M60.0 46.0L60.0 10.0M60.0 26.0L51.6 18.9M60.0 26.0L68.4 18.9M60.0 36.0L53.9 30.9M60.0 36.0L66.1 30.9"/><circle cx="60.0" cy="10.0" r="4" fill="#ff6b9a" stroke="none"/></g><g stroke="#3fa7ff"><path d="M72.1 53.0L103.3 35.0M89.4 43.0L91.4 32.2M89.4 43.0L99.8 46.8M80.8 48.0L82.2 40.1M80.8 48.0L88.3 50.7"/><circle cx="103.3" cy="35.0" r="4" fill="#3fa7ff" stroke="none"/></g><g stroke="#ff9f1c"><path d="M72.1 67.0L103.3 85.0M89.4 77.0L99.8 73.2M89.4 77.0L91.4 87.8M80.8 72.0L88.3 69.3M80.8 72.0L82.2 79.9"/><circle cx="103.3" cy="85.0" r="4" fill="#ff9f1c" stroke="none"/></g><g stroke="#9b5de5"><path d="M60.0 74.0L60.0 110.0M60.0 94.0L68.4 101.1M60.0 94.0L51.6 101.1M60.0 84.0L66.1 89.1M60.0 84.0L53.9 89.1"/><circle cx="60.0" cy="110.0" r="4" fill="#9b5de5" stroke="none"/></g><g stroke="#2ec4b6"><path d="M47.9 67.0L16.7 85.0M30.6 77.0L28.6 87.8M30.6 77.0L20.2 73.2M39.2 72.0L37.8 79.9M39.2 72.0L31.7 69.3"/><circle cx="16.7" cy="85.0" r="4" fill="#2ec4b6" stroke="none"/></g><g stroke="#f9c80e"><path d="M47.9 53.0L16.7 35.0M30.6 43.0L20.2 46.8M30.6 43.0L28.6 32.2M39.2 48.0L31.7 50.7M39.2 48.0L37.8 40.1"/><circle cx="16.7" cy="35.0" r="4" fill="#f9c80e" stroke="none"/></g></g><circle cx="60" cy="60" r="15" fill="#3b82f6"/><text x="60" y="65" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="14" fill="#fff">711</text></svg><h1><span class="n711">711</span> Winter Olympics</h1></div>
@@ -204,16 +215,7 @@ html{scroll-padding-top:72px}
     <span class="sdone" id="sdone" aria-live="polite"></span>
   </form>
 </details>
-<details class="settings"><summary><svg class="mi"><use href="#i-gear"/></svg>Settings</summary>
-  <div class="setb">
-    <button class="pill" id="readQBtn" aria-pressed="true">Read questions: on</button>
-    <button class="pill" id="autoBtn" aria-pressed="true">Read answers: on</button>
-    <label class="pill vsel" hidden>Voice <select id="voiceSel" aria-label="Reading voice"></select></label>
-    <button class="pill" id="teamReset">Reset scores</button>
-    <button class="pill" id="unhide" hidden></button>
-  </div>
-  <p class="how">Run: cards come one after another with a timer. Clear as many as you can in a row; it ends if time runs out or you show the answers. You get 2 skips.</p>
-</details>
+
 <nav class="scroll" id="nav"></nav>
 <div id="sections"></div>
 <p class="legend"><span><b>Easy</b> letters ask for more answers</span><span><b>Hard</b> letters ask for fewer</span></p>
@@ -2063,7 +2065,7 @@ $("nextBtn").onclick=next;
 $("pTitle").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
-document.addEventListener("click",e=>{const cw=e.target.closest("[data-cwho]");if(cw){setCouple(cw.dataset.cwho);score();return}const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();ensureCouple();return}const ls=e.target.closest("[data-lsort]");if(ls){save.lsort=ls.dataset.lsort;store();leagueUI();score();return}const cp=e.target.closest("[data-couple]");if(cp){$("cpick").remove();setCouple(cp.dataset.couple);return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
+document.addEventListener("click",e=>{const st=document.querySelector(".settings");if(st&&st.open&&!e.target.closest(".settings"))st.open=false;const cw=e.target.closest("[data-cwho]");if(cw){setCouple(cw.dataset.cwho);score();return}const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();ensureCouple();return}const ls=e.target.closest("[data-lsort]");if(ls){save.lsort=ls.dataset.lsort;store();leagueUI();score();return}const cp=e.target.closest("[data-couple]");if(cp){$("cpick").remove();setCouple(cp.dataset.couple);return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
 
 $("commentBtn").onclick=commentCard;$("cform").onsubmit=e=>{e.preventDefault();sendComment()};$("ccancel").onclick=()=>{$("cform").hidden=true};
 document.addEventListener("click",e=>{if(e.target.closest("#sndHelp")){const t=document.querySelector("#ttsNote .helptxt");if(t)t.hidden=!t.hidden}});
