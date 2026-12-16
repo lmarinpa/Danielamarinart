@@ -114,7 +114,7 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .league{background:rgba(0,0,0,.16);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;margin:0 0 12px}
 .lhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 .league h2{font-size:22px}
-.ts .mi{width:16px;height:16px;margin-right:6px;vertical-align:-3px}.pw{font-size:.5em;font-weight:700;opacity:.8}.ltl{flex-basis:100%;text-align:center;font-size:18px}.lpick.ltop{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px auto 4px;font-size:22px;gap:10px}.lpick.ltop select{font-size:20px;font-weight:800;min-height:52px;padding:0 14px;border-radius:14px;max-width:240px}.myflag{display:inline-flex;transform:scale(1.8);margin:0 8px}.lpick{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.ts .mi{width:16px;height:16px;margin-right:6px;vertical-align:-3px}.pw{font-size:.5em;font-weight:700;opacity:.8}.ltl{flex-basis:100%;text-align:center;font-size:18px}.lpick.ltop[hidden]{display:none}.lpick.ltop{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px auto 4px;font-size:22px;gap:10px}.lpick.ltop select{font-size:20px;font-weight:800;min-height:52px;padding:0 14px;border-radius:14px;max-width:240px}.myflag{display:inline-flex;transform:scale(1.8);margin:0 8px}.lpick{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
 .lpick select{font:inherit;font-size:16px;min-height:38px;border-radius:10px;border:0;padding:0 8px;background:#fff;color:#1d1d1f;max-width:200px}
 .lnote{font-size:13px;color:var(--mut);margin:6px 0}
 .lrows{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
@@ -186,6 +186,7 @@ html{scroll-padding-top:72px}
 </header>
 <div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="together"><svg class="mi mtop"><use href="#i-home"/></svg>Remote Olympics<small>each couple at home · timed</small></button><button type="button" data-mode="couple"><svg class="mi mtop"><use href="#i-vs"/></svg>Head to head<small>everyone for themselves · timed</small></button><button type="button" data-mode="friends"><svg class="mi mtop"><use href="#i-group"/></svg>In-person Olympics<small>all together · timed</small></button><button type="button" data-mode="practice"><svg class="mi mtop"><use href="#i-book"/></svg>Practice<small>no timer · not scored</small></button></div>
 <div class="who" id="who" hidden></div>
+<div class="who" id="cwho" hidden></div>
 
 <div class="teams" id="teams" aria-label="Team scores"></div>
 <section class="league" id="league">
@@ -1626,6 +1627,7 @@ function teamsUI(){
   if(save.modes.together.teams[0].name!==save.myCouple)save.modes.together.teams[0].name=save.myCouple;
   document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   const act=inGame();team();
+  const cw=$("cwho");cw.hidden=save.mode!=="together";if(!cw.hidden)cw.innerHTML=`<span>Choose your team</span>`+COUPLES.map(c=>`<button type="button" data-cwho="${esc(c)}" class="${c===save.myCouple?"on":""}" aria-pressed="${c===save.myCouple}">${flagBox(c)}${esc(c)}</button>`).join("");
   const w=$("who");w.hidden=save.mode!=="couple";if(save.mode==="couple")w.innerHTML=`<span>Who's playing?</span>`+M().teams.map((t,i)=>`<button type="button" data-who="${i}" class="${t.out?"":"on"}" aria-pressed="${!t.out}">${flagBox(t.name)}${esc(t.name)}</button>`).join("");
   $("teams").hidden=save.mode==="practice";$("tstrip").hidden=save.mode==="practice";
   $("teams").style.gridTemplateColumns=`repeat(${Math.min(act.length,3)},minmax(0,1fr))`;
@@ -1635,7 +1637,7 @@ function teamsUI(){
   $("tstrip").innerHTML=(save.mode==="together"&&lready?leagueTotals().map(t=>`<span class="tchip${t.name===save.myCouple?" on":""}">${flagBox(t.name)}${esc(t.name)}: best ${t.best}</span>`):act.map(([t,i])=>`<span class="tchip${i===M().turn?" on":""}">${flagBox(t.name)}${esc(t.name)}: ${t.pts}</span>`)).join("");
 }
 function score(){teamsUI();
-  const v=visible();$("sPts").textContent=save.pts;$("sClr").textContent=`${v.filter(cleared).length} / ${v.length}`;$("sPlay").textContent=save.played;$("statsRow").hidden=true;$("sRun").textContent=save.bestRun||0;
+  const v=visible();$("sPts").textContent=save.pts;$("sClr").textContent=`${v.filter(cleared).length} / ${v.length}`;$("sPlay").textContent=save.played;$("statsRow").hidden=true;document.querySelector(".ltop").hidden=true;$("sRun").textContent=save.bestRun||0;
   const h=Object.keys(save.hide).length,u=$("unhide");u.hidden=!h;u.textContent=`Show ${h} hidden card${h>1?"s":""}`;
   const a=$("autoBtn");a.textContent=`Read answers: ${save.auto?"on":"off"}`;a.setAttribute("aria-pressed",save.auto);
   const q=$("readQBtn");q.textContent=`Read questions: ${save.readQ?"on":"off"}`;q.setAttribute("aria-pressed",save.readQ);
@@ -2061,7 +2063,7 @@ $("nextBtn").onclick=next;
 $("pTitle").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
-document.addEventListener("click",e=>{const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();ensureCouple();return}const ls=e.target.closest("[data-lsort]");if(ls){save.lsort=ls.dataset.lsort;store();leagueUI();score();return}const cp=e.target.closest("[data-couple]");if(cp){$("cpick").remove();setCouple(cp.dataset.couple);return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
+document.addEventListener("click",e=>{const cw=e.target.closest("[data-cwho]");if(cw){setCouple(cw.dataset.cwho);score();return}const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();ensureCouple();return}const ls=e.target.closest("[data-lsort]");if(ls){save.lsort=ls.dataset.lsort;store();leagueUI();score();return}const cp=e.target.closest("[data-couple]");if(cp){$("cpick").remove();setCouple(cp.dataset.couple);return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
 
 $("commentBtn").onclick=commentCard;$("cform").onsubmit=e=>{e.preventDefault();sendComment()};$("ccancel").onclick=()=>{$("cform").hidden=true};
 document.addEventListener("click",e=>{if(e.target.closest("#sndHelp")){const t=document.querySelector("#ttsNote .helptxt");if(t)t.hidden=!t.hidden}});
