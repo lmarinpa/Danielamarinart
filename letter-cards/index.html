@@ -86,6 +86,17 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 @media(max-width:600px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .modes button small{display:block;font-size:12px;font-weight:600;opacity:.8}
 .modes button.on{background:#fff;color:#1e3a5f}
+.drivebtn{display:flex;align-items:center;gap:12px;width:min(100%,560px);min-height:56px;margin:0 0 10px;border:2px solid rgba(255,255,255,.35);border-radius:16px;background:rgba(0,0,0,.18);color:var(--ink);padding:8px 14px;text-align:left;font-weight:800;font-size:16px;line-height:1.25}
+.drivebtn .dc{font-size:26px}.drivebtn small{display:block;font-size:12px;font-weight:600;opacity:.85}
+.drivebar{position:fixed;left:0;right:0;top:0;z-index:50;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px);padding-top:max(10px,env(safe-area-inset-top));background:#0f1a2b;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);font-weight:800}
+.drivebar[hidden]{display:none}
+.drivebar .dot{width:14px;height:14px;border-radius:50%;background:#8a95a5;flex:none}
+.drivebar.listen .dot{background:#22c55e;animation:dpulse 1.2s infinite}.drivebar.talk .dot{background:#3fa7ff}
+@keyframes dpulse{50%{opacity:.35;transform:scale(.8)}}
+.drivebar #driveSt{flex:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drivebar button{min-height:44px;border:0;border-radius:12px;padding:0 14px;font-weight:800;font-size:15px;background:#1e3a5f;color:#fff}
+.drivebar #driveOff{background:#ef4444}
+body.driving .sheet{padding-top:64px}
 .pmode{display:grid;grid-template-columns:1fr 1fr;width:min(100%,560px);gap:4px;background:rgba(0,0,0,.18);border-radius:16px;padding:4px;margin:0 0 10px}
 .pmode button{min-height:48px;border:0;border-radius:12px;padding:4px 8px;background:transparent;color:var(--ink);font-weight:800;font-size:15px;line-height:1.2}
 .pmode button small{display:block;font-size:12px;font-weight:600;opacity:.8}
@@ -204,6 +215,8 @@ html{scroll-padding-top:72px}
   <div class="hb"><button class="draw" id="runBtn"><svg class="mi"><use href="#i-bolt"/></svg>Start a run</button><button class="pill" id="drawBtn"><svg class="mi"><use href="#i-shuffle"/></svg>Draw a random card</button></div>
 </header>
 <div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="together"><svg class="mi mtop"><use href="#i-home"/></svg>Remote Olympics<small>each couple at home · timed</small></button><button type="button" data-mode="couple"><svg class="mi mtop"><use href="#i-vs"/></svg>Head to head or solo<small>each person keeps their own score</small></button><button type="button" data-mode="friends"><svg class="mi mtop"><use href="#i-group"/></svg>In-person Olympics<small>all together · timed</small></button><button type="button" data-mode="practice"><svg class="mi mtop"><use href="#i-book"/></svg>Practice<small>no timer · not scored</small></button></div>
+<button type="button" class="drivebtn" id="driveBtn"><span class="dc" aria-hidden="true">🚗</span><span>Drive mode: hands-free<small>Solo by voice. I read each card out loud and you say the answers. No flags, maps or dragging.</small></span></button>
+<div class="drivebar" id="driveBar" hidden role="status"><span class="dot"></span><span id="driveSt">Drive mode</span><button type="button" id="driveRep">Repeat</button><button type="button" id="driveSkip">Skip</button><button type="button" id="driveOff">Stop</button></div>
 <div class="who" id="who" hidden></div>
 <div class="who" id="cwho" hidden></div>
 
@@ -1648,7 +1661,7 @@ const PCOL={dani:"#ff6b9a",steven:"#3fa7ff",tony:"#ff9f1c",sonia:"#9b5de5",katie
 const colorsOf=name=>String(name).split(/\s*&\s*/).map(n=>PCOL[norm(n)]||"#8a95a5");
 const flagBox=(name,cls="fl")=>{const c=colorsOf(name);return `<span class="${cls}" style="background:${c.length>1?`linear-gradient(90deg,${c[0]} 50%,${c[1]} 50%)`:c[0]}" aria-hidden="true"></span>`};
 function teamsUI(){
-  const pc=$("playChip");if(pc){pc.hidden=!!RUN;pc.textContent=scored()?"Timed · counts":"Practice";pc.classList.toggle("prac",!scored())}
+  const pc=$("playChip");if(pc){pc.hidden=!!RUN;pc.textContent=DRV.on?"Drive mode · counts":scored()?"Timed · counts":"Practice";pc.classList.toggle("prac",!scored())}
   $("league").hidden=save.mode!=="together"&&save.mode!=="couple";leagueUI();
   if(save.modes.together.teams[0].name!==save.myCouple)save.modes.together.teams[0].name=save.myCouple;
   document.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===save.mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
@@ -1681,7 +1694,7 @@ function loadDict(){const cl=getCL();if(!cl||dict)return;
   cl.use("dictation").then(d=>{dict=d;if(!d)return;
     d.onFinal(({text})=>{heardAny=true;if(G&&text)heard(text)});
     d.onPartial(({text})=>{if(text)heardAny=true;const i=$("in");if(i)i.placeholder=text||"Listening…"});
-    d.onState(({state})=>{listening=state==="listening";micUI();if(!listening){const i=$("in");if(i)i.placeholder="Type or say an answer…"}})}).catch(()=>{})}
+    d.onState(({state})=>{listening=state==="listening";micUI();if(!listening&&DRV.on&&!DRV.busy&&DRV.useDict)setTimeout(recStart,300);if(!listening){const i=$("in");if(i)i.placeholder="Type or say an answer…"}})}).catch(()=>{})}
 // window.claude can arrive a moment after the page starts, so keep trying briefly
 let tries=0;(function boot(){if(getCL()){loadTTS();loadDict();loadDB();loadComments();return}if(tries===6&&FB_URL)fbStart();if(++tries<40)setTimeout(boot,250);else{if(fbOn){ttsTried=true;return}ttsTried=true;const n=$("lnote");if(n)n.innerHTML="The couples league works in the Claude version of this game, where scores can be shared between phones."}})();
 let unlocked=false;
@@ -1760,7 +1773,7 @@ function command(text){
 }
 function micFocus(){return document.activeElement===$("in")&&!dict}
 function quizHeard(text){const q=G.qs[G.qi];if(!q||G.ans!=null)return;const v=norm(text),w=v.split(" ");
-  let o=q.opts.find(x=>v.includes(norm(x)))||q.opts.find(x=>w.some(t=>QES[t]===x));
+  let o=q.opts.slice().sort((x,y)=>y.length-x.length).find(x=>(" "+v+" ").includes(" "+norm(x)+" "))||q.opts.find(x=>w.some(t=>QES[t]===x));
   if(!o&&w.length===1&&/^[abcd]$/.test(v))o=q.opts["abcd".indexOf(v)];
   if(o&&!G.rm.has(o))choose(o);else say(`<span class="m">Say one of the choices, like “${esc(q.opts[0].toLowerCase())}”.</span>`)}
 function dragHeard(text){const c=G.c;
@@ -1771,7 +1784,109 @@ function dragHeard(text){const c=G.c;
   G.tries=G.tries||new Set();for(const k of todo)place(k,k)
 }
 function play(text){if(G&&G.c.quiz)return quizHeard(text);if(G&&G.c.drag&&!G.out&&!G.won)return dragHeard(text);if(!G||G.out||G.won&&!G.c.alpha){if($("newRun")||$("nx2"))return;return say(`<span class="m">This card is done. Say “next” for a new one.</span>`)}G.c.alpha?fillAlpha(text):submitMany(text)}
-function heard(text){if(!G)return;if(command(text))return;play(text)}
+function heard(text){if(!G)return;if(DRV.on)return driveHeard(text);if(command(text))return;play(text)}
+/* ---------- drive mode: hands-free, voice only ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const DRV={on:false,busy:false,first:true,seq:0,nudge:null,nudged:false,lock:null,useDict:false,utts:[]};
+const voiceOK=c=>!c.drag&&!c.gpics&&!c.flagmode&&!c.mapd;
+let rec=null,recOn=false;
+function dLang(){const c=G&&G.c;return c&&c.es&&!enOn(c)?"es-US":"en-US"}
+function dStatus(t,cls){const b=$("driveBar");if(!b)return;b.classList.toggle("listen",cls==="listen");b.classList.toggle("talk",cls==="talk");$("driveSt").textContent=t}
+function recStart(){if(!DRV.on||DRV.busy)return;
+  if(DRV.useDict){if(dict&&!listening){try{Promise.resolve(dict.start()).catch(()=>{})}catch(e){}}return}
+  if(recOn)return;
+  try{rec=new SR();rec.lang=dLang();rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1}catch(e){return driveNoMic()}
+  rec.onresult=e=>{let fin="",part="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+" ";else part+=r[0].transcript}
+    if(part)dStatus("Heard: "+part,"listen");if(fin.trim()){try{rec.abort()}catch(x){}driveHeard(fin.trim())}};
+  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){if(dict){DRV.useDict=true;recOn=false;return}driveNoMic()}};
+  rec.onend=()=>{recOn=false;if(DRV.on&&!DRV.busy)setTimeout(recStart,250)};
+  try{rec.start();recOn=true}catch(e){recOn=false}
+}
+function recStop(){recOn=false;if(rec){const r=rec;rec=null;r.onend=null;try{r.abort()}catch(e){}}if(DRV.useDict&&dict&&listening){try{Promise.resolve(dict.stop()).catch(()=>{})}catch(e){}}}
+function driveNoMic(){driveStop();say(`<span class="h">Drive mode needs the microphone. Allow microphone access for this page (in Chrome or Safari), then tap Drive mode again.</span>`)}
+/* speak and resolve when the speech has finished */
+function bSpeakDone(lines,fin){
+  if(!("speechSynthesis" in window))return setTimeout(fin,300);
+  try{speechSynthesis.cancel()}catch(e){}DRV.utts=[];
+  lines.forEach((l,k)=>{const u=new SpeechSynthesisUtterance(l.text);u.rate=.95;const bv=bestVoice(l.lang==="es"?"es":"en");if(bv){u.voice=bv;u.lang=bv.lang}else u.lang=l.lang==="es"?"es-US":"en-US";
+    if(k===lines.length-1){u.onend=()=>setTimeout(fin,300);u.onerror=()=>setTimeout(fin,300)}DRV.utts.push(u);speechSynthesis.speak(u)});
+}
+function speakDone(lines){return new Promise(res=>{lines=lines.filter(l=>l&&l.text);if(!lines.length)return res();
+  const est=lines.reduce((n,l)=>n+l.text.length,0)*70+800;let done=false;const fin=()=>{if(!done){done=true;clearTimeout(hard);res()}};
+  const hard=setTimeout(fin,est*2+4000);
+  if(tts){const t0=Date.now(),L=lines.map(l=>({text:l.text,voice:VOICE,language:l.lang||"en",rate:.9}));
+    let p;try{p=L.length===1?tts.speak(L[0].text,{voice:VOICE,language:L[0].language,rate:.9}):tts.speak(L)}catch(e){return bSpeakDone(lines,fin)}
+    Promise.resolve(p).then(()=>setTimeout(fin,Math.max(250,est*.5-(Date.now()-t0)))).catch(e=>{const code=e&&(e.code||e.message)||"";
+      if(["busy","viewer_stopped","interrupted","replaced","stopped"].includes(code))return fin();bSpeakDone(lines,fin)});return}
+  bSpeakDone(lines,fin)})}
+function driveSay(lines,after){if(!DRV.on)return;const s=++DRV.seq;DRV.busy=true;clearTimeout(DRV.nudge);recStop();
+  dStatus("Talking…","talk");
+  speakDone(lines).then(()=>{if(!DRV.on||s!==DRV.seq)return;DRV.busy=false;if(after){after();if(DRV.busy||!DRV.on)return}driveListen()})}
+function driveListen(){dStatus("Listening…","listen");recStart();clearTimeout(DRV.nudge);
+  DRV.nudge=setTimeout(()=>{if(!DRV.on||DRV.busy)return;if(DRV.nudged)return driveListen();DRV.nudged=true;driveSay([{text:"I'm still listening. Say an answer, or say hint, skip, or answers."}])},40000)}
+const dot=t=>/[.?!]$/.test(t)?t:t+".";
+const orList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" or "+a[a.length-1];
+function qLines(){const c=G.c,q=G.qs[G.qi];return[{text:`Question ${G.qi+1} of ${c.n}: ${show(q.k)}.`},{text:`${c.ask} ${orList(q.opts.filter(o=>!G.rm.has(o)))}?`}]}
+function driveIntro(again){if(!DRV.on||!G)return;const c=G.c,L=c.es&&!enOn(c)?"es":"en",lines=[];DRV.nudged=false;
+  if(!again&&inGame().length>1)lines.push({text:team().name.replace("&","and")+", your turn."});
+  if(c.quiz){if(!again||G.qi===0)lines.push({text:dot(nameOf(c)),lang:L});if(!G.out)lines.push(...qLines())}
+  else{lines.push({text:dot(nameOf(c)),lang:L});if(again&&G.found.length)lines.push({text:`You have ${G.found.length} of ${c.n}.`})}
+  if(DRV.first&&!again){DRV.first=false;lines.push({text:c.quiz?"Say your answer. You can also say hint, skip, repeat or answers.":"Say your answers, one or several at a time. You can also say hint, skip, repeat or answers."})}
+  driveSay(lines)}
+function msgText(){const d=$("msg").cloneNode(true);d.querySelectorAll("button").forEach(b=>b.remove());return d.textContent.replace(/·/g,",").replace(/\+(\d)/g,"plus $1").replace(/\s+/g," ").trim()}
+const nameIn=(c,x)=>c.alpha?(G.vals[x]||show(x)):show(x);
+function missed(c){
+  if(c.alpha)return letters(c).filter(l=>!G.found.includes(l)).map(l=>{const a=(c.list(l)||[]);if(!a.length)return "";return c.pairs?`${show(l)}: ${show(a[0])}`:show(pick(a))}).filter(Boolean);
+  return (G.miss||[...new Set(c.ans)].filter(a=>!G.found.includes(a))).map(show)}
+function driveDone(){if(!DRV.on)return;const c=G.c,L=langOf(c),lines=[];
+  if(c.quiz)lines.push({text:G.right.length>=c.n?`Perfect! All ${c.n} right. Five bonus points.`:`You got ${G.right.length} of ${c.n} right.`});
+  else{lines.push({text:`You found ${G.found.length} of ${c.n}.`});const m=missed(c).slice(0,8);if(m.length)lines.push({text:m.length===1?"One you could have said:":"Some you could have said:"},{text:m.join(", ")+".",lang:L})}
+  lines.push({text:"Next card."});driveSay(lines,()=>next(true))}
+function driveHint(){const c=G.c;
+  if(c.quiz){hint();return driveSay([{text:`Choices left: ${orList(G.qs[G.qi].opts.filter(o=>!G.rm.has(o)))}.`}])}
+  if(!c.alpha){const left=[...new Set(c.ans)].filter(a=>!G.found.includes(a));if(!left.length)return driveListen();const a=show(pick(left));
+    return driveSay([{text:`Here's one: it starts with ${a[0].toUpperCase()} and has ${a.replace(/[^A-Za-zÀ-ÿ]/g,"").length} letters.`}])}
+  hint();driveSay([{text:msgText()||"No hint for this one."}])}
+function driveReact(s){
+  if(!DRV.on||G!==s.G||DRV.busy)return;const c=G.c,L=langOf(c),yes=L==="es"?"¡Sí!":"Yes!";
+  if(c.quiz){
+    if(G.out&&!s.out)return driveDone();
+    if(G.ans!=null&&s.ans==null){clearTimeout(qTimer);const q=G.qs[G.qi],ok=G.ans===q.a;
+      return driveSay([{text:ok?pick(["Right!","Correct!","Yes!"]):`No, it's ${q.a}.`}],()=>{qNext();if(G.out)driveDone();else driveSay(qLines())})}
+    return driveSay([{text:msgText()||"Say one of the choices."}])}
+  if(G.out&&!s.out)return driveDone();
+  const fresh=G.found.filter(x=>!s.found.includes(x)).map(x=>nameIn(c,x));
+  if(G.won&&!s.won){clearTimeout(auto);return driveSay([...(fresh.length?[{text:yes},{text:fresh.join(", ")+".",lang:L}]:[]),{text:"Card cleared! Five bonus points. Next card."}],()=>next(true))}
+  if(fresh.length){const left=c.n-G.found.length;return driveSay([{text:yes},{text:fresh.join(", ")+".",lang:L},{text:left===1?"One to go.":`${left} to go.`}])}
+  if(G.pend)return driveSay([{text:`${cap(G.pend)} isn't on my list. Say “count it” to keep it, or keep going.`}]);
+  driveSay([{text:msgText()||"I didn't catch that. Try again."}])}
+function driveHeard(text){if(!DRV.on||!G||DRV.busy)return;clearTimeout(DRV.nudge);const v=norm(text);
+  if(/^(stop|pause|stop driving|stop drive mode|drive mode off|exit|quit|end game|para|parar)$/.test(v))return driveStop(true);
+  if(/^(repeat|again|repeat that|say that again|repeat the question|what was the question|what s the question|question|repite|repetir|otra vez)$/.test(v))return driveIntro(true);
+  if(/^(score|my score|points|how many points|what s my score|puntos)$/.test(v))return driveSay([{text:`You have ${team().pts} points.`}]);
+  if(/^(how many|how many left|how many more|what s left)$/.test(v)&&!G.c.quiz)return driveSay([{text:`You have ${G.found.length} of ${G.c.n}.`}]);
+  if(/^(hint|clue|help|give me a hint|pista|ayuda)$/.test(v)&&!G.out&&!G.won)return driveHint();
+  if(G.out||G.won){if(/(next|skip|siguiente|otra)/.test(v))return next(true);return driveSay([{text:"Say next for a new card."}])}
+  const snap={G,found:G.found.slice(),won:G.won,out:G.out,ans:G.ans};
+  if(/^(count it|keep it|count that|cuentalo|cuenta)$/.test(v)&&G.pend){accept(G.pend,true);return driveReact(snap)}
+  dStatus("Heard: "+text,"talk");
+  if(!command(text))play(text);
+  driveReact(snap)}
+function driveLock(){try{if(navigator.wakeLock&&DRV.on&&!DRV.lock)navigator.wakeLock.request("screen").then(l=>{DRV.lock=l;l.addEventListener("release",()=>{DRV.lock=null})}).catch(()=>{})}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&DRV.on){driveLock();if(!DRV.busy)driveListen()}});
+function driveStart(){
+  if(!SR&&!dict){say("");alert("Drive mode needs voice recognition, which this browser doesn't have. Try Chrome, or Safari on iPhone with Siri turned on.");return}
+  if(RUN){RUN=null;runUI()}
+  if(save.mode!=="couple"){save.mode="couple";store()}
+  DRV.on=true;DRV.first=true;DRV.busy=false;DRV.useDict=!SR;unlock();driveLock();
+  document.body.classList.add("driving");$("driveBar").hidden=false;score();
+  recStart();/* ask for the microphone while we still have the tap */
+  if(G&&!$("sheet").hidden&&voiceOK(G.c)&&!G.out&&!G.won){stopTimer();$("timer").textContent="";driveIntro()}else next(true);
+}
+function driveStop(spoken){if(!DRV.on)return;DRV.on=false;DRV.busy=false;DRV.seq++;clearTimeout(DRV.nudge);recStop();stopSpeak();
+  try{if(DRV.lock)DRV.lock.release()}catch(e){}DRV.lock=null;
+  document.body.classList.remove("driving");$("driveBar").hidden=true;score();
+  if(spoken&&!save.muted)speak([{text:"Drive mode off."}])}
 
 /* ---------- play ---------- */
 let G=null,tick=null,RUN=null,auto=null;
@@ -1797,9 +1912,9 @@ function open(id){if(save.mode==="together"&&!save.coupleSet){ensureCouple();ret
   $("notes").textContent="";$("learn").innerHTML="";$("msg").textContent="";render();score();$("sheet").hidden=false;
   $("easyBtn").disabled=$("hardBtn").disabled=!!(c.quiz||(c.alpha&&!c.drag));
   $("sheet").scrollTop=0;
-  runUI();if(scored())startTimer(runSecs(c));
+  runUI();if(scored()&&!DRV.on)startTimer(runSecs(c));
   pendingSpeech=null;ttsNote("");
-  if(save.readQ)speak([...(M().teams.length>1&&save.mode!=="practice"?[{text:team().name.replace("&","and")+", your turn."}]:[]),{text:nameOf(c)+".",lang:c.es&&!enOn(c)?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
+  if(DRV.on)driveIntro();else if(save.readQ)speak([...(M().teams.length>1&&save.mode!=="practice"?[{text:team().name.replace("&","and")+", your turn."}]:[]),{text:nameOf(c)+".",lang:c.es&&!enOn(c)?"es":"en"},...(c.quiz?[{text:show(G.qs[0].k)+"."}]:[])]);
   const f=$("board").querySelector("input");if(f&&matchMedia("(hover:hover)").matches)f.focus();
 }
 const letters=c=>c.pairs?c.keys:L26.filter(l=>!c.skip.includes(l));
@@ -1944,7 +2059,7 @@ function nextTeam(){const m=M(),a=inGame();if(!a.length)return;const k=a.findInd
 function next(free){
   if(RUN&&G&&!G.won&&!G.out&&!free){if(RUN.skips<=0)return reveal("no skips left");RUN.skips--}
   if(G&&!G.out&&G.found.length)record();
-  const pool=visible().filter(c=>(!G||c!==G.c)&&!(RUN&&c.quiz));if(!pool.length)return;
+  const pool=visible().filter(c=>(!G||c!==G.c)&&!(RUN&&c.quiz)&&!(DRV.on&&!voiceOK(c)));if(!pool.length)return;
   nextTeam();const fresh=pool.filter(c=>!cleared(c));open(pick(fresh.length?fresh:pool).id);
 }
 function rate(kind){
@@ -2080,7 +2195,7 @@ const VV=window.visualViewport;
 function fitSheet(){const sh=$("sheet");if(!VV||sh.hidden)return;sh.style.top=VV.offsetTop+"px";sh.style.height=VV.height+"px";sh.style.bottom="auto"}
 if(VV){VV.addEventListener("resize",fitSheet);VV.addEventListener("scroll",fitSheet)}
 new MutationObserver(()=>{const open=!$("sheet").hidden;document.documentElement.style.overflow=open?"hidden":"";document.body.style.overflow=open?"hidden":"";if(open)fitSheet()}).observe($("sheet"),{attributes:true,attributeFilter:["hidden"]});
-$("close").onclick=()=>{if(RUN){endRun("closed");}clearTimeout(auto);if(G&&!G.out&&G.found.length)record();stopTimer();stopSpeak();if(listening&&dict)dict.stop().catch(()=>{});$("sheet").hidden=true};
+$("close").onclick=()=>{if(DRV.on)driveStop();if(RUN){endRun("closed");}clearTimeout(auto);if(G&&!G.out&&G.found.length)record();stopTimer();stopSpeak();if(listening&&dict)dict.stop().catch(()=>{});$("sheet").hidden=true};
 
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)$("close").click()});
 $("hintBtn").onclick=hint;$("revealBtn").onclick=()=>reveal();$("timerBtn").onclick=()=>startTimer();$("pauseBtn").onclick=pauseTimer;
@@ -2089,7 +2204,7 @@ $("nextBtn").onclick=()=>next();
 $("pTitle").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
-document.addEventListener("click",e=>{const st=document.querySelector(".settings");if(st&&st.open&&!e.target.closest(".settings"))st.open=false;const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();ensureCouple();return}const ls=e.target.closest("[data-lsort]");if(ls){save.lsort=ls.dataset.lsort;store();leagueUI();score();return}const cp=e.target.closest("[data-couple]");if(cp){$("cpick").remove();setCouple(cp.dataset.couple);return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
+document.addEventListener("click",e=>{const st=document.querySelector(".settings");if(st&&st.open&&!e.target.closest(".settings"))st.open=false;const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){if(DRV.on)driveStop();save.mode=md.dataset.mode;store();score();ensureCouple();return}const ls=e.target.closest("[data-lsort]");if(ls){save.lsort=ls.dataset.lsort;store();leagueUI();score();return}const cp=e.target.closest("[data-couple]");if(cp){$("cpick").remove();setCouple(cp.dataset.couple);return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
 
 $("commentBtn").onclick=commentCard;$("cform").onsubmit=e=>{e.preventDefault();sendComment()};$("ccancel").onclick=()=>{$("cform").hidden=true};
 document.addEventListener("click",e=>{if(e.target.closest("#sndHelp")){const t=document.querySelector("#ttsNote .helptxt");if(t)t.hidden=!t.hidden}});
@@ -2109,7 +2224,8 @@ $("autoBtn").onclick=()=>{save.auto=!save.auto;store();score();if(!save.auto)sto
 $("voiceSel").onchange=e=>{save.voice=e.target.value;store();speak([{text:"Hi! This is how I sound. Name 8 animals that start with G."}])};
 $("unhide").onclick=()=>{save.hide={};store();drawAll()};
 $("drawBtn").onclick=()=>{RUN=null;G=null;next()};
-$("runBtn").onclick=startRun;
+$("runBtn").onclick=()=>{if(DRV.on)driveStop();startRun()};
+$("driveBtn").onclick=driveStart;$("driveOff").onclick=()=>driveStop(true);$("driveRep").onclick=()=>{if(DRV.on&&G){DRV.seq++;driveIntro(true)}};$("driveSkip").onclick=()=>{if(DRV.on){DRV.seq++;DRV.busy=false;next(true)}};
 drawAll();
 }
 </script>
