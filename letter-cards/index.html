@@ -374,7 +374,7 @@ html{scroll-padding-top:72px}
     <div class="play">
       <div class="top">
       <div class="tstrip" id="tstrip"></div>
-      <div class="thead"><h2 id="pTitle" title="Tap to hear the question"></h2><div class="tact"><button type="button" class="ib" id="muteBtn" aria-label="Mute card readings" title="Mute"><svg class="icon"><use href="#spk"/></svg></button><button type="button" class="ib gold" id="nextBtn" aria-label="Next card" title="Next card"><svg class="icon"><use href="#i-next"/></svg><span class="skipn" id="skipN" hidden></span></button><button class="x" id="close" aria-label="Close">×</button></div></div>
+      <div class="thead"><h2 id="pTitle" title="Tap to hear the question"></h2><div class="tact"><button type="button" class="ib" id="muteBtn" aria-label="Mute card readings" title="Mute"><svg class="icon"><use href="#spk"/></svg></button><button type="button" class="ib gold" id="nextBtn" aria-label="Next card" title="Next card"><svg class="icon"><use href="#i-next"/></svg></button><button class="x" id="close" aria-label="Close">×</button></div></div>
       <div class="meta"><span class="count" id="count"></span><span class="chip" id="pts" hidden></span><span class="chip run" id="runChip" hidden></span><span class="chip" id="playChip"></span><button type="button" class="chip enbtn" id="enBtn" hidden>English</button><span id="timer"></span></div>
       <p class="notes" id="ttsNote" hidden></p>
       <form class="row" id="f"><div class="inwrap"><input id="in" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Type or say answers…" aria-label="Your answers"><div class="inshow" id="inShow" aria-hidden="true"></div></div><button type="button" class="ib mic" id="micBtn" aria-label="Speak your answers" title="Speak your answers"><svg class="icon"><use href="#mic"/></svg><span hidden></span></button><button class="btn" id="addBtn">Add</button></form>
@@ -1766,7 +1766,7 @@ function heard(text){if(!G)return;if(command(text))return;play(text)}
 let G=null,tick=null,RUN=null,auto=null;
 const runSecs=c=>c.alpha?240:Math.min(240,30+15*c.n);
 function startRun(){RUN={streak:0,skips:2};G=null;next()}
-function runUI(){const r=$("runChip");r.hidden=!RUN;if(RUN)r.textContent=`Run: ${RUN.streak} cleared · ${RUN.skips} skip${RUN.skips===1?"":"s"} left`;$("timerBtn").disabled=!!RUN;$("nextBtn").setAttribute("aria-label",RUN?`Skip card, ${RUN.skips} left`:"Next card");const sn=$("skipN");sn.hidden=!RUN;if(RUN)sn.textContent=`${RUN.skips} skip${RUN.skips===1?"":"s"}`}
+function runUI(){const r=$("runChip");r.hidden=!RUN;if(RUN)r.textContent=`Run: ${RUN.streak} cleared · ${RUN.skips} skip${RUN.skips===1?"":"s"} left`;$("timerBtn").disabled=!!RUN;$("nextBtn").setAttribute("aria-label",RUN?`Skip card, ${RUN.skips} left`:"Next card");}
 function endRun(why){if(!RUN)return;stopTimer();if(why!=="time ran out")$("timer").textContent="";const n=RUN.streak;save.bestRun=Math.max(save.bestRun||0,n);store();RUN=null;runUI();score();
   const WHY={"time ran out":"Time's up!","you revealed the answers":"You peeked at the answers","no skips left":"Out of skips","closed":"Run ended"};
   const head=WHY[why]||"Run over",rec=n>0&&n>=save.bestRun;
