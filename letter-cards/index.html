@@ -193,7 +193,7 @@ html{scroll-padding-top:72px}
   <p class="lnote" id="lnote">Each couple plays <b>Remote Olympics</b> on their own phone. Your points show up here for everyone.</p>
   <ol class="lrows" id="lrows"></ol>
 </section>
-<p class="stats" id="statsRow"><span class="st"><svg class="mi"><use href="#i-check"/></svg><b id="sClr">0</b> cleared</span><span class="st"><svg class="mi"><use href="#i-bolt"/></svg>best run <b id="sRun">0</b></span><span class="st"><svg class="mi"><use href="#i-cards"/></svg><b id="sPlay">0</b> played</span><span id="sPts" hidden></span></p>
+<p class="stats" id="statsRow" hidden><span class="st"><svg class="mi"><use href="#i-check"/></svg><b id="sClr">0</b> cleared</span><span class="st"><svg class="mi"><use href="#i-bolt"/></svg>best run <b id="sRun">0</b></span><span class="st"><svg class="mi"><use href="#i-cards"/></svg><b id="sPlay">0</b> played</span><span id="sPts" hidden></span></p>
 <details class="suggest"><summary><svg class="mi"><use href="#i-chat"/></svg>Suggest a subject</summary>
   <form class="sform" id="sform">
     <p>What should we add next? Movies, US presidents, dog breeds, Colombian cities…</p>
@@ -1635,7 +1635,7 @@ function teamsUI(){
   $("tstrip").innerHTML=(save.mode==="together"&&lready?leagueTotals().map(t=>`<span class="tchip${t.name===save.myCouple?" on":""}">${flagBox(t.name)}${esc(t.name)}: best ${t.best}</span>`):act.map(([t,i])=>`<span class="tchip${i===M().turn?" on":""}">${flagBox(t.name)}${esc(t.name)}: ${t.pts}</span>`)).join("");
 }
 function score(){teamsUI();
-  const v=visible();$("sPts").textContent=save.pts;$("sClr").textContent=`${v.filter(cleared).length} / ${v.length}`;$("sPlay").textContent=save.played;$("statsRow").hidden=scored();$("sRun").textContent=save.bestRun||0;
+  const v=visible();$("sPts").textContent=save.pts;$("sClr").textContent=`${v.filter(cleared).length} / ${v.length}`;$("sPlay").textContent=save.played;$("statsRow").hidden=true;$("sRun").textContent=save.bestRun||0;
   const h=Object.keys(save.hide).length,u=$("unhide");u.hidden=!h;u.textContent=`Show ${h} hidden card${h>1?"s":""}`;
   const a=$("autoBtn");a.textContent=`Read answers: ${save.auto?"on":"off"}`;a.setAttribute("aria-pressed",save.auto);
   const q=$("readQBtn");q.textContent=`Read questions: ${save.readQ?"on":"off"}`;q.setAttribute("aria-pressed",save.readQ);
