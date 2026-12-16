@@ -118,12 +118,12 @@ header p{margin:6px 0 0;color:var(--mut);max-width:56ch}
 .lpick select{font:inherit;font-size:16px;min-height:38px;border-radius:10px;border:0;padding:0 8px;background:#fff;color:#1d1d1f;max-width:200px}
 .lnote{font-size:13px;color:var(--mut);margin:6px 0}
 .lrows{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
-.lrows li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 12px}
+.lrows li{display:grid;grid-template-columns:20px minmax(0,1fr) 46px 50px 50px;gap:6px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 12px}
 .lrows li.me{background:var(--gold);color:#ffffff}
 .lrows .rk{font:700 20px Fredoka,sans-serif;text-align:center}
-.lrows .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrows .nm{font-weight:800;font-size:14px;line-height:1.2;white-space:normal}
 .lrows .nm small{display:block;font-weight:600;font-size:12px;opacity:.8}
-.lrows .pt{font:700 24px Fredoka,sans-serif;white-space:nowrap;text-align:center;line-height:1}.lrows .pt small{display:block;font:600 10px Nunito,sans-serif;opacity:.8;margin-top:2px}
+.lrows .pt{font:700 18px Fredoka,sans-serif;white-space:nowrap;text-align:center;line-height:1;opacity:.75}.lrows .pt.on{font-size:24px;opacity:1}.lrows li.lhdr{background:none;padding:0 12px;font-size:11px;font-weight:700}.lsort{all:unset;cursor:pointer;text-align:center;font-size:11px;font-weight:800;line-height:1.15;opacity:.75}.lsort.on{opacity:1;text-decoration:underline}.lrows .pt small{display:block;font:600 10px Nunito,sans-serif;opacity:.8;margin-top:2px}
 .stats{margin:0 0 6px;color:var(--mut);font-size:14px}.stats b{color:var(--ink)}
 .suggest summary{cursor:pointer;font-weight:800;min-height:44px;display:inline-flex;align-items:center;color:var(--mut)}
 .sform{display:grid;gap:8px;max-width:520px;margin:4px 0 10px}.sform p{margin:0;color:var(--mut);font-size:14px}.sform label{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
@@ -1551,14 +1551,18 @@ function setCouple(c){const t=save.modes.together.teams[0];save.cpts=save.cpts||
 const rowKey=c=>save.dev+"-"+norm(c).replace(/ /g,"");
 function dsCheck(){if(save.cpts&&save.cpts["Dani & Steven"]&&(save.dsreset||0)<DSRESET)save.cpts["Dani & Steven"]={pts:0,cards:0,best:0};if(save.coupleSet&&save.myCouple==="Dani & Steven"&&(save.dsreset||0)<DSRESET){for(const t of save.modes.together.teams){t.pts=0;t.cards=0;t.best=0}save.dsreset=DSRESET;try{localStorage.setItem("letterCards2",JSON.stringify(save))}catch(e){}}}
 dsCheck();
+const LRESTORE=[{couple:"Tony & Sonia",pts:29,cards:3,best:6}];/* their 8:33pm card, lost when the phone switched couples */
 function leagueTotals(){const by={};for(const c of COUPLES)by[c]={name:c,pts:0,cards:0,best:0,at:0};
   for(const id in lrows){const r=lrows[id];if(!r||typeof r.couple!=="string"||!(+r.at>=LRESET)||(r.couple==="Dani & Steven"&&!(+r.at>=DSRESET)))continue;const k=r.couple.slice(0,60);const b=by[k]||(by[k]={name:k,pts:0,cards:0,best:0,at:0});
     b.pts+=+r.pts||0;b.cards+=+r.cards||0;b.best=Math.max(b.best,+r.best||0);b.at=Math.max(b.at,+r.at||0)}
-  return Object.values(by).sort((a,b)=>b.best-a.best||b.pts-a.pts||b.cards-a.cards)}
+  for(const r of LRESTORE){const b=by[r.couple];if(b){b.pts+=r.pts;b.cards+=r.cards;b.best=Math.max(b.best,r.best)}}
+  const k=save.lsort||"best",o={pts:["pts","best","cards"],best:["best","pts","cards"],cards:["cards","pts","best"]}[k];
+  return Object.values(by).sort((a,b)=>b[o[0]]-a[o[0]]||b[o[1]]-a[o[1]]||b[o[2]]-a[o[2]])}
 function leagueUI(){
   const sel=$("myCouple");if(!sel.options.length)sel.innerHTML=COUPLES.map(c=>`<option>${esc(c)}</option>`).join("");sel.value=save.myCouple;
   if(!lready){$("lrows").innerHTML="";return}
-  $("lrows").innerHTML=leagueTotals().map((t,i)=>`<li class="${t.name===save.myCouple?"me":""}"><span class="rk">${i+1}</span><span class="nm">${i===0&&t.best>0?"👑 ":""}${flagBox(t.name)}${esc(t.name)}<small>${t.pts} points · ${t.cards} cleared</small></span><span class="pt">${t.best}<small>best round</small></span></li>`).join("");
+  const so=save.lsort||"best",H=(k,l)=>`<button type="button" class="lsort${so===k?" on":""}" data-lsort="${k}">${l}${so===k?" ▼":""}</button>`;
+  $("lrows").innerHTML=`<li class="lhdr"><span class="rk">#</span><span class="nm">Couple</span>${H("pts","Points")}${H("best","Best round")}${H("cards","Cleared")}</li>`+leagueTotals().map((t,i)=>`<li class="${t.name===save.myCouple?"me":""}"><span class="rk">${i+1}</span><span class="nm">${i===0&&t[so]>0?"👑 ":""}${flagBox(t.name)}${esc(t.name)}</span><span class="pt${so==="pts"?" on":""}">${t.pts}</span><span class="pt${so==="best"?" on":""}">${t.best}</span><span class="pt${so==="cards"?" on":""}">${t.cards}</span></li>`).join("");
 }
 function ensureCouple(){if(save.mode!=="together"||save.coupleSet||$("cpick"))return;const d=document.createElement("div");d.id="cpick";d.innerHTML=`<div class="cpbox"><h3>Which couple is playing on this phone?</h3><p>Your Remote Olympics points will count for this couple.</p>${COUPLES.map(c=>`<button type="button" class="btn" data-couple="${esc(c)}">${flagBox(c)} ${esc(c)}</button>`).join("")}</div>`;document.body.appendChild(d)}
 function leaguePush(){
@@ -1594,7 +1598,7 @@ function sendComment(){
 }
 const FB_URL="https://olympics-512b6-default-rtdb.firebaseio.com";
 let fbOn=false;
-const LNOTE="Each couple plays <b>Remote Olympics</b> on their own phone. <b>The best round wins</b> (most right answers in one card). Everyone sees these scores live.";
+const LNOTE="Each couple plays <b>Remote Olympics</b> on their own phone. Tap a column to rank by it. Everyone sees these scores live.";
 function fbPull(){return fetch(FB_URL+"/league.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
   lrows=d&&typeof d==="object"?d:{};const first=!lready;lready=true;flushFeedback();$("lnote").innerHTML=LNOTE;leagueUI();score();if(first)leaguePush()})
   .catch(()=>{$("lnote").textContent="Can't reach the online scoreboard right now. Your scores are kept and will sync when it's back."})}
@@ -2051,7 +2055,7 @@ $("nextBtn").onclick=next;
 $("pTitle").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("readBtn").onclick=()=>speak([{text:nameOf(G.c)+".",lang:G.c.es&&!enOn(G.c)?"es":"en"}]);
 $("easyBtn").onclick=()=>rate("harder");$("hardBtn").onclick=()=>rate("easier");$("hideBtn").onclick=()=>rate("hide");
-document.addEventListener("click",e=>{const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();ensureCouple();return}const cp=e.target.closest("[data-couple]");if(cp){$("cpick").remove();setCouple(cp.dataset.couple);return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
+document.addEventListener("click",e=>{const wh=e.target.closest("[data-who]");if(wh){const t=M().teams[+wh.dataset.who];if(t.out||inGame().length>1){t.out=!t.out;store();score()}return}const pl=e.target.closest("[data-play]");if(pl){save.play=pl.dataset.play;store();score();return}const md=e.target.closest("[data-mode]");if(md){save.mode=md.dataset.mode;store();score();ensureCouple();return}const ls=e.target.closest("[data-lsort]");if(ls){save.lsort=ls.dataset.lsort;store();leagueUI();score();return}const cp=e.target.closest("[data-couple]");if(cp){$("cpick").remove();setCouple(cp.dataset.couple);return}const t=e.target.closest("[data-team]");if(t){M().turn=+t.dataset.team;store();score()}});
 
 $("commentBtn").onclick=commentCard;$("cform").onsubmit=e=>{e.preventDefault();sendComment()};$("ccancel").onclick=()=>{$("cform").hidden=true};
 document.addEventListener("click",e=>{if(e.target.closest("#sndHelp")){const t=document.querySelector("#ttsNote .helptxt");if(t)t.hidden=!t.hidden}});
