@@ -1783,6 +1783,7 @@ function endRun(why){if(!RUN)return;stopTimer();if(why!=="time ran out")$("timer
   const head=WHY[why]||"Run over",rec=n>0&&n>=save.bestRun;
   return `<div class="over"><div class="ot"><span class="ob">${n}</span><div><b>${esc(head)}</b><span>${n===1?"card":"cards"} cleared in a row${rec?" · new best!":` · best run ${save.bestRun}`}</span></div></div><button class="btn gold sm" id="newRun">Start a new run</button></div>`}
 function open(id){if(save.mode==="together"&&!save.coupleSet){ensureCouple();return}
+  if(typeof HF!=="undefined"&&HF){const c0=C.find(x=>x.id===id);if(c0&&!hfOK(c0)){const pl=visible().filter(x=>hfOK(x)&&x.id!==id);if(pl.length)id=pick(pl).id}}
   const c=C.find(x=>x.id===id);G={c,found:[],yel:[],out:false,pend:null,vals:{},won:false,scored:new Set(),order:c.keys?c.keys.slice().sort(()=>Math.random()-.5):[],dorder:c.keys?(c.namedrag?c.keys.slice().sort(()=>Math.random()-.5):c.keys):[],sel:null,hintK:null};
   document.querySelector(".more").open=false;$("cform").hidden=true;
   $("f").hidden=false;$("micTip").hidden=false;
