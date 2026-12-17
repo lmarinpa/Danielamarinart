@@ -1602,8 +1602,8 @@ const COUPLES=["Dani & Steven","Tony & Sonia","Katie & Dhruvish"];
 if(!save.myCouple)save.myCouple=COUPLES[0];setTimeout(ensureCouple,400);
 if(!save.dev)save.dev=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 let ldb=null,lrows={},lwriting=false,ldirty=false,ltimer=null,lready=false;
-const LRESET=1797393156848;/* team scores cleared Dec 15, 2026 9:52pm (head to head kept) */
-if((save.lreset||0)<LRESET){const z=t=>{t.pts=0;t.cards=0;t.best=0;t.played=0;t.streak=0};for(const t of save.modes.together.teams)z(t);if(save.modes.friends)for(const t of save.modes.friends.teams)z(t);for(const k in (save.cpts||{}))z(save.cpts[k]);save.lreset=LRESET;try{localStorage.setItem("letterCards2",JSON.stringify(save))}catch(e){}}
+const LRESET=1797468702715;/* all scores cleared Dec 16, 2026 6:51pm */
+if((save.lreset||0)<LRESET){const z=t=>{t.pts=0;t.cards=0;t.best=0;t.played=0;t.streak=0};for(const t of save.modes.together.teams)z(t);if(save.modes.friends)for(const t of save.modes.friends.teams)z(t);for(const k in (save.cpts||{}))z(save.cpts[k]);if(save.modes.couple)for(const t of save.modes.couple.teams)z(t);save.lreset=LRESET;try{localStorage.setItem("letterCards2",JSON.stringify(save))}catch(e){}}
 const DSRESET=1797388168193;/* Dani & Steven cleared again, Dec 15 8:29pm */
 function setCouple(c){const t=save.modes.together.teams[0];save.cpts=save.cpts||{};
   if(save.coupleSet&&save.myCouple)save.cpts[save.myCouple]={pts:t.pts|0,cards:t.cards|0,best:t.best|0,played:t.played|0};
@@ -1647,7 +1647,7 @@ function leaguePush(){
 const PLAYERS=["Dani","Steven","Tony","Sonia","Katie","Dhruvish"];
 const pKey=n=>save.dev+"-p-"+norm(n).replace(/ /g,"");
 function soloTot(t){const o={name:t.name,pts:t.pts|0,cards:t.cards|0,best:t.best|0,played:t.played|0};if(!lready)return o;const mine=pKey(t.name);
-  for(const id in lrows){const r=lrows[id];if(!r||r.player!==t.name||id===mine)continue;o.pts+=+r.pts||0;o.cards+=+r.cards||0;o.played+=+r.played||0;o.best=Math.max(o.best,+r.best||0)}o.best=Math.min(o.best,o.cards);o.played=Math.max(o.played,o.cards);return o}
+  for(const id in lrows){const r=lrows[id];if(!r||r.player!==t.name||id===mine||(+r.at||0)<LRESET)continue;o.pts+=+r.pts||0;o.cards+=+r.cards||0;o.played+=+r.played||0;o.best=Math.max(o.best,+r.best||0)}o.best=Math.min(o.best,o.cards);o.played=Math.max(o.played,o.cards);return o}
 let stimer=null;
 function soloPush(){if((!ldb&&!fbOn)||!lready)return;for(const t of save.modes.couple.teams){if(!(t.pts||t.played||t.cards))continue;const row={player:t.name,pts:t.pts|0,cards:t.cards|0,best:t.best|0,played:t.played|0,at:Date.now()};const k=pKey(t.name),old=lrows[k];
   if(old&&old.pts===row.pts&&old.cards===row.cards&&old.played===row.played&&old.best===row.best)continue;lrows[k]=row;
