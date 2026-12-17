@@ -191,8 +191,8 @@ header h1{margin:0!important;text-align:left;font-size:clamp(25px,7vw,48px)!impo
 .modes{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:14px!important}
 .modes button{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px!important;padding:8px 2px!important;line-height:1.1!important;text-align:center}
 .modes button .mtop{display:block;width:20px;height:20px;margin:0 auto 4px}
-.modes button small{display:none!important}
-.mdesc{text-align:center;font-size:13px;opacity:.75;margin:0 auto 10px;max-width:560px}
+.modes button{justify-content:flex-start!important;gap:0;min-height:96px}.modes button .ml{display:flex;align-items:center;justify-content:center;min-height:2.3em;font-weight:800}.modes button small{display:block!important;font-size:10px!important;line-height:1.2;font-weight:600;opacity:.75;margin-top:3px;padding:0 3px;text-align:center}
+.mdesc{display:none}
 #cwho{width:min(100%,560px);margin:0 auto}
 .cwl{display:flex!important;align-items:center;gap:10px;width:100%;background:rgba(0,0,0,.18);border-radius:16px;padding:10px 12px}
 .cwt{flex:none;font:600 15px Fredoka,sans-serif;opacity:.85}
@@ -246,7 +246,7 @@ details.suggest .sform{padding:0 12px 12px}
     <label class="lpick ltop"><span class="ltl">Choose your team</span><span id="myFlag" class="myflag"></span><select id="myCouple" aria-label="Which couple is playing here"></select></label>
   </div>
 </header>
-<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="together"><svg class="mi mtop"><use href="#i-home"/></svg><span class="ml">Remote</span><small>each couple at home · timed</small></button><button type="button" data-mode="couple"><svg class="mi mtop"><use href="#i-vs"/></svg><span class="ml">Head to head / solo</span><small>each person keeps their own score</small></button><button type="button" data-mode="friends"><svg class="mi mtop"><use href="#i-group"/></svg><span class="ml">In-person</span><small>all together · timed</small></button><button type="button" data-mode="practice"><svg class="mi mtop"><use href="#i-book"/></svg><span class="ml">Practice</span><small>no timer · not scored</small></button></div>
+<div class="modes" role="group" aria-label="Game mode"><button type="button" data-mode="together"><svg class="mi mtop"><use href="#i-home"/></svg><span class="ml">Remote</span><small>each couple at home · timed</small></button><button type="button" data-mode="couple"><svg class="mi mtop"><use href="#i-vs"/></svg><span class="ml">Head to head / solo</span><small>own score each · solo too</small></button><button type="button" data-mode="friends"><svg class="mi mtop"><use href="#i-group"/></svg><span class="ml">In-person</span><small>all together · timed</small></button><button type="button" data-mode="practice"><svg class="mi mtop"><use href="#i-book"/></svg><span class="ml">Practice</span><small>no timer · not scored</small></button></div>
 <p class="mdesc" id="mdesc"></p>
 <div class="who" id="who" hidden></div>
 <div class="who" id="cwho" hidden></div>
