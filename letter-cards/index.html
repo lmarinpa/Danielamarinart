@@ -2120,6 +2120,9 @@ document.addEventListener("input",e=>{if(e.target.id!=="in")return;showIn();clea
   typedByHand=(e.inputType==="insertText"&&e.data&&e.data.length===1)||e.inputType==="deleteContentBackward";
   idle=setTimeout(()=>autoAdd(i),typedByHand?2200:1500)});
 document.addEventListener("change",e=>{if(e.target.id==="in"){clearTimeout(idle);autoAdd(e.target)}});
+/* iPhone dictation sometimes changes the box without sending "input" events, so the words froze until dictation stopped. Watch the box directly while it has focus. */
+let inLast="";setInterval(()=>{const i=$("in");if(!i||document.activeElement!==i){if(i)inLast=i.value;return}
+  if(i.value!==inLast){inLast=i.value;typedByHand=false;showIn();clearTimeout(idle);idle=setTimeout(()=>autoAdd(i),1500)}},250);
 document.addEventListener("focusin",e=>{if(e.target.id==="in")showIn()});document.addEventListener("focusout",e=>{if(e.target.id==="in")setTimeout(showIn,0)});
 document.addEventListener("input",e=>{const l=e.target.dataset&&e.target.dataset.a;if(!l)return;G.vals[l]=e.target.value;
   const st=alphaState(l,e.target.value);e.target.parentElement.className=st==="r"?"":st;alphaUpdate()});
