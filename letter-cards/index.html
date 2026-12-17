@@ -597,7 +597,7 @@ const AMIGO=pics("parcero|T:Pa|Colombia, sobre todo Medellín.;parce|T:Pa|Colomb
 const COLANI=["cóndor","oso de anteojos","jaguar","chigüiro","danta","guacamaya","tucán","perezoso","delfín rosado","rana dorada","armadillo","mono aullador","colibrí","puma","caimán","tití","anaconda","manatí","iguana","oso hormiguero","ocelote","boa"].map(esName);AES.boa="python";
 const addEs=(id,t,n,ans,o={})=>add("es",id,t,n,ans,{es:true,...o});
 addEs("es-animales","10 animales",10,Object.keys(AES),{loose:true,map:"animal"});
-C.push({g:"es",id:"es-az",es:true,map:"animal",t:"Un animal para cada letra",alpha:true,loose:true,skip:L26.filter(l=>!ESA[l]),has:(l,v)=>!!ESA[l]&&ESA[l].includes(v),list:l=>ESA[l]||[],note:"Animales que no estén en mi lista cuentan en amarillo."});
+const ESKIP=L26.filter(l=>!ESA[l]);C.push({g:"es",id:"es-az",es:true,map:"animal",t:"Un animal para cada letra",alpha:true,loose:true,get skip(){try{return save.esEnglish?[]:ESKIP}catch(e){return ESKIP}},has:(l,v)=>save.esEnglish?AN[l].includes(v):!!ESA[l]&&ESA[l].includes(v),list:l=>save.esEnglish?AN[l]:ESA[l]||[],note:"Animales que no estén en mi lista cuentan en amarillo."});
 addEs("es-colanimals","6 animales de Colombia",6,COLANI,{map:"animal"});
 addEs("es-paises","10 países de Latinoamérica",10,LATAM,{map:"country"});
 addEs("es-europa","8 países de Europa",8,EUROPA,{map:"country"});
@@ -1533,7 +1533,7 @@ function tile(c,k,state,label){const[p,f]=info(c,k);return `<div class="lt ${sta
 
 /* ---------- English help for the Spanish cards ---------- */
 const kv=str=>Object.fromEntries(str.split(",").map(p=>{const[a,b]=p.split(":");return[norm(a),b]}));
-const ENT={frutas:"10 fruits",verduras:"8 vegetables",dias:"The 7 days of the week",meses:"The 12 months of the year","es-animales":"10 animals","es-az":"An animal for every letter (Spanish names)","es-colanimals":"6 animals from Colombia","es-paises":"10 Latin American countries","es-europa":"8 European countries","es-colores":"10 colors","es-arcoiris":"The 7 colors of the rainbow","es-cuerpo":"8 body parts","es-profesiones":"8 jobs","es-deportes":"6 sports","es-instrumentos":"8 musical instruments","es-cocina":"6 things in the kitchen","es-platos":"6 typical Colombian dishes","es-rimas":"6 Spanish words that rhyme with “corazón”","es-ch":"8 Spanish words that start with “ch”","es-amigo":"6 Latin American slang words for “friend”"};
+const ENT={frutas:"10 fruits",verduras:"8 vegetables",dias:"The 7 days of the week",meses:"The 12 months of the year","es-animales":"10 animals","es-az":"An animal for every letter","es-colanimals":"6 animals from Colombia","es-paises":"10 Latin American countries","es-europa":"8 European countries","es-colores":"10 colors","es-arcoiris":"The 7 colors of the rainbow","es-cuerpo":"8 body parts","es-profesiones":"8 jobs","es-deportes":"6 sports","es-instrumentos":"8 musical instruments","es-cocina":"6 things in the kitchen","es-platos":"6 typical Colombian dishes","es-rimas":"6 Spanish words that rhyme with “corazón”","es-ch":"8 Spanish words that start with “ch”","es-amigo":"6 Latin American slang words for “friend”"};
 const ENW={};
 ENW.dias=kv("lunes:monday,martes:tuesday,miercoles:wednesday,jueves:thursday,viernes:friday,sabado:saturday,domingo:sunday");
 ENW.meses=kv("enero:january,febrero:february,marzo:march,abril:april,mayo:may,junio:june,julio:july,agosto:august,septiembre:september,octubre:october,noviembre:november,diciembre:december");
@@ -1560,7 +1560,7 @@ const $=id=>document.getElementById(id);
 const suitOf=g=>GROUPS.find(x=>x[0]===g)[2];
 const maxN=c=>c.alpha||c.quiz?c.n:new Set(c.ans).size;
 function applyN(c){if(c.alpha||c.quiz)return;c.n=Math.max(1,Math.min(maxN(c),c.base+(save.adj[c.id]||0)))}
-for(const c of C){c.base=c.n;applyN(c)}
+for(const c of C){c.base=c.n;applyN(c)}{const ez=C.find(c=>c.id==="es-az");if(ez)Object.defineProperty(ez,"n",{get(){return 26-ez.skip.length},set(){},configurable:true})}
 function titleOf(c){const n=c.n,L=c.letter?c.letter.toUpperCase():"";
   if(chOn(c)){const m=c.t.match(/ \((\d+) of (\d+)\)$/),base=c.id.replace(/-\d+$/,""),t=CHTES[c.id]||CHTES[base];if(t)return t.replace(/^\d+/,n)+(m?` (${m[1]} de ${m[2]})`:"")}
   if(enOn(c)&&ENT[c.id])return ENT[c.id].replace(/^\d+/,n);
@@ -2199,7 +2199,7 @@ document.addEventListener("click",e=>{const st=document.querySelector(".settings
 
 $("commentBtn").onclick=commentCard;$("cform").onsubmit=e=>{e.preventDefault();sendComment()};$("ccancel").onclick=()=>{$("cform").hidden=true};
 document.addEventListener("click",e=>{if(e.target.closest("#sndHelp")){const t=document.querySelector("#ttsNote .helptxt");if(t)t.hidden=!t.hidden}});
-$("enBtn").onclick=()=>{if(G&&SCIG.includes(G.c.g)){save.chemEs=!save.chemEs;store();$("pTitle").textContent=nameOf(G.c);$("enBtn").textContent=save.chemEs?"English":"Español";render();drawAll();return}save.esEnglish=!save.esEnglish;store();const c=G.c;$("pTitle").textContent=nameOf(c);const b=$("enBtn");b.textContent=save.esEnglish?"Español":"English";render();drawAll();if(save.esEnglish&&["es-rimas","es-ch","es-amigo","es-az"].includes(c.id))say(`<span class="m">This one is a Spanish word game, so the answers stay in Spanish.</span>`);else if(save.esEnglish)say(`<span class="e">English is on: you can answer in English too.</span>`)};
+$("enBtn").onclick=()=>{if(G&&SCIG.includes(G.c.g)){save.chemEs=!save.chemEs;store();$("pTitle").textContent=nameOf(G.c);$("enBtn").textContent=save.chemEs?"English":"Español";render();drawAll();return}save.esEnglish=!save.esEnglish;store();const c=G.c;$("pTitle").textContent=nameOf(c);const b=$("enBtn");b.textContent=save.esEnglish?"Español":"English";render();drawAll();if(save.esEnglish&&["es-rimas","es-ch","es-amigo"].includes(c.id))say(`<span class="m">This one is a Spanish word game, so the answers stay in Spanish.</span>`);else if(save.esEnglish)say(`<span class="e">English is on: you can answer in English too.</span>`)};
 $("swho").innerHTML=["Dani","Steven","Tony","Sonia","Katie","Dhruvish","Someone else"].map(n=>`<option>${n}</option>`).join("");
 $("sform").onsubmit=e=>{e.preventDefault();const t=$("stext").value.trim();if(!t)return;
   const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),card:"suggestion",title:"Subject request",who:$("swho").value,text:t.slice(0,300),at:Date.now(),site:location.hostname||"claude"};
