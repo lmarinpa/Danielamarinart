@@ -492,7 +492,7 @@ w:"whale,wolf,walrus,wombat,woodpecker,worm,weasel,warthog,wasp,wildebeest,wolve
 x:"xerus,x ray tetra,xenops,xoloitzcuintli",
 y:"yak,yellowjacket,yellow jacket,yorkie,yorkshire terrier,yellowfin tuna,yapok",
 z:"zebra,zebu,zorilla,zonkey,zebrafish,zebra finch,zorse"};
-const ACOUNT={a:6,b:10,c:10,d:6,e:5,f:6,g:8,h:8,i:3,j:4,k:5,l:6,m:8,n:3,o:6,p:10,q:2,r:6,s:10,t:8,u:1,v:3,w:8,x:1,y:2,z:2};
+const ACOUNT={a:6,b:10,c:10,d:6,e:5,f:6,g:8,h:8,i:3,j:4,k:5,l:6,m:8,n:3,o:6,p:10,q:1,r:6,s:10,t:8,u:1,v:3,w:8,x:1,y:2,z:1};
 const COUNTRIES="afghanistan,albania,algeria,andorra,angola,antigua and barbuda,argentina,armenia,australia,austria,azerbaijan,bahamas,bahrain,bangladesh,barbados,belarus,belgium,belize,benin,bhutan,bolivia,bosnia and herzegovina,botswana,brazil,brunei,bulgaria,burkina faso,burundi,cabo verde,cambodia,cameroon,canada,central african republic,chad,chile,china,colombia,comoros,congo,costa rica,croatia,cuba,cyprus,czechia,denmark,djibouti,dominica,dominican republic,ecuador,egypt,el salvador,england,equatorial guinea,eritrea,estonia,eswatini,ethiopia,fiji,finland,france,gabon,gambia,georgia,germany,ghana,greece,grenada,guatemala,guinea,guinea bissau,guyana,haiti,honduras,hungary,iceland,india,indonesia,iran,iraq,ireland,israel,italy,ivory coast,jamaica,japan,jordan,kazakhstan,kenya,kiribati,kosovo,kuwait,kyrgyzstan,laos,latvia,lebanon,lesotho,liberia,libya,liechtenstein,lithuania,luxembourg,madagascar,malawi,malaysia,maldives,mali,malta,marshall islands,mauritania,mauritius,mexico,micronesia,moldova,monaco,mongolia,montenegro,morocco,mozambique,myanmar,namibia,nauru,nepal,netherlands,new zealand,nicaragua,niger,nigeria,north korea,north macedonia,northern ireland,norway,oman,pakistan,palau,palestine,panama,papua new guinea,paraguay,peru,philippines,poland,portugal,qatar,romania,russia,rwanda,saint kitts and nevis,saint lucia,saint vincent and the grenadines,samoa,san marino,sao tome and principe,saudi arabia,scotland,senegal,serbia,seychelles,sierra leone,singapore,slovakia,slovenia,solomon islands,somalia,south africa,south korea,south sudan,spain,sri lanka,sudan,suriname,sweden,switzerland,syria,taiwan,tajikistan,tanzania,thailand,timor leste,togo,tonga,trinidad and tobago,tunisia,turkey,turkmenistan,tuvalu,uganda,ukraine,united arab emirates,united kingdom,united states,uruguay,uzbekistan,vanuatu,vatican city,venezuela,vietnam,wales,yemen,zambia,zimbabwe".split(",");
 const CALIAS={"bosnia":"bosnia and herzegovina","cape verde":"cabo verde","czech republic":"czechia","cote divoire":"ivory coast","burma":"myanmar","holland":"netherlands","macedonia":"north macedonia","east timor":"timor leste","turkiye":"turkey","uae":"united arab emirates","uk":"united kingdom","great britain":"united kingdom","britain":"united kingdom","usa":"united states","us":"united states","america":"united states","united states of america":"united states","dr congo":"congo","drc":"congo","democratic republic of the congo":"congo","republic of the congo":"congo","vatican":"vatican city","swaziland":"eswatini","viet nam":"vietnam","guinea-bissau":"guinea bissau","trinidad":"trinidad and tobago","antigua":"antigua and barbuda","st lucia":"saint lucia"};
 
@@ -1706,7 +1706,7 @@ function teamsUI(){
   const tcard=(t,mine)=>`<div class="team${mine?" on":""}">${mine?`<span class="now">You</span>`:""}<span class="tband" style="background:${colorsOf(t.name).length>1?`linear-gradient(90deg,${colorsOf(t.name)[0]} 50%,${colorsOf(t.name)[1]} 50%)`:colorsOf(t.name)[0]}"></span><span class="tn">${esc(DN(t.name))}</span><b class="bigbr">${t.best||0} <small class="pw">best round</small></b><span class="ts"><span><i class="mi st">⭐</i>Points</span><b>${t.pts}</b></span><span class="ts"><span><svg class="mi"><use href="#i-check"/></svg>Cleared</span><b>${t.cards} <small class="pw2">/ ${visible().length}</small></b></span><span class="ts"><span><svg class="mi"><use href="#i-cards"/></svg>Played</span><b>${Math.max(t.played||0,t.cards||0)}</b></span></div>`;
   if(save.mode==="together"&&lready){const tot=leagueTotals();$("teams").style.gridTemplateColumns=`repeat(${Math.min(COUPLES.length,3)},minmax(0,1fr))`;$("teams").innerHTML=COUPLES.map(c=>tcard(tot.find(x=>x.name===c)||{name:c,pts:0,cards:0,best:0},c===save.myCouple)).join("")}else
   $("teams").innerHTML=act.map(([t0,i])=>{const t=save.mode==="couple"?soloTot(t0):t0;return `<button type="button" class="team${i===M().turn?" on":""}" data-team="${i}">${i===M().turn&&act.length>1?`<span class="now">Playing now</span>`:act.length===1?`<span class="now">${save.mode==="couple"?"Playing solo":"Playing together"}</span>`:""}<span class="tband" style="background:${colorsOf(t.name).length>1?`linear-gradient(90deg,${colorsOf(t.name)[0]} 50%,${colorsOf(t.name)[1]} 50%)`:colorsOf(t.name)[0]}"></span><span class="tn">${esc(DN(t.name))}</span><b class="bigbr">${t.best||0} <small class="pw">best round</small></b><span class="ts"><span><i class="mi st">⭐</i>Points</span><b>${t.pts}</b></span><span class="ts"><span><svg class="mi"><use href="#i-check"/></svg>Cleared</span><b>${t.cards} <small class="pw2">/ ${visible().length}</small></b></span><span class="ts"><span><svg class="mi"><use href="#i-cards"/></svg>Played</span><b>${Math.max(t.played||0,t.cards||0)}</b></span></button>`}).join("");
-  const sh=n=>n.includes(" & ")?n.split(" & ").map(x=>x[0]).join("&"):n;$("tstrip").innerHTML=(save.mode==="together"&&lready?leagueTotals().map(t=>`<span class="tchip${t.name===save.myCouple?" on":""}" title="${esc(DN(t.name))}">${flagBox(t.name)}${esc(t.name===save.myCouple?DN(t.name):sh(t.name))} ${t.pts}</span>`):act.map(([t0,i])=>{const t=save.mode==="couple"?soloTot(t0):t0;return `<span class="tchip${i===M().turn?" on":""}" title="${esc(DN(t.name))}">${flagBox(t.name)}${esc(i===M().turn?DN(t.name):sh(t.name))} ${t.pts}</span>`})).join("");
+  const sh=n=>n.includes(" & ")?n.split(" & ").map(x=>x[0]).join("&"):n;$("tstrip").innerHTML=(save.mode==="together"&&lready?leagueTotals().map(t=>`<span class="tchip${t.name===save.myCouple?" on":""}" title="${esc(DN(t.name))}">${flagBox(t.name)}${esc(t.name===save.myCouple?DN(t.name):sh(t.name))} ⚡${t.best||0}</span>`):act.map(([t0,i])=>{const t=save.mode==="couple"?soloTot(t0):t0;return `<span class="tchip${i===M().turn?" on":""}" title="${esc(DN(t.name))}">${flagBox(t.name)}${esc(i===M().turn?DN(t.name):sh(t.name))} ⚡${t.best||0}</span>`})).join("");
 }
 function score(){teamsUI();
   const v=visible();$("sPts").textContent=save.pts;$("sClr").textContent=`${v.filter(cleared).length} / ${v.length}`;$("sPlay").textContent=save.played;$("statsRow").hidden=true;document.querySelector(".ltop").hidden=true;$("sRun").textContent=save.bestRun||0;
@@ -1715,7 +1715,7 @@ function score(){teamsUI();
   const q=$("readQBtn");q.textContent=`Read questions: ${save.readQ?"on":"off"}`;q.setAttribute("aria-pressed",save.readQ);
   if(G)$("pts").textContent=`${save.pts} points`;
 }
-function gain(n){if(!scored())return;save.pts+=n;const t=team();t.pts+=n;store();score();leagueSoon()}
+function gain(n){if(!scored())return;if(RUN){RUN.pts=(RUN.pts||0)+n;runUI()}save.pts+=n;const t=team();t.pts+=n;store();score();leagueSoon()}
 
 /* ---------- voice: read aloud + speak answers ---------- */
 let tts=null,dict=null,listening=false,ttsTried=false,ttsOK=false;
@@ -1820,14 +1820,14 @@ function play(text){if(G&&G.c.quiz)return quizHeard(text);if(G&&G.c.drag&&!G.out
 function heard(text){if(!G)return;if(command(text))return;play(text)}
 
 /* ---------- play ---------- */
-let G=null,tick=null,RUN=null,auto=null;
+let G=null,tick=null,RUN=null,auto=null,RUNOVER=false;
 const runSecs=c=>c.alpha?240:Math.min(240,30+15*c.n);
-function startRun(){RUN={streak:0,skips:2};G=null;next()}
-function runUI(){const r=$("runChip");r.hidden=!RUN;$("skipChip").hidden=!RUN;if(RUN){r.textContent=`⚡ Run · ${RUN.streak} cleared`;$("skipChip").innerHTML=`<svg class="sk"><use href="#i-skip"/></svg>${RUN.skips} skip${RUN.skips===1?"":"s"} left`}$("timerBtn").disabled=!!RUN;$("nextBtn").setAttribute("aria-label",RUN?`Skip card, ${RUN.skips} left`:"Next card");}
-function endRun(why){if(!RUN)return;stopTimer();if(why!=="time ran out")$("timer").textContent="";const n=RUN.streak;save.bestRun=Math.max(save.bestRun||0,n);store();RUN=null;runUI();score();
+function startRun(){RUNOVER=false;RUN={streak:0,skips:2,pts:0};G=null;next()}
+function runUI(){const r=$("runChip");r.hidden=!RUN;$("skipChip").hidden=!RUN;if(RUN){r.textContent=`⚡ Round: ${RUN.streak} card${RUN.streak===1?"":"s"} · ${RUN.pts||0} pt${RUN.pts===1?"":"s"}`;$("skipChip").innerHTML=`<svg class="sk"><use href="#i-skip"/></svg>${RUN.skips} skip${RUN.skips===1?"":"s"} left`}$("timerBtn").disabled=!!RUN;$("nextBtn").setAttribute("aria-label",RUN?`Skip card, ${RUN.skips} left`:"Next card");}
+function endRun(why){if(!RUN)return;stopTimer();if(why!=="time ran out")$("timer").textContent="";const n=RUN.streak,rp=RUN.pts||0;save.bestRun=Math.max(save.bestRun||0,n);store();RUN=null;RUNOVER=true;runUI();score();
   const WHY={"time ran out":"Time's up!","you revealed the answers":"You peeked at the answers","no skips left":"Out of skips","closed":"Run ended"};
   const head=WHY[why]||"Run over",rec=n>0&&n>=save.bestRun;
-  return `<div class="over"><div class="ot"><span class="ob">${n}</span><div><b>${esc(head)}</b><span>${n===1?"card":"cards"} cleared in a row${rec?" · new best!":` · best run ${save.bestRun}`}</span></div></div><button class="btn gold sm" id="newRun">Start a new run</button></div>`}
+  return `<div class="over"><div class="ot"><span class="ob">${n}</span><div><b>${esc(head)}</b><span>${n===1?"card":"cards"} cleared in a row · ${rp} point${rp===1?"":"s"} this round${rec?" · new best!":` · best run ${save.bestRun}`}</span></div></div><button class="btn gold sm" id="newRun">Start a new run</button></div>`}
 function open(id){if(save.mode==="together"&&!save.coupleSet){ensureCouple();return}
   if(typeof HF!=="undefined"&&HF){const c0=C.find(x=>x.id===id);if(c0&&!hfOK(c0)){const pl=visible().filter(x=>hfOK(x)&&x.id!==id);if(pl.length)id=pick(pl).id}}
   const c=C.find(x=>x.id===id);G={c,found:[],yel:[],out:false,pend:null,vals:{},won:false,scored:new Set(),order:c.keys?c.keys.slice().sort(()=>Math.random()-.5):[],dorder:c.keys?(c.namedrag?c.keys.slice().sort(()=>Math.random()-.5):c.keys):[],sel:null,hintK:null};
@@ -1989,16 +1989,18 @@ function reveal(why){
 }
 function nextTeam(){const m=M(),a=inGame();if(!a.length)return;const k=a.findIndex(([,i])=>i===m.turn);m.turn=a[(k+1)%a.length][1];store();score()}
 function next(free){
+  if(RUNOVER&&!(typeof HF!=="undefined"&&HF))return startRun();
   if(RUN&&G&&!G.won&&!G.out&&!free){if(RUN.skips<=0)return reveal("no skips left");RUN.skips--}
   if(G&&!G.out&&G.found.length)record();
   const pool=visible().filter(c=>(!G||c!==G.c)&&!(RUN&&c.quiz)&&(!HF||hfOK(c)));if(!pool.length)return;
   nextTeam();const fresh=pool.filter(c=>!cleared(c));open(pick(fresh.length?fresh:pool).id);
 }
 function rate(kind){
-  const c=G.c,done=G.won||G.out,keep=done?(()=>{const m=$("msg").cloneNode(true);m.querySelectorAll(".saved").forEach(x=>x.remove());return m.innerHTML})():"",say=h=>$("msg").innerHTML=(kind==="hide"?h:`<div class="saved">${h}</div>`+keep);
-  if(kind==="hide"){save.hide[c.id]=1;store();drawAll();const t=titleOf(c);next(true);say(`“${esc(t)}” is hidden and won't come up again. You can bring it back from the scoreboard.`);return}
+  try{const c0=G.c,who=save.mode==="couple"?team().name:save.myCouple||"",tx={harder:"Too easy (tapped the button)",easier:"Too hard (tapped the button)",hide:"Don't show this card again (tapped the button)"}[kind];if(tx){save.fbq=save.fbq||[];save.fbq.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),card:c0.id,title:titleOf(c0),who,text:tx,at:Date.now(),site:location.hostname||"claude"});store();flushFeedback()}}catch(e){}
+  const c=G.c,done=G.won||G.out||!!RUN,keep=done?(()=>{const m=$("msg").cloneNode(true);m.querySelectorAll(".saved").forEach(x=>x.remove());return m.innerHTML})():"",say=h=>$("msg").innerHTML=(kind==="hide"?h:`<div class="saved">${h}</div>`+keep);
+  if(kind==="hide"){save.hide[c.id]=1;store();drawAll();const t=titleOf(c);next(!RUN);say(`“${esc(t)}” is hidden and won't come up again. You can bring it back from the scoreboard.`);return}
   if(c.quiz)return say("Quiz cards stay the same size. A new set of questions comes up every time you play.");
-  if(c.drag){const hard={"geo-shapes":"geo-hard","chem-sym-mid":"chem-sym-tricky","chem-sym-tricky":"chem-sym-more"}[c.id.replace(/-\d+$/,"")];if(kind==="harder"&&hard){const h=C.find(x=>x.id===hard||x.id===hard+"-1");return say(`Try the harder version: <button class="btn o sm" id="goHard" data-go="${h.id}">${esc(nameOf(h))}</button>`)}return say(kind==="harder"?"Matching cards stay the same size. Try them in a timed mode for an extra challenge.":"Use the 💡 hint: it highlights an answer and shows you where it goes.")}
+  if(c.drag){const hard={"geo-shapes":"geo-hard","chem-sym-mid":"chem-sym-tricky","chem-sym-tricky":"chem-sym-more"}[c.id.replace(/-\d+$/,"")];if(kind==="harder"&&hard){const h=C.find(x=>x.id===hard||x.id===hard+"-1");if(RUN)return say(`There's a harder version, “${esc(nameOf(h))}”. Find it after this run.`);return say(`Try the harder version: <button class="btn o sm" id="goHard" data-go="${h.id}">${esc(nameOf(h))}</button>`)}return say(kind==="harder"?"Matching cards stay the same size. Try them in a timed mode for an extra challenge.":"Use the 💡 hint: it highlights an answer and shows you where it goes.")}
   if(c.alpha)return say("This card already asks for every letter. Try it with the timer for an extra challenge.");
   const step=Math.max(1,Math.round(c.n*.3));
   if(kind==="harder"){if(c.n>=maxN(c))return say("This card already asks for every answer. Try it with the timer!");c.n+=step}
@@ -2186,7 +2188,7 @@ async function hfStart(){if(!SRx){$("hfNote").hidden=false;$("hfNote").textConte
 function hfStop(msg){if(!HF)return;const h=HF;clearInterval(h.timer);hfMicOff();setTimeout(()=>hfAS("auto"),400);try{h.lock&&h.lock.release()}catch(e){}HF=null;hfUI();
   if(msg){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.rate=.95;speechSynthesis.speak(u)}catch(e){}say(`<span class="m">${esc(msg)}</span>`)}}
 $("hfBtn").onclick=hfStart;$("reqBtn").onclick=()=>{const st=document.querySelector(".settings");st.open=false;const d=document.querySelector("details.suggest");d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"});const t=d.querySelector("textarea,input");if(t)setTimeout(()=>t.focus(),400)};$("hfCap").textContent=`${visible().filter(hfOK).length} cards`;$("hfChip").onclick=()=>hfStop("Hands-free is off.");
-$("close").addEventListener("click",()=>{if(HF)hfStop("")});
+$("close").addEventListener("click",()=>{RUNOVER=false;if(HF)hfStop("")});
 document.addEventListener("visibilitychange",()=>{if(HF&&document.visibilityState==="visible"&&!HF.talking)hfMicOn()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)$("close").click()});
 $("hintBtn").onclick=hint;$("revealBtn").onclick=()=>reveal();$("timerBtn").onclick=()=>startTimer();$("pauseBtn").onclick=pauseTimer;
